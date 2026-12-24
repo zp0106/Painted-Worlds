@@ -1,0 +1,92 @@
+extends RefCounted
+## Data-driven interaction engine: scene, item, flag, sequence, save.
+const SCHEMA := 1
+var data: Dictionary = {}
+var scene: String = ""
+var inventory: Array = []
+var flags: Array = []
+var sequence: Array = []
+var selected: String = ""
+var notice: String = ""
+func setup(path: String):
+	var file := FileAccess.open(path,FileAccess.READ)
+	data = JSON.parse_string(file.get_as_text()) as Dictionary if file else {}
+	reset()
+func reset():
+	scene = str(data.get("start","station"))
+	inventory = data.get("initial_inventory",[]).duplicate()
+	flags = []
+	sequence = []
+	selected = ""
+	notice = current().get("intro","")
+func current() -> Dictionary:
+	return data.get("scenes",{}).get(scene,{})
+func has_item(id: String) -> bool:
+	return inventory.has(id)
+func select(id: String):
+	selected = "" if selected == id or not has_item(id) else id
+func _result(ok: bool, text: String) -> Dictionary:
+	notice = text
+	return {"ok":ok,"text":text}
+func act(id: String) -> Dictionary:
+	var action: Dictionary = {}
+	for object in current().get("hotspots",[]):
+		if object.get("id") == id:
+			action = object
+			break
+	if action.is_empty():
+		return _result(false,"这里没有可以进行的操作。")
+	if action.has("once") and flags.has(action.once):
+		return _result(true,action.get("repeat","这件事已经完成。"))
+	for requirement in action.get("requires",[]):
+		if not flags.has(requirement):
+			return _result(false,action.get("blocked","还缺少关键线索。"))
+	if action.has("item") and selected != action.item:
+		return _result(false,action.get("blocked","试试背包中合适的物件。"))
+	if action.get("wrong",false):
+		return _result(false,action.get("text","似乎不对。"))
+	if action.has("sequence"):
+		var target: Array = action.sequence
+		var symbol: String = action.id
+		if sequence.size() >= target.size():
+			sequence.clear()
+		if target[sequence.size()] != symbol:
+			sequence.clear()
+			return _result(false,"色盘复位。再观察三张习作的先后关系。")
+		sequence.append(symbol)
+		if sequence.size() != target.size():
+			return _result(true,"色盘：%s / %s" % [sequence.size(),target.size()])
+		sequence.clear()
+	for flag in action.get("flags",[]):
+		if not flags.has(flag):
+			flags.append(flag)
+	for item in action.get("gain",[]):
+		if not has_item(item):
+			inventory.append(item)
+	if action.has("item"):
+		selected = ""
+	if action.has("goto"):
+		scene = str(action.goto)
+		selected = ""
+	var msg: String = action.get("text",current().get("intro",""))
+	return _result(true,msg)
+func snapshot() -> Dictionary:
+	return {"schema":SCHEMA,"scene":scene,"inventory":inventory.duplicate(),"flags":flags.duplicate(),"sequence":sequence.duplicate()}
+func restore(saved: Dictionary) -> bool:
+	if saved.get("schema") != SCHEMA or not data.get("scenes",{}).has(saved.get("scene","")):
+		return false
+	for field in ["inventory","flags","sequence"]:
+		if not saved.get(field) is Array:
+			return false
+	for item in saved.inventory:
+		if not data.get("items",{}).has(item):
+			return false
+	if saved.sequence.size() > 2 or not Array(["blue","gold"]).slice(0,saved.sequence.size()) == saved.sequence:
+		return false
+	scene = saved.scene
+	inventory = saved.inventory.duplicate()
+	flags = saved.flags.duplicate()
+	sequence = saved.sequence.duplicate()
+	selected = ""
+	notice = current().get("intro","")
+	return true

@@ -1,0 +1,55 @@
+extends SceneTree
+var failures := 0
+func check(test_name: String, result: bool):
+	if result:
+		print("PASS ", test_name)
+	else:
+		print("FAIL ", test_name)
+		failures += 1
+func _initialize():
+	var script_path = "res://core/story_state.gd"
+	if not ResourceLoader.exists(script_path):
+		print("FAIL state engine not implemented")
+		quit(1)
+		return
+	var state = load(script_path).new()
+	state.setup("res://content/mvp.json")
+	check("initial scene", state.scene == "station")
+	check("initial inventory", state.has_item("letter"))
+	check("invalid action is rejected", not state.act("invented").ok)
+	check("map is gated by letter clue", not state.act("map_iris").ok)
+	state.select("letter")
+	check("lamp reveals clue", state.act("lamp").ok)
+	check("incorrect map stays station", not state.act("map_moon").ok and state.scene == "station")
+	check("correct map enters inn", state.act("map_iris").ok and state.scene == "inn")
+	check("cabinet gated until conversation", not state.act("cabinet").ok)
+	check("talk to Mara", state.act("mara").ok)
+	check("enter cabinet", state.act("cabinet").ok and state.scene == "cabinet")
+	check("wrong box not granted", not state.act("box_right").ok and not state.has_item("key"))
+	check("correct box needs ledger clue", not state.act("box_left").ok)
+	check("ledger clues", state.act("ledger").ok)
+	check("matching seal grants key and glass", state.act("box_left").ok and state.has_item("key") and state.has_item("glass"))
+	check("repeat gives no duplicate inventory", state.act("box_left").ok and state.inventory.count("key") == 1)
+	check("street unlocked", state.act("street").ok and state.scene == "street")
+	check("door can't be forced", not state.act("door17").ok)
+	state.select("glass")
+	check("glass reveals signs", state.act("lamp_post").ok and state.flags.has("signs"))
+	state.select("key")
+	check("wrong door does not advance", not state.act("door11").ok)
+	check("correct door enters studio", state.act("door17").ok and state.scene == "studio")
+	check("painting blocked", not state.act("canvas").ok)
+	check("view sketch clue", state.act("studies").ok)
+	check("wrong color resets", not state.act("green").ok and state.sequence.is_empty())
+	check("blue", state.act("blue").ok)
+	check("gold", state.act("gold").ok)
+	var saved = state.snapshot()
+	var other = load(script_path).new()
+	other.setup("res://content/mvp.json")
+	check("save roundtrip", other.restore(saved) and other.scene == "studio" and other.sequence == ["blue","gold"] and other.has_item("key"))
+	check("green solves sequence", state.act("green").ok and state.flags.has("painting_ready"))
+	check("painting enters finale", state.act("canvas").ok and state.scene == "painting")
+	check("click enters painted world", state.act("window").ok and state.flags.has("complete"))
+	check("snapshot invalid version rejected", not state.restore({"schema":99}))
+	check("invalid save scene rejected", not state.restore({"schema":1,"scene":"bad","inventory":[],"flags":[],"sequence":[]}))
+	print("STATE TEST FAILURES: ",failures)
+	quit(1 if failures else 0)
