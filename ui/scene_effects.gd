@@ -4,8 +4,9 @@ var t:float=0
 var scene:=""
 var flags:Array=[]
 var colors:Array=[]
-func configure(s:String,f:Array,seq:Array):
-	scene=s;flags=f;colors=seq;queue_redraw()
+var guide_points:Array=[]
+func configure(s:String,f:Array,seq:Array,guide:Array=[]):
+	scene=s;flags=f;colors=seq;guide_points=guide;queue_redraw()
 func _process(dt):
 	t+=dt;queue_redraw()
 func _draw():
@@ -42,3 +43,12 @@ func _draw():
 			var x=100+i*93
 			var y=105+sin(i*1.9)*42
 			draw_arc(Vector2(x,y),6.0+float(i%3)*2,0.2,2.3,9,Color(.91,.79,.42,.04+.03*sin(t*.6+i)),1.8,true)
+
+	# Identical subtle light rhythm across interactable alternatives; not a solution hint.
+	for i in guide_points.size():
+		var g:Array=guide_points[i]
+		var pulse=pow(maxf(0.0,sin(t*.8+i*.8)),7)
+		if pulse<.08:continue
+		var pos=Vector2(g[0],g[1])
+		draw_circle(pos,float(g[2])*1.25,Color(.95,.82,.56,.027*pulse))
+		draw_arc(pos,float(g[2]),-1.0,0.1,9,Color(.98,.85,.57,.15*pulse),1.4,true)

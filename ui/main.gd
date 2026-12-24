@@ -7,6 +7,7 @@ const Effects=preload("res://ui/scene_effects.gd")
 const Npc=preload("res://ui/npc_performance.gd")
 const Audio=preload("res://core/audio_library.gd")
 const Layout=preload("res://ui/layout_policy.gd")
+const Notes=preload("res://ui/notebook.gd")
 const Inspector=preload("res://ui/item_inspector.gd")
 const SafeView=preload("res://ui/safe_view.gd")
 const BASE=Vector2(1000,560)
@@ -48,7 +49,7 @@ func _ready():
 	hotspots=Control.new();hotspots.size=BASE;hotspots.mouse_filter=Control.MOUSE_FILTER_IGNORE;scene_layer.add_child(hotspots)
 	hud=Control.new();hud.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(hud)
 	tray=Inventory.new();tray.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(tray)
-	tray.choose.connect(_select);tray.inspect.connect(_inspect);tray.open_requested.connect(_bag);tray.close_requested.connect(_close_modal)
+	tray.choose.connect(_select);tray.inspect.connect(_inspect);tray.open_requested.connect(_bag);tray.close_requested.connect(_close_modal);tray.journal_requested.connect(_notebook);tray.combine_requested.connect(_inspect)
 	notice_panel=P.panel(self,Vector2.ZERO,Vector2(690,75),Color("#14212bed"),Color("#9c80554d"))
 	notice_label=P.label(notice_panel,"",Vector2(17,4),Vector2(656,66),23)
 	notice_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
@@ -130,7 +131,7 @@ func _render():
 		art.position=Vector2.ZERO;art.size=BASE
 		art.stretch_mode=TextureRect.STRETCH_SCALE
 	clear(marks);clear(hotspots)
-	effects.configure(state.scene,state.flags,state.sequence)
+	effects.configure(state.scene,state.flags,state.sequence,s.get("guide_points",[]))
 	npc.configure(s.get("npc_profiles",{}))
 	if state.scene=="station" and state.flags.has("letter_seen"):
 		P.texture(marks,load("res://assets/items/iris.svg"),Vector2(165,205),Vector2(60,73))
@@ -237,7 +238,8 @@ func _click(id:String,pos:Vector2):
 			_render()
 			tw=create_tween().set_trans(Tween.TRANS_SINE);tw.tween_property(fade,"color:a",0.0,.34);await tw.finished;fade.queue_free()
 	_render()
-	_say(result.text,true,id if state.current().get("npc_profiles",{}).has(id) else "")
+	var prefix={"missing_clue":"线索不足","missing_item":"未选道具","wrong_item":"道具不匹配","wrong_order":"顺序不符","wrong_target":"目标不符"}.get(result.get("kind",""),"")
+	_say((str(prefix)+" · " if not str(prefix).is_empty() else "")+result.text,true,id if state.current().get("npc_profiles",{}).has(id) else "")
 	busy=false
 	if state.scene=="painting" and state.flags.has("complete") and id=="window":
 		_checkpoint()
@@ -251,24 +253,32 @@ func _bag():
 	if busy:return
 	audio.activate();npc.stop();notice_panel.hide()
 	_open_modal()
+	tray.sync(state.inventory,state.selected,state.data.items,tray.position,state.archived)
 	tray.populate(modal,size)
+func _notebook():
+	_open_modal()
+	var notes=Notes.new();modal.add_child(notes)
+	notes.setup(state.journal,size);notes.done.connect(_bag)
 func _inspect(id:String):
 	if busy or not state.can_inspect(id):return
 	_open_modal()
 	var inspector=Inspector.new();modal.add_child(inspector)
-	inspector.setup(state,id,size)
 	inspector.done.connect(_bag)
-	inspector.changed.connect(func():SaveStore.save(state);audio.item("glass"))
+	inspector.changed.connect(func():SaveStore.save(state))
+	inspector.combined.connect(func(tool:String):audio.item(tool))
+	inspector.setup(state,id,size)
+	SaveStore.save(state)
 func _menu():
 	if busy:return
 	audio.activate();npc.stop()
 	_open_modal()
 	var at=(size-Vector2(540,370))/2
 	P.panel(modal,at,Vector2(540,370),Color("#1b2934"),P.GOLD)
-	var l=P.label(modal,"绘境解谜 · V0.5",at+Vector2(15,10),Vector2(510,44),27,P.GOLD);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	var l=P.label(modal,"绘境解谜 · V0.6",at+Vector2(15,10),Vector2(510,44),27,P.GOLD);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	P.button(modal,"查看提示",at+Vector2(25,65),Vector2(235,48)).pressed.connect(func():
 		_close_modal();hints=true;_render();_say(state.current().hint,false))
-	P.button(modal,"道具栏",at+Vector2(280,65),Vector2(235,48)).pressed.connect(_bag)
+	P.button(modal,"操作说明",at+Vector2(280,65),Vector2(235,48)).pressed.connect(func():
+		_close_modal();_say("左下角背包：选择道具后点击目标；查看物件可翻面，已发现线索可查阅笔记。",false))
 	P.button(modal,"音乐："+("开" if audio.music_on else "关"),at+Vector2(25,123),Vector2(235,48)).pressed.connect(func():audio.toggle_music();_menu())
 	P.button(modal,"音效："+("开" if audio.effects_on else "关"),at+Vector2(280,123),Vector2(235,48)).pressed.connect(func():audio.toggle_effects();_menu())
 	P.button(modal,"全屏",at+Vector2(25,182),Vector2(235,48)).pressed.connect(func():

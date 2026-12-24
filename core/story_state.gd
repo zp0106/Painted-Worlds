@@ -7,6 +7,7 @@ var inventory: Array = []
 var archived: Array = []
 var flags: Array = []
 var sequence: Array = []
+var journal: Array = []
 var selected: String = ""
 var notice: String = ""
 func setup(path: String):
@@ -19,6 +20,7 @@ func reset():
 	archived = []
 	flags = []
 	sequence = []
+	journal = []
 	selected = ""
 	notice = current().get("intro","")
 func current() -> Dictionary:
@@ -27,24 +29,36 @@ func has_item(id: String) -> bool:
 	return inventory.has(id)
 func select(id: String):
 	selected = "" if selected == id or not has_item(id) else id
-## Item inspection and reversible material combinations also work for archived clues.
+## Archived clues can be inspected but are never current usable items.
 func can_inspect(id:String)->bool:
 	return data.get("items",{}).has(id) and (has_item(id) or archived.has(id))
 func inspect_item(id:String,side:String)->Dictionary:
-	if not can_inspect(id) or not side in ["front","back"]:return _result(false,"没有这件道具。")
+	if not can_inspect(id) or not side in ["front","back"]:return _result(false,"没有这件道具。","missing_item")
 	var info:Dictionary=data.items[id]
-	return _result(true,info.get("back_description",info.description) if side=="back" else info.description)
+	var text:String=info.get("back_description",info.description) if side=="back" else info.description
+	_remember("item:"+id+":"+side,info.name,text)
+	return _result(true,text)
 func combine_items(base:String,tool:String,side:String)->Dictionary:
-	if not can_inspect(base) or not has_item(tool):return _result(false,"缺少道具。")
+	if not has_item(base) or not has_item(tool):return _result(false,"缺少可以使用的道具。","missing_item")
 	var combo:Dictionary=data.items[base].get("combination",{})
-	if combo.is_empty() or combo.get("tool")!=tool or combo.get("side")!=side:
-		return _result(false,"没有发生变化。")
+	if combo.is_empty() or combo.get("tool")!=tool:
+		return _result(false,"这两件物品似乎没有联系。","wrong_item")
+	if combo.get("side")!=side:
+		return _result(false,"这一面没有发生变化。","missing_clue")
 	var flag:String=combo.get("flag","")
 	if not flag.is_empty() and not flags.has(flag):flags.append(flag)
+	_remember("combo:"+base,data.items[base].name,combo.get("journal",combo.get("description","")))
+	if selected==tool:selected=""
 	return _result(true,combo.get("description",""))
-func _result(ok: bool, text: String) -> Dictionary:
+func _remember(id:String,title:String,text:String):
+	if text.is_empty():return
+	for entry in journal:
+		if entry.get("id","")==id:return
+	journal.append({"id":id,"title":title,"text":text})
+	if journal.size()>64:journal.pop_front()
+func _result(ok: bool, text: String, kind: String="") -> Dictionary:
 	notice = text
-	return {"ok":ok,"text":text}
+	return {"ok":ok,"text":text,"kind":kind if not kind.is_empty() else ("ok" if ok else "blocked")}
 func act(id: String) -> Dictionary:
 	var action: Dictionary = {}
 	for object in current().get("hotspots",[]):
@@ -52,22 +66,24 @@ func act(id: String) -> Dictionary:
 			action = object
 			break
 	if action.is_empty():
-		return _result(false,"这里没有可以进行的操作。")
+		return _result(false,"这里没有可以进行的操作。","wrong_target")
 	if action.has("reusable_flag") and flags.has(action.reusable_flag):
 		scene = str(action.goto)
 		selected = ""
 		return _result(true, "门已经打开。")
 	if action.has("dialogue"):
-		return _dialogue(action)
+		var response=_dialogue(action)
+		if response.ok and action.get("remember",false):_remember("npc:"+str(response.text).sha256_text(),action.label,response.text)
+		return response
 	if action.has("once") and flags.has(action.once):
 		return _result(true,action.get("repeat","这件事已经完成。"))
 	for requirement in action.get("requires",[]):
 		if not flags.has(requirement):
-			return _result(false,action.get("blocked","还缺少关键线索。"))
+			return _result(false,action.get("blocked","还缺少关键线索。"),"missing_clue")
 	if action.has("item") and selected != action.item:
-		return _result(false,action.get("blocked","试试背包中合适的物件。"))
+		return _result(false,"还没有选中道具。" if selected.is_empty() else "这件道具与目标不匹配。","missing_item" if selected.is_empty() else "wrong_item")
 	if action.get("wrong",false):
-		return _result(false,action.get("text","似乎不对。"))
+		return _result(false,action.get("text","似乎不对。"),"wrong_target")
 	if action.has("sequence"):
 		var target: Array = action.sequence
 		var symbol: String = action.id
@@ -75,10 +91,10 @@ func act(id: String) -> Dictionary:
 			sequence.clear()
 		if target[sequence.size()] != symbol:
 			sequence.clear()
-			return _result(false,"色盘复位。再观察三张习作的先后关系。")
+			return _result(false,"顺序不符，色盘已复位。再核对发现的线索。","wrong_order")
 		sequence.append(symbol)
 		if sequence.size() != target.size():
-			return _result(true,"色盘：%s / %s" % [sequence.size(),target.size()])
+			return _result(true,"色盘：%s / %s" % [sequence.size(),target.size()],"progress")
 		sequence.clear()
 	for flag in action.get("flags",[]):
 		if not flags.has(flag):
@@ -94,6 +110,7 @@ func act(id: String) -> Dictionary:
 		scene = str(action.goto)
 		selected = ""
 	var msg: String = action.get("text",current().get("intro",""))
+	if action.get("remember",false):_remember("action:"+id,action.label,msg)
 	return _result(true,msg)
 func _dialogue(action: Dictionary) -> Dictionary:
 	var item_lines: Dictionary = action.get("item_dialogue", {})
@@ -119,7 +136,7 @@ func _retire(id: String):
 		if not archived.has(id): archived.append(id)
 	if selected == id: selected=""
 func snapshot() -> Dictionary:
-	return {"schema":SCHEMA,"scene":scene,"inventory":inventory.duplicate(),"archived":archived.duplicate(),"flags":flags.duplicate(),"sequence":sequence.duplicate()}
+	return {"schema":SCHEMA,"scene":scene,"inventory":inventory.duplicate(),"archived":archived.duplicate(),"flags":flags.duplicate(),"sequence":sequence.duplicate(),"journal":journal.duplicate(true)}
 func restore(saved: Dictionary) -> bool:
 	if saved.get("schema") != SCHEMA or not data.get("scenes",{}).has(saved.get("scene","")):
 		return false
@@ -141,7 +158,25 @@ func restore(saved: Dictionary) -> bool:
 	if (not saved.sequence.is_empty() or flags.has("painting_ready") or flags.has("complete")) and not flags.has("pigment_seen"):flags.append("pigment_seen")
 	if (scene in ["studio","painting"] or flags.has("studies_seen") or flags.has("painting_ready")) and not flags.has("studio_open"): flags.append("studio_open")
 	if flags.has("studio_open"):
-		_retire("key");_retire("card")
+		_retire("key")
+		# V0.4/V0.5 retired the card too early. Restore only already-owned evidence.
+		if not flags.has("painting_ready") and not flags.has("complete"):
+			archived.erase("card")
+			if not inventory.has("card"):inventory.append("card")
+	if flags.has("painting_ready") or flags.has("complete"):_retire("card")
+	journal=[]
+	if saved.get("journal",[]) is Array:
+		for entry in saved.get("journal",[]):
+			if entry is Dictionary and entry.get("id") is String and entry.get("title") is String and entry.get("text") is String:
+				_remember(entry.id,entry.title,entry.text)
+	# Recover only facts proved by flags, never invent an unseen dialogue.
+	if journal.is_empty():
+		for scene_id in data.scenes:
+			for action in data.scenes[scene_id].get("hotspots",[]):
+				var fs:Array=action.get("flags",[])
+				if action.get("remember",false) and not action.has("dialogue") and not fs.is_empty() and flags.has(fs[0]):
+					_remember("action:"+str(action.id),action.label,action.get("text",""))
+		if flags.has("pigment_seen"):_remember("combo:card",data.items.card.name,data.items.card.combination.journal)
 	sequence = saved.sequence.duplicate()
 	selected = ""
 	notice = current().get("intro","")

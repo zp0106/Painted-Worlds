@@ -18,7 +18,8 @@
       "description": "一把贴着「17」的老铜钥匙。",
       "lifecycle": "consume_after_unlock",
       "back": "key",
-      "back_description": "铜质钥匙的磨痕很深，似乎有人一直在使用它。"
+      "back_description": "铜质钥匙的磨痕很深，似乎有人一直在使用它。",
+      "archive_visible": false
     },
     "glass": {
       "name": "蓝玻璃",
@@ -32,16 +33,18 @@
       "name": "寄存卡",
       "symbol": "签",
       "description": "寄存卡：铜钥匙、蓝玻璃。日期比来信早了数年。",
-      "lifecycle": "archive_after_arrival",
+      "lifecycle": "archive_after_palette",
       "back": "card_back",
-      "back_description": "背面残留着三处几乎看不见的颜料。",
+      "back_description": "背面留着三处褪色的颜料，普通光线下看不清。",
       "combination": {
         "tool": "glass",
         "side": "back",
         "flag": "pigment_seen",
         "art": "card_revealed",
-        "description": "隔着蓝玻璃，褪色的三笔重新显现。"
-      }
+        "description": "隔着蓝玻璃，褪色的三笔重新显现。",
+        "journal": "蓝、金、绿三笔按顺序出现。"
+      },
+      "archive_visible": true
     }
   },
   "scenes": {
@@ -65,7 +68,8 @@
           "flags": [
             "letter_seen"
           ],
-          "blocked": "选择背包中的委托信，再照灯看看。"
+          "blocked": "选择背包中的委托信，再照灯看看。",
+          "remember": true
         },
         {
           "id": "map_iris",
@@ -107,6 +111,28 @@
           "text": "星星没有对应信封的纹样。",
           "wrong": true
         }
+      ],
+      "guide_points": [
+        [
+          193,
+          250,
+          11
+        ],
+        [
+          620,
+          305,
+          9
+        ],
+        [
+          760,
+          305,
+          9
+        ],
+        [
+          904,
+          305,
+          9
+        ]
       ]
     },
     "inn": {
@@ -164,7 +190,8 @@
               ],
               "text": "玛拉：「这些物件一直没有人认领。奇怪，我记不清是谁托我保管的。」"
             }
-          ]
+          ],
+          "remember": true
         },
         {
           "id": "cups",
@@ -175,7 +202,8 @@
             240,
             152
           ],
-          "text": "一杯茶冷透，另一杯尚有余温。杯底是两道重叠的圆痕。"
+          "text": "一杯茶冷透，另一杯尚有余温。杯底是两道重叠的圆痕。",
+          "remember": true
         },
         {
           "id": "cabinet",
@@ -229,7 +257,19 @@
           "blink": 6.8,
           "speech_speed": 5.2
         }
-      }
+      },
+      "guide_points": [
+        [
+          240,
+          445,
+          7
+        ],
+        [
+          853,
+          225,
+          9
+        ]
+      ]
     },
     "cabinet": {
       "title": "03  寄存柜 · 缺角的月牙",
@@ -249,7 +289,8 @@
           "text": "登记簿：「只凭寄存人亲手盖过的印记取物。」图案的缺角方向也是核验的一部分。",
           "flags": [
             "ledger_seen"
-          ]
+          ],
+          "remember": true
         },
         {
           "id": "box_left",
@@ -260,7 +301,7 @@
             174,
             243
           ],
-          "text": "锁扣松开。柜中藏着三件旧物；那张卡的背面似乎还有什么。",
+          "text": "锁扣松开。三件物品被放在一起，那张卡的背面似乎还有什么。",
           "requires": [
             "ledger_seen"
           ],
@@ -274,7 +315,8 @@
             "card"
           ],
           "once": "deposit",
-          "repeat": "这个柜子已经打开了。"
+          "repeat": "这个柜子已经打开了。",
+          "remember": true
         },
         {
           "id": "box_right",
@@ -330,6 +372,28 @@
           "goto": "inn",
           "nav": true
         }
+      ],
+      "guide_points": [
+        [
+          208,
+          170,
+          8
+        ],
+        [
+          485,
+          286,
+          8
+        ],
+        [
+          678,
+          286,
+          8
+        ],
+        [
+          860,
+          286,
+          8
+        ]
       ]
     },
     "street": {
@@ -352,7 +416,8 @@
           "flags": [
             "signs"
           ],
-          "blocked": "普通的灯光照不清褪去的番号。"
+          "blocked": "普通的灯光照不清褪去的番号。",
+          "remember": true
         },
         {
           "id": "door11",
@@ -387,9 +452,9 @@
           ],
           "reusable_flag": "studio_open",
           "retire": [
-            "key",
-            "card"
-          ]
+            "key"
+          ],
+          "remember": true
         },
         {
           "id": "door21",
@@ -416,13 +481,35 @@
           "goto": "cabinet",
           "nav": true
         }
+      ],
+      "guide_points": [
+        [
+          185,
+          175,
+          10
+        ],
+        [
+          393,
+          330,
+          6
+        ],
+        [
+          600,
+          330,
+          6
+        ],
+        [
+          839,
+          330,
+          6
+        ]
       ]
     },
     "studio": {
       "title": "05  荒废画室 · 被遗忘的画家",
       "art": "studio.jpg",
       "intro": "三张习作与色盘旁，画家留下了同样的三道笔痕。",
-      "hint": "查看寄存卡背面（背包的已用道具也可查看），试试蓝玻璃，再对照画室的习作。",
+      "hint": "先查看画室习作，再观察随身寄存卡的背面；用背包中的蓝玻璃对照。",
       "hotspots": [
         {
           "id": "studies",
@@ -433,10 +520,11 @@
             390,
             232
           ],
-          "text": "习作只留下三种颜色，却没有标明先后。画家的笔触像寄存卡上的残痕。",
+          "text": "习作留下三种颜色，却没有注明先后。笔触和寄存卡上的残痕似乎有关。",
           "flags": [
             "studies_seen"
-          ]
+          ],
+          "remember": true
         },
         {
           "id": "blue",
@@ -452,7 +540,7 @@
             "studies_seen",
             "pigment_seen"
           ],
-          "blocked": "画家的顺序还不清楚。再看看习作与寄存卡背面。",
+          "blocked": "还缺少颜色先后的线索。",
           "sequence": [
             "blue",
             "gold",
@@ -475,7 +563,7 @@
             "studies_seen",
             "pigment_seen"
           ],
-          "blocked": "画家的顺序还不清楚。再看看习作与寄存卡背面。",
+          "blocked": "还缺少颜色先后的线索。",
           "sequence": [
             "blue",
             "gold",
@@ -498,7 +586,7 @@
             "studies_seen",
             "pigment_seen"
           ],
-          "blocked": "画家的顺序还不清楚。再看看习作与寄存卡背面。",
+          "blocked": "还缺少颜色先后的线索。",
           "sequence": [
             "blue",
             "gold",
@@ -508,7 +596,11 @@
             "painting_ready"
           ],
           "once": "painting_ready",
-          "repeat": "锁扣已经松开。"
+          "repeat": "锁扣已经松开。",
+          "retire": [
+            "card"
+          ],
+          "remember": true
         },
         {
           "id": "canvas",
@@ -523,7 +615,7 @@
           "requires": [
             "painting_ready"
           ],
-          "blocked": "画框前的木制锁扣还未开启。",
+          "blocked": "色盘还没解开，画框前的木锁扣仍关着。",
           "goto": "painting"
         },
         {
@@ -539,6 +631,38 @@
           "goto": "street",
           "nav": true
         }
+      ],
+      "guide_points": [
+        [
+          155,
+          180,
+          7
+        ],
+        [
+          245,
+          180,
+          7
+        ],
+        [
+          282,
+          180,
+          7
+        ],
+        [
+          180,
+          447,
+          7
+        ],
+        [
+          330,
+          447,
+          7
+        ],
+        [
+          474,
+          447,
+          7
+        ]
       ]
     },
     "painting": {
@@ -561,7 +685,8 @@
             "complete"
           ],
           "once": "complete",
-          "repeat": "那盏灯还在等我。"
+          "repeat": "那盏灯还在等我。",
+          "remember": true
         },
         {
           "id": "sky",
@@ -572,7 +697,8 @@
             920,
             170
           ],
-          "text": "星空在画框里缓缓流动。只有月亮从未改变位置。"
+          "text": "星空在画框里缓缓流动。只有月亮从未改变位置。",
+          "remember": true
         },
         {
           "id": "back_studio",
@@ -588,7 +714,14 @@
           "nav": true
         }
       ],
-      "continuation": "prologue_07"
+      "continuation": "prologue_07",
+      "guide_points": [
+        [
+          615,
+          336,
+          6
+        ]
+      ]
     }
   },
   "audio": {

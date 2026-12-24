@@ -1,4 +1,4 @@
-# 绘境解谜 · V0.5 构图与背包修复
+# 绘境解谜 · V0.6 交互与线索样板
 
 Godot 4.8 stable / GDScript / Compatibility。保持六幅原始油画场景与四条谜题链，画中世界只为序章第六镜的待续节点；完整序章规划十八镜。
 
@@ -6,7 +6,7 @@ Godot 4.8 stable / GDScript / Compatibility。保持六幅原始油画场景与�
 - 玛拉会随调查进度、选中道具给出不同对白；已解锁场景可返回。钥匙、信封、玻璃、寄存卡均为独立图像。
 - 菜单提供提示与重来确认；保留旧存档格式。V0.1/V0.2 独立分支和线上版本保留。
 - 模块：core/story_state.gd 数据动作、谜题与对白；core/save_store.gd 存档；content/mvp.json 场景数据；ui/palette.gd 共用组件；ui/inventory_view.gd 道具界面；ui/scene_effects.gd 环境动效；ui/main.gd 场景编排；assets/items 道具美术。
-- 网页导出：Godot 4.8 Web 非线程模板；导出为 painted-v050.html 后运行 python web/postprocess.py <输出目录> painted-v050 0.5.0，生成 index.html 与 PWA 缓存。稳定引擎文件跨版本复用，启动缓存提前注册，配乐点击后按需加载；首次引擎下载仍受网络限制。iOS 主屏幕独立模式与真实设备需用户验收。
+- 网页导出：Godot 4.8 Web 非线程模板；导出为 painted-v060.html 后运行 python web/postprocess.py <输出目录> painted-v060 0.6.0，生成 index.html 与 PWA 缓存。稳定引擎文件跨版本复用，启动缓存提前注册，配乐点击后按需加载；首次引擎下载仍受网络限制。iOS 主屏幕独立模式与真实设备需用户验收。
 - 自动化测试：godot --headless --path . --script tests/state_test.gd；godot --headless --path . --script tests/v02_test.gd；tests/web_playtest.py 使用 Playwright+Pillow。
 - 设计原则：模块化、禁止无意义的重复造轮子；保留后续剧情接口；不新增章节。
 - Noto Serif CJK 字体子集 OFL 许可证见 font/LICENSE-NOTO.txt。
@@ -18,3 +18,5 @@ Godot 4.8 stable / GDScript / Compatibility。保持六幅原始油画场景与�
 - V0.4：道具观察支持正反、放大和材料对照；寄存卡背面的褪色颜料通过蓝玻璃显现，为画室谜题提供跨分镜视觉线索。已用道具仍可回查。环境细节、玛拉隐晦对白和灯光过渡加强。原配乐与六张原画保持。独立网页 App 启动模式已配置，iPhone 系统栏须实机验证。详见 docs/V0.4-Design.md。
 
 - V0.5：统一背包与已用道具；角落仅一个小图标，自动避开所有场景互动矩形，六镜等比适配；第六镜保留原画全部边缘，新增两幅独立外延笔触，不裁切原画。详见 docs/V0.5-Design.md。
+
+- V0.6：背包为唯一道具入口。铜钥匙使用后退出玩家可见道具；寄存卡在画室谜题解决后才归为已完成线索。选中材料可对照物件，线索笔记只记录已发现信息，保留实际探索前置条件。自然交互光泽以及外围笔触柔化，不改变原画与剧情。详见 docs/V0.6-Design.md。
