@@ -29,3 +29,16 @@ func _draw():
 		for id in positions:
 			if colors.has(id) or flags.has("painting_ready"):
 				draw_arc(positions[id],37,0,TAU,48,Color(.98,.8,.43,.85),3,true)
+
+	# Slow dust motes and drifting brush marks; never imitate interactive hotspots.
+	if scene in ["inn","studio"]:
+		var center=Vector2(270,250) if scene=="inn" else Vector2(615,187)
+		for i in 11:
+			var x=center.x+float(i*43%173)+sin(t*.24+i)*12.0
+			var y=center.y+float(i*31%94)+sin(t*.31+i*2)*9.0
+			draw_circle(Vector2(x,y),1.2+float(i%3)*.5,Color(.86,.74,.50,.06+.045*sin(t*.5+i)))
+	if scene=="painting":
+		for i in 9:
+			var x=100+i*93
+			var y=105+sin(i*1.9)*42
+			draw_arc(Vector2(x,y),6.0+float(i%3)*2,0.2,2.3,9,Color(.91,.79,.42,.04+.03*sin(t*.6+i)),1.8,true)

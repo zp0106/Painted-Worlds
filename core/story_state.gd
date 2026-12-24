@@ -27,6 +27,21 @@ func has_item(id: String) -> bool:
 	return inventory.has(id)
 func select(id: String):
 	selected = "" if selected == id or not has_item(id) else id
+## Item inspection and reversible material combinations also work for archived clues.
+func can_inspect(id:String)->bool:
+	return data.get("items",{}).has(id) and (has_item(id) or archived.has(id))
+func inspect_item(id:String,side:String)->Dictionary:
+	if not can_inspect(id) or not side in ["front","back"]:return _result(false,"没有这件道具。")
+	var info:Dictionary=data.items[id]
+	return _result(true,info.get("back_description",info.description) if side=="back" else info.description)
+func combine_items(base:String,tool:String,side:String)->Dictionary:
+	if not can_inspect(base) or not has_item(tool):return _result(false,"缺少道具。")
+	var combo:Dictionary=data.items[base].get("combination",{})
+	if combo.is_empty() or combo.get("tool")!=tool or combo.get("side")!=side:
+		return _result(false,"没有发生变化。")
+	var flag:String=combo.get("flag","")
+	if not flag.is_empty() and not flags.has(flag):flags.append(flag)
+	return _result(true,combo.get("description",""))
 func _result(ok: bool, text: String) -> Dictionary:
 	notice = text
 	return {"ok":ok,"text":text}
@@ -122,6 +137,8 @@ func restore(saved: Dictionary) -> bool:
 	archived = archived.filter(func(id):return data.get("items",{}).has(id))
 	for id in archived: inventory.erase(id)
 	flags = saved.flags.duplicate()
+	# Preserve existing solved or partially entered V0.3 palette sequences.
+	if (not saved.sequence.is_empty() or flags.has("painting_ready") or flags.has("complete")) and not flags.has("pigment_seen"):flags.append("pigment_seen")
 	if (scene in ["studio","painting"] or flags.has("studies_seen") or flags.has("painting_ready")) and not flags.has("studio_open"): flags.append("studio_open")
 	if flags.has("studio_open"):
 		_retire("key");_retire("card")

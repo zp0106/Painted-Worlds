@@ -21,7 +21,7 @@ func _initialize():
 	check("return from studio",s.act("back_street").ok)
 	s.act("door17")
 	check("unlocked door reusable",s.scene=="studio")
-	s.act("studies");s.act("blue");s.act("gold");s.act("green");s.act("canvas");s.act("window")
+	s.combine_items("card","glass","back");s.act("studies");s.act("blue");s.act("gold");s.act("green");s.act("canvas");s.act("window")
 	check("sample checkpoint not story end",s.flags.has("complete") and s.current().get("continuation","")!="")
 	check("old save supported",s.restore({"schema":1,"scene":"painting","flags":["complete"],"inventory":["letter","key"],"sequence":[]}))
 	print("V02 FAILURES ",fails)

@@ -7,26 +7,41 @@
     "letter": {
       "name": "委托信",
       "symbol": "信",
-      "description": "「在最后一盏灯熄灭之前。请把他们还给我。」信封的月牙蜡印左侧缺了一块；背面字迹太淡。",
-      "persistent": true
+      "description": "信封上是一枚月牙蜡印。仔细看看它的边缘。",
+      "persistent": true,
+      "back": "letter_back",
+      "back_description": "在最后一盏灯熄灭之前。请把他们还给我。"
     },
     "key": {
       "name": "铜钥匙",
       "symbol": "匙",
       "description": "一把贴着「17」的老铜钥匙。",
-      "lifecycle": "consume_after_unlock"
+      "lifecycle": "consume_after_unlock",
+      "back": "key",
+      "back_description": "铜质钥匙的磨痕很深，似乎有人一直在使用它。"
     },
     "glass": {
       "name": "蓝玻璃",
       "symbol": "镜",
-      "description": "一片偏蓝的旧玻璃。灯光透过它时，褪去的颜料似乎重新显现。",
-      "persistent": true
+      "description": "一片深蓝的旧玻璃。边缘的缺口似曾相识。",
+      "persistent": true,
+      "back": "glass",
+      "back_description": "逆着光，玻璃的纹理像一轮缺角的月亮。"
     },
     "card": {
       "name": "寄存卡",
       "symbol": "签",
-      "description": "寄存物：铜钥匙、蓝玻璃。目的地：十七号。登记日期却比来信早了数年。",
-      "lifecycle": "archive_after_arrival"
+      "description": "寄存卡：铜钥匙、蓝玻璃。日期比来信早了数年。",
+      "lifecycle": "archive_after_arrival",
+      "back": "card_back",
+      "back_description": "背面残留着三处几乎看不见的颜料。",
+      "combination": {
+        "tool": "glass",
+        "side": "back",
+        "flag": "pigment_seen",
+        "art": "card_revealed",
+        "description": "隔着蓝玻璃，褪色的三笔重新显现。"
+      }
     }
   },
   "scenes": {
@@ -34,7 +49,7 @@
       "title": "01  车站 · 深秋",
       "art": "station.jpg",
       "intro": "一封没有署名的委托信。车站已空无一人。",
-      "hint": "试着从背包选中委托信，再靠近车站的灯。",
+      "hint": "背包里的信可以拿到灯下。观察光照后的标记。",
       "hotspots": [
         {
           "id": "lamp",
@@ -121,20 +136,20 @@
               ]
             },
             {
-              "text": "玛拉：「寄存柜认印记，不认名字。您以前也……算了，我大概认错了人。」",
+              "text": "玛拉：「寄存柜认印记，不认名字。您以前也……不，我一定是记错了。」",
               "flags": [
                 "mara_second"
               ]
             },
             {
-              "text": "玛拉：「我总会多摆一套餐具。可我想不起它是留给谁的。」"
+              "text": "玛拉：「我总会多摆一套餐具。每晚都有人敲门，可我开门时什么也没有。」"
             }
           ],
           "item_dialogue": {
             "letter": "玛拉：「这枚印记很眼熟。不是每一封信都能从那边寄回来。」",
             "card": "玛拉：「这个日期……奇怪，那年您已经来过吗？我记不清了。」",
             "key": "玛拉：「十七号。那间房空了很久。不要把最后一盏灯熄灭。」",
-            "glass": "玛拉：「他从前说，有些颜色只在特定的光下才看得见。」"
+            "glass": "玛拉：「那人拿着它看纸上的颜料。他说，颜色没有消失，只是藏了起来。」"
           },
           "flag_dialogue": [
             {
@@ -160,7 +175,7 @@
             240,
             152
           ],
-          "text": "一杯茶早已冷透。玛拉：「第二套餐具？只是习惯吧。」"
+          "text": "一杯茶冷透，另一杯尚有余温。杯底是两道重叠的圆痕。"
         },
         {
           "id": "cabinet",
@@ -245,7 +260,7 @@
             174,
             243
           ],
-          "text": "锁扣松开。柜中藏着三件旧物。",
+          "text": "锁扣松开。柜中藏着三件旧物；那张卡的背面似乎还有什么。",
           "requires": [
             "ledger_seen"
           ],
@@ -321,7 +336,7 @@
       "title": "04  旧街 · 不存在的十七号",
       "art": "street.jpg",
       "intro": "三栋老房子都没有清楚的门牌，只有最后一盏路灯还亮着。",
-      "hint": "选中蓝玻璃检查路灯，读取门牌。之后选铜钥匙去找十七号。",
+      "hint": "蓝玻璃可以改变光线。读出门牌，再对照钥匙与寄存卡。",
       "hotspots": [
         {
           "id": "lamp_post",
@@ -406,8 +421,8 @@
     "studio": {
       "title": "05  荒废画室 · 被遗忘的画家",
       "art": "studio.jpg",
-      "intro": "画室里有三张未完成的习作，颜料箱上排列着三只色盘。",
-      "hint": "先看三张习作，观察先画了什么，再依次按三只色盘。",
+      "intro": "三张习作与色盘旁，画家留下了同样的三道笔痕。",
+      "hint": "查看寄存卡背面（菜单的已用道具也可查看），试试蓝玻璃，再对照画室的习作。",
       "hotspots": [
         {
           "id": "studies",
@@ -418,7 +433,7 @@
             390,
             232
           ],
-          "text": "三幅习作的笔触一层层叠加，像是在记录同一片风景。",
+          "text": "习作只留下三种颜色，却没有标明先后。画家的笔触像寄存卡上的残痕。",
           "flags": [
             "studies_seen"
           ]
@@ -434,9 +449,10 @@
           ],
           "text": "",
           "requires": [
-            "studies_seen"
+            "studies_seen",
+            "pigment_seen"
           ],
-          "blocked": "先观察画家的习作。",
+          "blocked": "画家的顺序还不清楚。再看看习作与寄存卡背面。",
           "sequence": [
             "blue",
             "gold",
@@ -456,9 +472,10 @@
           ],
           "text": "",
           "requires": [
-            "studies_seen"
+            "studies_seen",
+            "pigment_seen"
           ],
-          "blocked": "先观察画家的习作。",
+          "blocked": "画家的顺序还不清楚。再看看习作与寄存卡背面。",
           "sequence": [
             "blue",
             "gold",
@@ -478,9 +495,10 @@
           ],
           "text": "色盘亮起，画框前的锁扣松开。你在画布背面看见一句话：「不要把灯熄灭。」",
           "requires": [
-            "studies_seen"
+            "studies_seen",
+            "pigment_seen"
           ],
-          "blocked": "先观察画家的习作。",
+          "blocked": "画家的顺序还不清楚。再看看习作与寄存卡背面。",
           "sequence": [
             "blue",
             "gold",
@@ -501,7 +519,7 @@
             376,
             389
           ],
-          "text": "画中的夜晚与外面的夜晚毫不相干。你听见窗里传来轻轻敲击。",
+          "text": "画中的夜晚与外面的夜晚毫不相干。窗里传来轻轻敲击。",
           "requires": [
             "painting_ready"
           ],
@@ -554,7 +572,7 @@
             920,
             170
           ],
-          "text": "星空在画框之内缓缓流动。"
+          "text": "星空在画框里缓缓流动。只有月亮从未改变位置。"
         },
         {
           "id": "back_studio",

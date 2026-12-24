@@ -50,10 +50,13 @@ if src.name!='index.html':src.unlink()
 (root/'audio').mkdir(exist_ok=True)
 shutil.copy(Path(__file__).resolve().parents[1]/'assets/audio/prologue.ogg',root/'audio/prologue.ogg')
 shutil.copy(Path(__file__).resolve().parents[1]/'assets/audio/SOURCES.md',root/'audio/SOURCES.md')
-icons=[{"src":stem+".apple-touch-icon.png","sizes":"180x180","type":"image/png"},{"src":stem+".icon.png","sizes":"256x256","type":"image/png"}]
-(root/'manifest.webmanifest').write_text(json.dumps(dict(id='./',name='绘境解谜',short_name='绘境解谜',start_url='./',scope='./',display='standalone',display_override=['standalone','fullscreen'],orientation='landscape',background_color='#182535',theme_color='#182535',icons=icons),ensure_ascii=False))
+shutil.copy(root/(stem+'.apple-touch-icon.png'),root/'apple-touch-icon.png')
+html=html.replace(stem+'.apple-touch-icon.png','apple-touch-icon.png')
+(root/'index.html').write_text(html)
+icons=[{"src":"apple-touch-icon.png","sizes":"180x180","type":"image/png"},{"src":stem+".icon.png","sizes":"256x256","type":"image/png"}]
+(root/'manifest.webmanifest').write_text(json.dumps(dict(id='./',name='绘境解谜',short_name='绘境解谜',start_url='./',scope='./',display='standalone',orientation='landscape',background_color='#182535',theme_color='#182535',icons=icons),ensure_ascii=False))
 engine_files=[engine+x for x in [".wasm",".js",".audio.worklet.js",".audio.position.worklet.js"]]
-game_files=[p.name for p in root.iterdir() if p.name.startswith(stem+'.')]+["audio/prologue.ogg"]
+game_files=[p.name for p in root.iterdir() if p.name.startswith(stem+'.')]+["audio/prologue.ogg","apple-touch-icon.png"]
 sw=r'''const RUNTIME="painted-worlds-engine-4.8-"+ENGINE_HASH;
 const GAME="painted-worlds-game-"+VERSION;
 const ENGINE=ENGINE_FILES;

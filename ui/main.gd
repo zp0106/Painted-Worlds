@@ -6,6 +6,7 @@ const Inventory=preload("res://ui/inventory_view.gd")
 const Effects=preload("res://ui/scene_effects.gd")
 const Npc=preload("res://ui/npc_performance.gd")
 const Audio=preload("res://core/audio_library.gd")
+const Inspector=preload("res://ui/item_inspector.gd")
 const SafeView=preload("res://ui/safe_view.gd")
 const BASE=Vector2(1000,560)
 var state=State.new()
@@ -217,15 +218,15 @@ func _click(id:String,pos:Vector2):
 			var door=P.texture(scene_layer,atlas,Vector2(559,280),Vector2(94,152));door.stretch_mode=TextureRect.STRETCH_SCALE
 			var opening=create_tween().set_trans(Tween.TRANS_CUBIC)
 			opening.tween_property(door,"scale:x",.08,.46);await opening.finished;door.queue_free()
-		if id=="green" and state.flags.has("painting_ready") and previous=="studio":
+		if id=="green" and state.flags.has("painting_ready") and previous=="studio" and not result.text.contains("已经"):
 			var latch=P.panel(scene_layer,Vector2(748,386),Vector2(49,23),Color("#765f3e"),P.GOLD,3)
 			var unlock=create_tween();unlock.tween_property(latch,"position",Vector2(797,394),.35)
 			await unlock.finished;latch.queue_free()
 		if previous!=state.scene:
 			var fade=ColorRect.new();fade.color=Color("#18253500");fade.size=size;fade.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(fade)
-			var tw=create_tween();tw.tween_property(fade,"color:a",1.0,.17);await tw.finished
+			var tw=create_tween().set_trans(Tween.TRANS_SINE);tw.tween_property(fade,"color:a",1.0,.24);await tw.finished
 			_render()
-			tw=create_tween();tw.tween_property(fade,"color:a",0.0,.24);await tw.finished;fade.queue_free()
+			tw=create_tween().set_trans(Tween.TRANS_SINE);tw.tween_property(fade,"color:a",0.0,.34);await tw.finished;fade.queue_free()
 	_render()
 	_say(result.text,true,id if state.current().get("npc_profiles",{}).has(id) else "")
 	busy=false
@@ -238,21 +239,19 @@ func _open_modal():
 func _close_modal():
 	if is_instance_valid(modal):modal.queue_free();modal=null
 func _inspect(id:String):
-	if busy:return
+	if busy or not state.can_inspect(id):return
 	_open_modal()
-	var at=(size-Vector2(540,370))/2
-	P.panel(modal,at,Vector2(540,370),Color("#1a2833"),P.GOLD)
-	P.texture(modal,tray.item_icon(id),at+Vector2(130,12),Vector2(280,180))
-	var l=P.label(modal,state.data.items[id].name,at+Vector2(20,190),Vector2(500,36),27,P.GOLD);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
-	l=P.label(modal,state.data.items[id].description,at+Vector2(25,232),Vector2(490,68),22);l.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	P.button(modal,"返回" if state.archived.has(id) else "继续使用",at+Vector2(170,310),Vector2(200,45)).pressed.connect(_close_modal)
+	var inspector=Inspector.new();modal.add_child(inspector)
+	inspector.setup(state,id,size)
+	inspector.done.connect(_close_modal)
+	inspector.changed.connect(func():SaveStore.save(state);audio.item("glass"))
 func _menu():
 	if busy:return
 	audio.activate();npc.stop()
 	_open_modal()
 	var at=(size-Vector2(540,370))/2
 	P.panel(modal,at,Vector2(540,370),Color("#1b2934"),P.GOLD)
-	var l=P.label(modal,"绘境解谜 · V0.3",at+Vector2(15,10),Vector2(510,44),27,P.GOLD);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	var l=P.label(modal,"绘境解谜 · V0.4",at+Vector2(15,10),Vector2(510,44),27,P.GOLD);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	P.button(modal,"查看提示",at+Vector2(25,65),Vector2(235,48)).pressed.connect(func():
 		_close_modal();hints=true;_render();_say(state.current().hint,false))
 	P.button(modal,"已用道具",at+Vector2(280,65),Vector2(235,48)).pressed.connect(_archive)
@@ -260,7 +259,8 @@ func _menu():
 	P.button(modal,"音效："+("开" if audio.effects_on else "关"),at+Vector2(280,123),Vector2(235,48)).pressed.connect(func():audio.toggle_effects();_menu())
 	P.button(modal,"全屏",at+Vector2(25,182),Vector2(235,48)).pressed.connect(func():
 		_close_modal()
-		if bool(safe.ios) and not bool(safe.standalone):_say("Safari 分享 → 添加到主屏幕；从桌面打开可隐藏浏览器栏。",false)
+		if bool(safe.ios) and not bool(safe.standalone):_say("当前是 Safari 网页。分享 → 添加到主屏幕，并作为网页 App 打开。",false)
+		elif bool(safe.ios):_say("已进入独立网页 App，横屏可使用全部游戏区域。",true)
 		else:SafeView.fullscreen())
 	P.button(modal,"重新开始",at+Vector2(280,182),Vector2(235,48)).pressed.connect(_confirm_reset)
 	P.button(modal,"继续探索",at+Vector2(150,300),Vector2(240,48)).pressed.connect(_close_modal)
