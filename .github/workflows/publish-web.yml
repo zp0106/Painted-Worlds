@@ -1,0 +1,71 @@
+name: Publish Painted Worlds V0.1
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-web.yml'
+      - 'release/web-version.txt'
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: painted-worlds-pages
+  cancel-in-progress: false
+jobs:
+  build-and-deploy:
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '4239c872a7d124826ac0b7f6407c55d1407dcc47'
+      - uses: actions/configure-pages@v5
+      - name: Install official Godot 4.8 and no-threads web template
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=https://github.com/godotengine/godot-builds/releases/download/4.8-stable
+          curl -fL --retry 3 "$base/Godot_v4.8-stable_linux.x86_64.zip" -o /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          chmod +x /tmp/godot/Godot_v4.8-stable_linux.x86_64
+          echo /tmp/godot >> "$GITHUB_PATH"
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.8.stable"
+          curl -fL --retry 3 -r 1123487494-1133176437 "$base/Godot_v4.8-stable_export_templates.tpz" -o /tmp/webmember
+          python - <<'PY'
+          import struct,zlib,zipfile,pathlib
+          p=pathlib.Path('/tmp/webmember').read_bytes()
+          h=struct.unpack_from('<4s5H3L2H',p)
+          assert h[0]==b'PK\x03\x04'
+          n,e=h[-2:]
+          d=zlib.decompress(p[30+n+e:30+n+e+9688851],-15)
+          assert len(d)==9705503 and zlib.crc32(d)==0x1d5edb94
+          q=pathlib.Path.home()/'.local/share/godot/export_templates/4.8.stable/web_nothreads_release.zip'
+          q.write_bytes(d)
+          assert zipfile.ZipFile(q).testzip() is None
+          PY
+      - name: Test and export
+        run: |
+          set -euo pipefail
+          GODOT=/tmp/godot/Godot_v4.8-stable_linux.x86_64
+          "$GODOT" --headless --editor --import --quit
+          "$GODOT" --headless --script tests/state_test.gd
+          mkdir -p dist
+          "$GODOT" --headless --export-release Web dist/index.html
+          test -s dist/index.wasm
+          test -s dist/index.pck
+          touch dist/.nojekyll
+          mkdir -p dist/licenses
+          cp font/LICENSE-NOTO.txt dist/licenses/
+          curl -fL --retry 2 https://raw.githubusercontent.com/godotengine/godot/4.8-stable/LICENSE.txt -o dist/licenses/Godot-LICENSE.txt
+          curl -fL --retry 2 https://raw.githubusercontent.com/godotengine/godot/4.8-stable/COPYRIGHT.txt -o dist/licenses/Godot-COPYRIGHT.txt
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - name: Deploy tested web export to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
