@@ -69,7 +69,12 @@ self.addEventListener("message",e=>{
  if(e.data!=="CACHE_SHELL")return;
  e.waitUntil((async()=>{
   const cache=await caches.open(GAME);
-  await Promise.allSettled(["index.html","manifest.webmanifest"].map(async f=>{let r=await fetch(absolute(f),{cache:"reload"});if(r.ok)await cache.put(absolute(f),r);}));
+  const runtime=await caches.open(RUNTIME);
+  const script=ENGINE.find(f=>f.endsWith(".js")&&!f.includes(".audio."));
+  await Promise.allSettled([
+    ...["index.html","manifest.webmanifest"].map(async f=>{let r=await fetch(absolute(f),{cache:"reload"});if(r.ok)await cache.put(absolute(f),r);}),
+    (async()=>{if(!script)return;const key=absolute(script);if(await runtime.match(key))return;const hit=await caches.match(key);if(hit){await runtime.put(key,hit);return;}const r=await fetch(key,{cache:"force-cache"});if(r.ok)await runtime.put(key,r);})()
+  ]);
  })());
 });
 async function immutable(request,bucket,event){
