@@ -1,15 +1,18 @@
 ; Godot 4.8
 config_version=5
 [application]
-config/name="绘境解谜 · V0.1"
-config/version="0.1.0"
+config/name="绘境解谜 · V0.2"
+config/version="0.2.0"
+config/icon="res://assets/app_icon.svg"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="绘境解谜 · V0.1"
 run/main_scene="res://main.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 [display]
-window/size/viewport_width=1280
-window/size/viewport_height=640
+window/size/viewport_width=1000
+window/size/viewport_height=560
 window/stretch/mode="canvas_items"
-window/stretch/aspect="keep"
+window/stretch/aspect="expand"
 [rendering]
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"

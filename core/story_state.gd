@@ -36,6 +36,12 @@ func act(id: String) -> Dictionary:
 			break
 	if action.is_empty():
 		return _result(false,"这里没有可以进行的操作。")
+	if action.has("reusable_flag") and flags.has(action.reusable_flag):
+		scene = str(action.goto)
+		selected = ""
+		return _result(true, "门已经打开。")
+	if action.has("dialogue"):
+		return _dialogue(action)
 	if action.has("once") and flags.has(action.once):
 		return _result(true,action.get("repeat","这件事已经完成。"))
 	for requirement in action.get("requires",[]):
@@ -70,6 +76,24 @@ func act(id: String) -> Dictionary:
 		selected = ""
 	var msg: String = action.get("text",current().get("intro",""))
 	return _result(true,msg)
+func _dialogue(action: Dictionary) -> Dictionary:
+	var item_lines: Dictionary = action.get("item_dialogue", {})
+	if item_lines.has(selected):
+		var line: String = item_lines[selected]
+		selected = ""
+		return _result(true, line)
+	for entry in action.get("flag_dialogue", []):
+		var valid := true
+		for f in entry.get("requires", []):
+			if not flags.has(f): valid = false
+		if valid: return _result(true, entry.text)
+	for entry in action.dialogue:
+		var stage_flags: Array = entry.get("flags", [])
+		if stage_flags.is_empty() or not flags.has(stage_flags[0]):
+			for f in stage_flags:
+				if not flags.has(f): flags.append(f)
+			return _result(true, entry.text)
+	return _result(true, action.text)
 func snapshot() -> Dictionary:
 	return {"schema":SCHEMA,"scene":scene,"inventory":inventory.duplicate(),"flags":flags.duplicate(),"sequence":sequence.duplicate()}
 func restore(saved: Dictionary) -> bool:
@@ -86,6 +110,7 @@ func restore(saved: Dictionary) -> bool:
 	scene = saved.scene
 	inventory = saved.inventory.duplicate()
 	flags = saved.flags.duplicate()
+	if (scene in ["studio","painting"] or flags.has("studies_seen") or flags.has("painting_ready")) and not flags.has("studio_open"): flags.append("studio_open")
 	sequence = saved.sequence.duplicate()
 	selected = ""
 	notice = current().get("intro","")

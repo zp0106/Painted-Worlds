@@ -1,57 +1,65 @@
 from pathlib import Path
-import http.server,threading,time,os
-from PIL import Image,ImageStat
+import http.server, threading, os, time
 from functools import partial
 from playwright.sync_api import sync_playwright
-ROOT=Path(__file__).resolve().parents[2]
-WEB=ROOT/'painted-worlds-web'
+from PIL import Image,ImageStat
+ROOT=Path(__file__).resolve().parents[2];WEB=ROOT/'painted-worlds-v02-web'
 class Handler(http.server.SimpleHTTPRequestHandler):
  def log_message(self,*a):pass
 srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(WEB)))
 threading.Thread(target=srv.serve_forever,daemon=True).start()
-url=f'http://127.0.0.1:{srv.server_port}/index.html'
 def play(w,h,name,mobile=False):
  with sync_playwright() as p:
   browser=p.chromium.launch(executable_path=os.environ.get('QA_CHROMIUM',p.chromium.executable_path),headless=True,args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-webgl','--ignore-gpu-blocklist'])
   page=browser.new_page(viewport={'width':w,'height':h},device_scale_factor=1,has_touch=mobile,is_mobile=mobile)
-  errs=[];page.on('pageerror',lambda err:errs.append(str(err)));page.on('console',lambda msg:errs.append(msg.text) if msg.type=='error' else None)
-  page.goto(url,wait_until='load',timeout=90000)
-  page.wait_for_timeout(4000)
-  page.screenshot(path=f'/tmp/painted-{name}-start.png')
-  # Godot stretch/aspect keeps a 1280x640 canvas drawing inside the viewport.
-  def tap(x,y):
-   s=min(w/1280,h/640);ox=(w-1280*s)/2;oy=(h-640*s)/2;pos=(ox+x*s,oy+y*s)
-   (page.touchscreen.tap if mobile else page.mouse.click)(*pos)
-   page.wait_for_timeout(180)
-  # select letter, lamp, flower, woman, cabinet, ledger, box
-  tap(1028,395);tap(200,316);tap(730,360)
-  page.screenshot(path=f'/tmp/painted-{name}-inn.png')
-  tap(502,308);tap(800,350);tap(190,249);tap(460,344)
-  page.screenshot(path=f'/tmp/painted-{name}-cabinet.png')
-  tap(790,550)
-  # inventory 4 items: letter, key, glass, card.
-  tap(1028,449);tap(190,265)
-  tap(1184,395);tap(580,380)
-  page.screenshot(path=f'/tmp/painted-{name}-studio.png')
-  tap(285,250);tap(184,493);tap(322,493);tap(451,493);tap(710,320)
-  page.screenshot(path=f'/tmp/painted-{name}-painting.png')
-  tap(570,380)
-  page.wait_for_timeout(800)
-  page.screenshot(path=f'/tmp/painted-{name}-end.png')
-  # End panel should visibly darken the picture center after the final click.
-  from PIL import Image, ImageStat
-  ratio=min(w/1280,h/640);ox=(w-1280*ratio)/2;oy=(h-640*ratio)/2
-  box=(int(ox+320*ratio),int(oy+238*ratio),int(ox+600*ratio),int(oy+405*ratio))
-  before=Image.open(f'/tmp/painted-{name}-painting.png').convert('L').crop(box)
-  after=Image.open(f'/tmp/painted-{name}-end.png').convert('L').crop(box)
-  assert ImageStat.Stat(after).mean[0] < ImageStat.Stat(before).mean[0]*.78,'end overlay not observed'
-  print(name,'errors',errs,'final overlay verified')
-  assert not [e for e in errs if 'WebGL' not in e and 'favicon' not in e and 'AudioContext' not in e],errs
-  if not mobile:
-   page.reload(wait_until='load')
-   page.wait_for_timeout(3000);page.screenshot(path=f'/tmp/painted-{name}-reload.png')
-  browser.close()
+  errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.on('console',lambda m:errors.append(m.text) if m.type=='error' else None)
+  page.goto(f'http://127.0.0.1:{srv.server_port}/',wait_until='load',timeout=90000)
+  page.wait_for_timeout(5500)
+  def snap(n):page.screenshot(path=f'/tmp/pw02-{name}-{n}.png')
+  snap('start')
+  scale=min(w/1000,h/560);W=w/scale;H=h/scale;zoom=min(max(W/1000,1),1.2);ox=(W-1000*zoom)/2;oy=(H-560*zoom)/2
+  def tap(x,y,wait=400,world=True):
+   if world:x=x*zoom+ox;y=y*zoom+oy
+   (page.touchscreen.tap if mobile else page.mouse.click)(x*scale,y*scale)
+   page.wait_for_timeout(wait)
+  bagx=max(40,ox+18);bagy=H-82
+  def item(i):
+   tap(bagx+36,bagy+30,world=False)
+   snap('bag')
+   tap(bagx+123+84*i,bagy+30,world=False)
+  item(0);tap(200,271,1000);tap(760,290,1000);snap('inn')
+  tap(535,250);tap(535,250);tap(850,290,900)
+  tap(215,216);tap(480,270,2400);snap('cabinet')
+  tap(850,470,900)
+  item(2);tap(185,190,1100);snap('street')
+  item(1);tap(600,370,2000);snap('studio')
+  tap(280,220);tap(180,450);tap(330,450);tap(474,450);tap(768,250,900);snap('painting')
+  art=Image.open(f'/tmp/pw02-{name}-painting.png').convert('RGB')
+  for x in (int(w*.035),int(w*.965)):
+   region=art.crop((x,int(h*.18),x+5,int(h*.72)))
+   assert sum(ImageStat.Stat(region).stddev)>10, (name,'painting still blank at edge',x)
+  tap(610,330,1100);snap('end')
+  # Actual end checkpoint appears dark over center.
+  rect=(int(w*.32),int(h*.35),int(w*.68),int(h*.65))
+  bef=ImageStat.Stat(Image.open(f'/tmp/pw02-{name}-painting.png').convert('L').crop(rect)).mean[0]
+  aft=ImageStat.Stat(Image.open(f'/tmp/pw02-{name}-end.png').convert('L').crop(rect)).mean[0]
+  print(name,'checkpoint before/after',bef,aft,'errors',errors,flush=True)
+  assert aft<bef*.8,(name,bef,aft)
+  assert not [e for e in errors if 'WebGL' not in e and 'favicon' not in e and 'AudioContext' not in e],errors
+  page.reload(wait_until='load');page.wait_for_timeout(4500);snap('reload')
+  # The second visit populates immutable resources. Verify offline reload.
+  page.evaluate("navigator.serviceWorker.ready")
+  page.context.set_offline(True)
+  page.reload(wait_until='load');page.wait_for_timeout(4200);snap('offline')
+  assert page.locator('canvas').is_visible()
+  page.context.set_offline(False)
+  # No black side strips.
+  im=Image.open(f'/tmp/pw02-{name}-start.png').convert('RGB')
+  for x in (3,w-4):
+   v=ImageStat.Stat(im.crop((x,h//3,x+3,h//3*2))).mean
+   assert sum(v)>35,(name,x,v)
+  print(name,'verified no blank sides and reload',flush=True);browser.close()
 try:
- play(1280,800,'desktop')
  play(844,390,'phone',True)
+ play(1280,800,'desktop')
 finally:srv.shutdown()
