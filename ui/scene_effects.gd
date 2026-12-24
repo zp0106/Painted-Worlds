@@ -15,11 +15,6 @@ func _draw():
 		for i in range(4):
 			draw_circle(pos,23.0+i*12,Color(1.0,.73,.27,(.026+.009*sin(t*2.7+i))*(4-i)))
 		draw_circle(pos+Vector2(sin(t*3)*2,0),7+sin(t*4)*1.2,Color(1,.87,.55,.22))
-	if scene=="inn":
-		var blink=fposmod(t,6.8)
-		if blink<.16:
-			draw_line(Vector2(515,175),Vector2(525,175),Color("#9e7358"),4,true)
-			draw_line(Vector2(547,175),Vector2(557,175),Color("#9e7358"),4,true)
 	if scene=="painting":
 		for i in 22:
 			var x=40+i*44

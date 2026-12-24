@@ -45,7 +45,7 @@ func _initialize():
 	var saved = state.snapshot()
 	var other = load(script_path).new()
 	other.setup("res://content/mvp.json")
-	check("save roundtrip", other.restore(saved) and other.scene == "studio" and other.sequence == ["blue","gold"] and other.has_item("key"))
+	check("save roundtrip", other.restore(saved) and other.scene == "studio" and other.sequence == ["blue","gold"] and not other.has_item("key") and other.archived.has("key"))
 	check("green solves sequence", state.act("green").ok and state.flags.has("painting_ready"))
 	check("painting enters finale", state.act("canvas").ok and state.scene == "painting")
 	check("click enters painted world", state.act("window").ok and state.flags.has("complete"))

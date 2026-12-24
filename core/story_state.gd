@@ -4,6 +4,7 @@ const SCHEMA := 1
 var data: Dictionary = {}
 var scene: String = ""
 var inventory: Array = []
+var archived: Array = []
 var flags: Array = []
 var sequence: Array = []
 var selected: String = ""
@@ -15,6 +16,7 @@ func setup(path: String):
 func reset():
 	scene = str(data.get("start","station"))
 	inventory = data.get("initial_inventory",[]).duplicate()
+	archived = []
 	flags = []
 	sequence = []
 	selected = ""
@@ -67,8 +69,10 @@ func act(id: String) -> Dictionary:
 		if not flags.has(flag):
 			flags.append(flag)
 	for item in action.get("gain",[]):
-		if not has_item(item):
+		if not has_item(item) and not archived.has(item):
 			inventory.append(item)
+	for item in action.get("retire",[]):
+		_retire(item)
 	if action.has("item"):
 		selected = ""
 	if action.has("goto"):
@@ -94,8 +98,13 @@ func _dialogue(action: Dictionary) -> Dictionary:
 				if not flags.has(f): flags.append(f)
 			return _result(true, entry.text)
 	return _result(true, action.text)
+func _retire(id: String):
+	if inventory.has(id):
+		inventory.erase(id)
+		if not archived.has(id): archived.append(id)
+	if selected == id: selected=""
 func snapshot() -> Dictionary:
-	return {"schema":SCHEMA,"scene":scene,"inventory":inventory.duplicate(),"flags":flags.duplicate(),"sequence":sequence.duplicate()}
+	return {"schema":SCHEMA,"scene":scene,"inventory":inventory.duplicate(),"archived":archived.duplicate(),"flags":flags.duplicate(),"sequence":sequence.duplicate()}
 func restore(saved: Dictionary) -> bool:
 	if saved.get("schema") != SCHEMA or not data.get("scenes",{}).has(saved.get("scene","")):
 		return false
@@ -109,8 +118,13 @@ func restore(saved: Dictionary) -> bool:
 		return false
 	scene = saved.scene
 	inventory = saved.inventory.duplicate()
+	archived = saved.get("archived",[]).duplicate() if saved.get("archived",[]) is Array else []
+	archived = archived.filter(func(id):return data.get("items",{}).has(id))
+	for id in archived: inventory.erase(id)
 	flags = saved.flags.duplicate()
 	if (scene in ["studio","painting"] or flags.has("studies_seen") or flags.has("painting_ready")) and not flags.has("studio_open"): flags.append("studio_open")
+	if flags.has("studio_open"):
+		_retire("key");_retire("card")
 	sequence = saved.sequence.duplicate()
 	selected = ""
 	notice = current().get("intro","")

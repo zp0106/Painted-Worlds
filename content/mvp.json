@@ -7,22 +7,26 @@
     "letter": {
       "name": "委托信",
       "symbol": "信",
-      "description": "「在最后一盏灯熄灭之前。请把他们还给我。」信封的月牙蜡印左侧缺了一块；背面字迹太淡。"
+      "description": "「在最后一盏灯熄灭之前。请把他们还给我。」信封的月牙蜡印左侧缺了一块；背面字迹太淡。",
+      "persistent": true
     },
     "key": {
       "name": "铜钥匙",
       "symbol": "匙",
-      "description": "一把贴着「17」的老铜钥匙。"
+      "description": "一把贴着「17」的老铜钥匙。",
+      "lifecycle": "consume_after_unlock"
     },
     "glass": {
       "name": "蓝玻璃",
       "symbol": "镜",
-      "description": "一片偏蓝的旧玻璃。灯光透过它时，褪去的颜料似乎重新显现。"
+      "description": "一片偏蓝的旧玻璃。灯光透过它时，褪去的颜料似乎重新显现。",
+      "persistent": true
     },
     "card": {
       "name": "寄存卡",
       "symbol": "签",
-      "description": "寄存物：铜钥匙、蓝玻璃。目的地：十七号。登记日期却比来信早了数年。"
+      "description": "寄存物：铜钥匙、蓝玻璃。目的地：十七号。登记日期却比来信早了数年。",
+      "lifecycle": "archive_after_arrival"
     }
   },
   "scenes": {
@@ -187,7 +191,30 @@
           "goto": "station",
           "nav": true
         }
-      ]
+      ],
+      "npc_profiles": {
+        "mara": {
+          "eyes": [
+            [
+              520,
+              175
+            ],
+            [
+              552,
+              175
+            ]
+          ],
+          "mouth": [
+            534,
+            204
+          ],
+          "skin": "#bf946f",
+          "lip": "#784c46",
+          "mouth_width": 25,
+          "blink": 6.8,
+          "speech_speed": 5.2
+        }
+      }
     },
     "cabinet": {
       "title": "03  寄存柜 · 缺角的月牙",
@@ -343,7 +370,11 @@
           "flags": [
             "studio_open"
           ],
-          "reusable_flag": "studio_open"
+          "reusable_flag": "studio_open",
+          "retire": [
+            "key",
+            "card"
+          ]
         },
         {
           "id": "door21",
@@ -540,6 +571,26 @@
         }
       ],
       "continuation": "prologue_07"
+    }
+  },
+  "audio": {
+    "music": {
+      "prologue": "prologue.ogg"
+    },
+    "items": {
+      "letter": "paper",
+      "key": "key",
+      "glass": "glass",
+      "card": "card"
+    },
+    "actions": {
+      "box_left": "wood",
+      "door17": "key",
+      "ledger": "paper",
+      "studies": "paper",
+      "green": "wood",
+      "lamp": "paper",
+      "lamp_post": "glass"
     }
   }
 }

@@ -1,12 +1,16 @@
-# 绘境解谜 · V0.2 沉浸式样板间
+# 绘境解谜 · V0.3 启动与沉浸体验
 
 Godot 4.8 stable / GDScript / Compatibility。保持六幅原始油画场景与四条谜题链，画中世界只为序章第六镜的待续节点；完整序章规划十八镜。
 
 - 点击画面本身探索；左下角打开随身道具栏，点击图像选用，再点目标；已选道具可再次点击查看。
 - 玛拉会随调查进度、选中道具给出不同对白；已解锁场景可返回。钥匙、信封、玻璃、寄存卡均为独立图像。
-- 菜单提供提示与重来确认；保留旧存档格式。V0.1 独立分支和线上版本不受影响。
+- 菜单提供提示与重来确认；保留旧存档格式。V0.1/V0.2 独立分支和线上版本保留。
 - 模块：core/story_state.gd 数据动作、谜题与对白；core/save_store.gd 存档；content/mvp.json 场景数据；ui/palette.gd 共用组件；ui/inventory_view.gd 道具界面；ui/scene_effects.gd 环境动效；ui/main.gd 场景编排；assets/items 道具美术。
-- 网页导出：Godot 4.8 Web 非线程模板；导出为 painted-v020.html 后运行 python web/postprocess.py <输出目录> painted-v020 0.2.0，生成 index.html 与 PWA 缓存。首次引擎下载仍受网络限制。iOS 主屏幕独立模式与真实设备需用户验收。
+- 网页导出：Godot 4.8 Web 非线程模板；导出为 painted-v030.html 后运行 python web/postprocess.py <输出目录> painted-v030 0.3.0，生成 index.html 与 PWA 缓存。稳定引擎文件跨版本复用，启动缓存提前注册，配乐点击后按需加载；首次引擎下载仍受网络限制。iOS 主屏幕独立模式与真实设备需用户验收。
 - 自动化测试：godot --headless --path . --script tests/state_test.gd；godot --headless --path . --script tests/v02_test.gd；tests/web_playtest.py 使用 Playwright+Pillow。
 - 设计原则：模块化、禁止无意义的重复造轮子；保留后续剧情接口；不新增章节。
 - Noto Serif CJK 字体子集 OFL 许可证见 font/LICENSE-NOTO.txt。
+
+- V0.3：已用铜钥匙和寄存卡进入已用道具档案；原信件和蓝玻璃仍有剧情用途。菜单可调节音乐/音效和全屏，iOS Safari 需添加至主屏幕独立运行。
+- NPC 表演配置位于 content/mvp.json，ui/npc_performance.gd 通用嘴部开合/眨眼；core/audio_library.gd 管理章节音乐和材质音效，素材来源见 assets/audio/SOURCES.md。原始绘画保留，网页游戏包纹理高质量压缩。
+- 全局谜题开发规范：docs/story/Puzzle_Design_Standard.md。完整序章十八分镜；第六镜只是待续入口。
