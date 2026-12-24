@@ -3,7 +3,7 @@
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
-		<title>绘境解谜 · V0.2</title>
+		<title>绘境解谜 · V0.3</title>
 		<style>
 html, body, #canvas {
 	margin: 0;
@@ -90,14 +90,36 @@ body {
 	z-index: 1;
 }
 		</style>
-		<link id="-gd-engine-icon" rel="icon" type="image/png" href="painted-v020.icon.png" />
-<link rel="apple-touch-icon" href="painted-v020.apple-touch-icon.png"/>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="painted-v030.icon.png" />
+<link rel="apple-touch-icon" href="painted-v030.apple-touch-icon.png"/>
 
 	<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#182535">
 <link rel="manifest" href="manifest.webmanifest">
-<style>html,body{background:#182535!important;overscroll-behavior:none}#canvas{display:block;touch-action:none}</style>
+<style>
+html,body{background:#182535!important;overscroll-behavior:none;--pw-l:env(safe-area-inset-left,0px);--pw-r:env(safe-area-inset-right,0px);--pw-t:env(safe-area-inset-top,0px);--pw-b:env(safe-area-inset-bottom,0px)}
+#canvas{display:block;touch-action:none}
+#status{background:radial-gradient(ellipse at center,#2a465c,#101b29)!important}
+#status-splash{display:none!important}
+#status-progress{accent-color:#d5b677}
+#pw-loading{position:absolute;top:38%;left:0;right:0;text-align:center;color:#edd6a8;font-family:serif;font-size:clamp(20px,4vw,40px);letter-spacing:.14em}
+#pw-loading small{display:block;font-size:14px;letter-spacing:.05em;color:#c7bca9;margin-top:12px}
+</style>
+<script>
+window.pwSafeArea=function(){
+ const c=getComputedStyle(document.body || document.documentElement);
+ const p=n=>parseFloat(c.getPropertyValue(n))||0;
+ return JSON.stringify({l:p('--pw-l'),r:p('--pw-r'),t:p('--pw-t'),b:p('--pw-b'),w:innerWidth,h:innerHeight,standalone:!!navigator.standalone||matchMedia('(display-mode: standalone)').matches,ios:/iPhone|iPad|iPod/.test(navigator.userAgent)});
+};
+window.pwFullscreen=function(){const el=document.documentElement;const fn=el.requestFullscreen||el.webkitRequestFullscreen;if(fn){try{Promise.resolve(fn.call(el)).catch(()=>{});}catch(e){}}};
+window.pwCacheReady=(async()=>{if(!('serviceWorker' in navigator))return;
+ try{const reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});await navigator.serviceWorker.ready;
+ if(!navigator.serviceWorker.controller)await new Promise(resolve=>{navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true});setTimeout(resolve,650);});
+ if(navigator.serviceWorker.controller)navigator.serviceWorker.controller.postMessage('CACHE_SHELL');}
+ catch(e){}
+})();
+</script>
 </head>
 	<body>
 		<canvas id="canvas">
@@ -108,19 +130,19 @@ body {
 			Your browser does not support JavaScript.
 		</noscript>
 
-		<div id="status">
-			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="painted-v020.png" alt="">
+		<div id="status"><div id="pw-loading">绘境解谜<small>正在打开画中的世界…</small></div>
+			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="painted-v030.png" alt="">
 			<progress id="status-progress"></progress>
 			<div id="status-notice"></div>
 		</div>
 
 		<script src="painted-v020.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"painted-v020","experimentalVK":false,"fileSizes":{"painted-v020.pck":3295504,"painted-v020.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"painted-v020","mainPack":"painted-v030.pck","experimentalVK":false,"fileSizes":{"painted-v030.pck":1441804,"painted-v020.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
-(function () {
+(async function () {
 	const statusOverlay = document.getElementById('status');
 	const statusProgress = document.getElementById('status-progress');
 	const statusNotice = document.getElementById('status-notice');
@@ -204,6 +226,7 @@ const engine = new Engine(GODOT_CONFIG);
 		}
 	} else {
 		setStatusMode('progress');
+		await Promise.race([window.pwCacheReady,new Promise(resolve=>setTimeout(resolve,850))]);
 		engine.startGame({
 			'onProgress': function (current, total) {
 				if (current > 0 && total > 0) {
@@ -220,6 +243,6 @@ const engine = new Engine(GODOT_CONFIG);
 	}
 }());
 		</script>
-	<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).catch(()=>{});</script></body>
+	</body>
 </html>
 
