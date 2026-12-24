@@ -7,9 +7,7 @@ on:
       - '.github/workflows/publish-web.yml'
       - 'release/web-version.txt'
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 concurrency:
   group: painted-worlds-pages
   cancel-in-progress: false
@@ -17,14 +15,10 @@ jobs:
   build-and-deploy:
     if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: '4239c872a7d124826ac0b7f6407c55d1407dcc47'
-      - uses: actions/configure-pages@v5
       - name: Install official Godot 4.8 and no-threads web template
         shell: bash
         run: |
@@ -63,9 +57,25 @@ jobs:
           cp font/LICENSE-NOTO.txt dist/licenses/
           curl -fL --retry 2 https://raw.githubusercontent.com/godotengine/godot/4.8-stable/LICENSE.txt -o dist/licenses/Godot-LICENSE.txt
           curl -fL --retry 2 https://raw.githubusercontent.com/godotengine/godot/4.8-stable/COPYRIGHT.txt -o dist/licenses/Godot-COPYRIGHT.txt
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
-      - name: Deploy tested web export to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Commit runtime files to gh-pages
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git worktree add --detach "$RUNNER_TEMP/painted-pages" HEAD
+          cd "$RUNNER_TEMP/painted-pages"
+          if git ls-remote --exit-code --heads origin gh-pages >/dev/null 2>&1; then
+            git fetch origin gh-pages
+            git switch -c gh-pages --track origin/gh-pages
+          else
+            git switch --orphan gh-pages
+          fi
+          git rm -rf --ignore-unmatch .
+          cp -a "$GITHUB_WORKSPACE/dist/." .
+          printf '%s\n' '{"version":"0.1.0","source_commit":"4239c872a7d124826ac0b7f6407c55d1407dcc47","format":"Godot 4.8 Web"}' > version.json
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish V0.1 runtime files"
+            git push origin HEAD:gh-pages
+          fi
