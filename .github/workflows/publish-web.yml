@@ -1,4 +1,4 @@
-name: Publish Painted Worlds V0.1
+name: Publish Painted Worlds V0.2
 on:
   workflow_dispatch:
   push:
@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: '4239c872a7d124826ac0b7f6407c55d1407dcc47'
+          ref: 'd8367936dc43f50b704b432d61913bbb0f651e52'
       - name: Install official Godot 4.8 and no-threads web template
         shell: bash
         run: |
@@ -48,10 +48,14 @@ jobs:
           GODOT=/tmp/godot/Godot_v4.8-stable_linux.x86_64
           "$GODOT" --headless --editor --import --quit
           "$GODOT" --headless --script tests/state_test.gd
+          "$GODOT" --headless --script tests/v02_test.gd
           mkdir -p dist
-          "$GODOT" --headless --export-release Web dist/index.html
-          test -s dist/index.wasm
-          test -s dist/index.pck
+          "$GODOT" --headless --export-release Web dist/painted-v020.html
+          python web/postprocess.py dist painted-v020 0.2.0
+          test -s dist/painted-v020.wasm
+          test -s dist/painted-v020.pck
+          test -s dist/index.html
+          test -s dist/sw.js
           touch dist/.nojekyll
           mkdir -p dist/licenses
           cp font/LICENSE-NOTO.txt dist/licenses/
@@ -66,16 +70,16 @@ jobs:
           git worktree add --detach "$RUNNER_TEMP/painted-pages" HEAD
           cd "$RUNNER_TEMP/painted-pages"
           if git ls-remote --exit-code --heads origin gh-pages >/dev/null 2>&1; then
-            git fetch origin gh-pages
+            git fetch origin refs/heads/gh-pages:refs/remotes/origin/gh-pages
             git switch -c gh-pages --track origin/gh-pages
           else
             git switch --orphan gh-pages
           fi
           git rm -rf --ignore-unmatch .
           cp -a "$GITHUB_WORKSPACE/dist/." .
-          printf '%s\n' '{"version":"0.1.0","source_commit":"4239c872a7d124826ac0b7f6407c55d1407dcc47","format":"Godot 4.8 Web"}' > version.json
+          printf '%s\n' '{"version":"0.2.0","source_commit":"d8367936dc43f50b704b432d61913bbb0f651e52","format":"Godot 4.8 Web"}' > version.json
           git add -A
           if ! git diff --cached --quiet; then
-            git commit -m "Publish V0.1 runtime files"
+            git commit -m "Publish V0.2 runtime files"
             git push origin HEAD:gh-pages
           fi
