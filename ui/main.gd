@@ -6,6 +6,7 @@ const Inventory=preload("res://ui/inventory_view.gd")
 const Effects=preload("res://ui/scene_effects.gd")
 const Npc=preload("res://ui/npc_performance.gd")
 const Audio=preload("res://core/audio_library.gd")
+const Layout=preload("res://ui/layout_policy.gd")
 const Inspector=preload("res://ui/item_inspector.gd")
 const SafeView=preload("res://ui/safe_view.gd")
 const BASE=Vector2(1000,560)
@@ -47,7 +48,7 @@ func _ready():
 	hotspots=Control.new();hotspots.size=BASE;hotspots.mouse_filter=Control.MOUSE_FILTER_IGNORE;scene_layer.add_child(hotspots)
 	hud=Control.new();hud.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(hud)
 	tray=Inventory.new();tray.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(tray)
-	tray.choose.connect(_select);tray.inspect.connect(_inspect)
+	tray.choose.connect(_select);tray.inspect.connect(_inspect);tray.open_requested.connect(_bag);tray.close_requested.connect(_close_modal)
 	notice_panel=P.panel(self,Vector2.ZERO,Vector2(690,75),Color("#14212bed"),Color("#9c80554d"))
 	notice_label=P.label(notice_panel,"",Vector2(17,4),Vector2(656,66),23)
 	notice_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
@@ -59,46 +60,51 @@ func _ready():
 func clear(parent:Node):
 	for child in parent.get_children(): parent.remove_child(child);child.queue_free()
 func _layout():
-	# Crop only non-interactive outer top/bottom margins on wider phones.
-	# Limit zoom so every puzzle hotspot remains reachable.
 	safe=SafeView.read(size)
-	scene_scale=maxf(1.0,size.x/BASE.x) if state.scene=="painting" else clampf(size.x/BASE.x,1.0,1.20)
-	var art_size=BASE*scene_scale
-	scene_origin=(size-art_size)/2
+	var fit=Layout.fit(size,BASE)
+	scene_scale=fit.scale;scene_origin=fit.origin
 	scene_layer.position=scene_origin
 	scene_layer.scale=Vector2.ONE*scene_scale
-	# Fill extra display area from thin marginal paint strips, never mirror
-	# recognizable puzzle objects into unclickable copies.
+	# Painting has an original 756×560 image centered within the logical scene;
+	# extend only outside that exact rectangle, never crop or distort the art.
+	var art_bounds=Rect2(scene_origin+art.position*scene_scale,art.size*scene_scale)
 	var idx=0
 	for y in [-1,0,1]:
 		for x in [-1,0,1]:
 			if x==0 and y==0:continue
 			var r:TextureRect=surround[idx];idx+=1
+			var left=art_bounds.position.x;var top=art_bounds.position.y
+			var right=art_bounds.end.x;var bottom=art_bounds.end.y
+			var dim=Vector2(left if x<0 else (art_bounds.size.x if x==0 else size.x-right),top if y<0 else (art_bounds.size.y if y==0 else size.y-bottom)).max(Vector2.ZERO)
+			r.position=Vector2(0 if x<0 else (left if x==0 else right),0 if y<0 else (top if y==0 else bottom))
+			r.size=dim;r.modulate=Color.WHITE
+			r.visible=dim.x>0.01 and dim.y>0.01
+			if not r.visible:continue
 			var edge=AtlasTexture.new();edge.atlas=art.texture
-			var tw=art.texture.get_width()
-			var th=art.texture.get_height()
-			var source_x=0 if x<=0 else tw-10
-			var source_y=0 if y<=0 else th-10
-			var source_w=tw if x==0 else 10
-			var source_h=th if y==0 else 10
-			edge.region=Rect2(source_x,source_y,source_w,source_h)
+			var tw=art.texture.get_width();var th=art.texture.get_height()
+			edge.region=Rect2(0 if x<=0 else tw-10,0 if y<=0 else th-10,tw if x==0 else 10,th if y==0 else 10)
 			r.texture=edge
-			r.position=Vector2(0 if x<0 else (scene_origin.x if x==0 else scene_origin.x+art_size.x),0 if y<0 else (scene_origin.y if y==0 else scene_origin.y+art_size.y))
-			r.size=Vector2(art_size.x if x==0 else maxf(0,scene_origin.x),art_size.y if y==0 else maxf(0,scene_origin.y))
-			r.modulate=Color.WHITE
-			# A separate brush-painted margin extends the scene without stretching a thin strip.
-			if y==0 and x!=0 and scene_origin.x>0 and state.scene!="painting":
+			if y==0 and x!=0:
 				var side:="left" if x<0 else "right"
 				var path="res://assets/margins/"+state.scene+"-"+side+".jpg"
 				if ResourceLoader.exists(path):
-					r.texture=load(path)
-					r.size=Vector2(360,560)*scene_scale
-					r.position=Vector2(scene_origin.x-r.size.x if x<0 else scene_origin.x+art_size.x,scene_origin.y)
+					var side_tex:Texture2D=load(path)
+					var crop_w=minf(side_tex.get_width(),dim.x/scene_scale)
+					var crop=AtlasTexture.new();crop.atlas=side_tex
+					crop.region=Rect2(side_tex.get_width()-crop_w if x<0 else 0,0,crop_w,side_tex.get_height())
+					r.texture=crop
 	clear(hud)
-	var settings=P.button(hud,"···",Vector2(size.x-maxf(14.0,float(safe.r))-82,maxf(14.0,float(safe.t)+7)),Vector2(62,48),28)
+	var hits=Layout.hotspot_rects(state.current().get("hotspots",[]),scene_origin,scene_scale)
+	var bag_rect=Layout.corner(size,safe,Inventory.SIZE,hits,false)
+	var settings_rect=Layout.corner(size,safe,Vector2(62,48),hits+[bag_rect],true)
+	var settings=P.button(hud,"···",settings_rect.position,settings_rect.size,28)
 	settings.pressed.connect(_menu);settings.tooltip_text="菜单"
-	tray.sync(state.inventory,state.selected,state.data.items,Vector2(maxf(maxf(40,scene_origin.x+18),float(safe.l)+14),size.y-82-float(safe.b)))
-	notice_panel.position=Vector2((size.x-690)/2,maxf(8,size.y-158-float(safe.b)))
+	tray.sync(state.inventory,state.selected,state.data.items,bag_rect.position,state.archived)
+	# For the studio, keep subtitles above the color pads rather than over them.
+	var notice_y=maxf(10.0,float(safe.t)+7.0) if state.scene!="painting" else size.y-92-float(safe.b)
+	var notice_width=520.0 if state.scene=="painting" else 690.0
+	notice_panel.size.x=notice_width;notice_label.size.x=notice_width-34
+	notice_panel.position=Vector2((size.x-notice_width)/2,notice_y)
 	if is_instance_valid(modal):
 		modal.position=Vector2.ZERO;modal.size=size
 func _mark_text(value:String,pos:Vector2,dim:Vector2,fs:=24):
@@ -117,9 +123,11 @@ func _render():
 		var painting=AtlasTexture.new()
 		painting.atlas=tex;painting.region=Rect2(122,0,756,560)
 		art.texture=painting
-		art.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		art.position=Vector2(122,0);art.size=Vector2(756,560)
+		art.stretch_mode=TextureRect.STRETCH_SCALE
 	else:
 		art.texture=tex
+		art.position=Vector2.ZERO;art.size=BASE
 		art.stretch_mode=TextureRect.STRETCH_SCALE
 	clear(marks);clear(hotspots)
 	effects.configure(state.scene,state.flags,state.sequence)
@@ -164,11 +172,12 @@ func _say(value:String,temporary:=true,person:=""):
 		if stamp==notice_seq:notice_panel.hide();npc.stop()
 func _select(id:String):
 	if busy:return
+	_close_modal()
 	state.select(id)
 	audio.item(id)
-	tray.sync(state.inventory,state.selected,state.data.items,tray.position)
+	tray.sync(state.inventory,state.selected,state.data.items,tray.position,state.archived)
 	if not state.selected.is_empty():
-		_say(str(state.data.items[id].name)+" · 已选中。再次点击道具图像可查看。",true)
+		_say(str(state.data.items[id].name)+" · 已选中。点击场景使用，背包内可查看。",true)
 	else:notice_panel.hide()
 func _click(id:String,pos:Vector2):
 	if busy or is_instance_valid(modal):return
@@ -186,7 +195,7 @@ func _click(id:String,pos:Vector2):
 			if id=="lamp_post":target=Vector2(187,173)
 			elif id=="lamp":target=Vector2(194,253)
 			elif id=="door17":target=Vector2(645,362)
-			var sprite=P.texture(scene_layer,tray.item_icon(item),(tray.position-scene_origin+Vector2(80,0))/scene_scale,Vector2(110,88))
+			var sprite=P.texture(scene_layer,tray.item_icon(item),(tray.position-scene_origin+Vector2(30,0))/scene_scale,Vector2(110,88))
 			sprite.pivot_offset=Vector2(55,44)
 			var tween=create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 			tween.tween_property(sprite,"position",target-Vector2(55,44),.42)
@@ -238,12 +247,17 @@ func _open_modal():
 	var shade=ColorRect.new();shade.color=Color(0.03,.05,.08,.75);shade.size=size;modal.add_child(shade)
 func _close_modal():
 	if is_instance_valid(modal):modal.queue_free();modal=null
+func _bag():
+	if busy:return
+	audio.activate();npc.stop();notice_panel.hide()
+	_open_modal()
+	tray.populate(modal,size)
 func _inspect(id:String):
 	if busy or not state.can_inspect(id):return
 	_open_modal()
 	var inspector=Inspector.new();modal.add_child(inspector)
 	inspector.setup(state,id,size)
-	inspector.done.connect(_close_modal)
+	inspector.done.connect(_bag)
 	inspector.changed.connect(func():SaveStore.save(state);audio.item("glass"))
 func _menu():
 	if busy:return
@@ -251,10 +265,10 @@ func _menu():
 	_open_modal()
 	var at=(size-Vector2(540,370))/2
 	P.panel(modal,at,Vector2(540,370),Color("#1b2934"),P.GOLD)
-	var l=P.label(modal,"绘境解谜 · V0.4",at+Vector2(15,10),Vector2(510,44),27,P.GOLD);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	var l=P.label(modal,"绘境解谜 · V0.5",at+Vector2(15,10),Vector2(510,44),27,P.GOLD);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	P.button(modal,"查看提示",at+Vector2(25,65),Vector2(235,48)).pressed.connect(func():
 		_close_modal();hints=true;_render();_say(state.current().hint,false))
-	P.button(modal,"已用道具",at+Vector2(280,65),Vector2(235,48)).pressed.connect(_archive)
+	P.button(modal,"道具栏",at+Vector2(280,65),Vector2(235,48)).pressed.connect(_bag)
 	P.button(modal,"音乐："+("开" if audio.music_on else "关"),at+Vector2(25,123),Vector2(235,48)).pressed.connect(func():audio.toggle_music();_menu())
 	P.button(modal,"音效："+("开" if audio.effects_on else "关"),at+Vector2(280,123),Vector2(235,48)).pressed.connect(func():audio.toggle_effects();_menu())
 	P.button(modal,"全屏",at+Vector2(25,182),Vector2(235,48)).pressed.connect(func():
@@ -264,26 +278,13 @@ func _menu():
 		else:SafeView.fullscreen())
 	P.button(modal,"重新开始",at+Vector2(280,182),Vector2(235,48)).pressed.connect(_confirm_reset)
 	P.button(modal,"继续探索",at+Vector2(150,300),Vector2(240,48)).pressed.connect(_close_modal)
-func _archive():
-	_open_modal()
-	var at=(size-Vector2(540,350))/2
-	P.panel(modal,at,Vector2(540,350),Color("#1b2934"),P.GOLD)
-	var l=P.label(modal,"已经完成使命的物件",at+Vector2(15,13),Vector2(510,44),27,P.GOLD);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
-	if state.archived.is_empty():
-		l=P.label(modal,"暂无已用道具。",at+Vector2(30,86),Vector2(480,90),22);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
-	for i in state.archived.size():
-		var id:String=state.archived[i]
-		var b=P.button(modal,state.data.items[id].name,at+Vector2(35+i*240,80),Vector2(220,165),21)
-		P.texture(b,tray.item_icon(id),Vector2(24,7),Vector2(172,104))
-		b.alignment=HORIZONTAL_ALIGNMENT_CENTER
-		b.pressed.connect(_inspect.bind(id))
-	P.button(modal,"返回",at+Vector2(170,290),Vector2(200,44)).pressed.connect(_close_modal)
 func _confirm_reset():
 	_close_modal()
 	var d=ConfirmationDialog.new();d.title="重新开始";d.dialog_text="清除当前试玩进度，返回车站？";d.ok_button_text="重新开始";d.cancel_button_text="取消";add_child(d)
 	d.confirmed.connect(func():state.reset();hints=false;SaveStore.save(state);_render();_say(state.notice,false);d.queue_free())
 	d.canceled.connect(d.queue_free);d.popup_centered()
 func _checkpoint():
+	notice_panel.hide()
 	_open_modal()
 	var at=(size-Vector2(630,250))/2
 	P.panel(modal,at,Vector2(630,250),Color("#12202dee"),P.GOLD)
