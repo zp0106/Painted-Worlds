@@ -36,14 +36,15 @@ window.pwSafeArea=function(){
 window.pwFullscreen=function(){const el=document.documentElement;const fn=el.requestFullscreen||el.webkitRequestFullscreen;if(fn){try{Promise.resolve(fn.call(el)).catch(()=>{});}catch(e){}}};
 window.pwCacheReady=(async()=>{if(!('serviceWorker' in navigator))return;
  try{const reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});await navigator.serviceWorker.ready;
- if(!navigator.serviceWorker.controller)await new Promise(resolve=>{navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true});setTimeout(resolve,800);});}
+ if(!navigator.serviceWorker.controller)await new Promise(resolve=>{navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true});setTimeout(resolve,650);});
+ if(navigator.serviceWorker.controller)navigator.serviceWorker.controller.postMessage('CACHE_SHELL');}
  catch(e){}
 })();
 </script>'''
 html=html.replace('</head>',head+'\n</head>')
 html=html.replace('<div id="status">','<div id="status"><div id="pw-loading">绘境解谜<small>正在打开画中的世界…</small></div>')
 html=html.replace('(function () {','(async function () {',1)
-html=html.replace("setStatusMode('progress');\n\t\tengine.startGame({","setStatusMode('progress');\n\t\tawait Promise.race([window.pwCacheReady,new Promise(resolve=>setTimeout(resolve,1100))]);\n\t\tengine.startGame({")
+html=html.replace("setStatusMode('progress');\n\t\tengine.startGame({","setStatusMode('progress');\n\t\tawait Promise.race([window.pwCacheReady,new Promise(resolve=>setTimeout(resolve,850))]);\n\t\tengine.startGame({")
 (root/'index.html').write_text(html)
 if src.name!='index.html':src.unlink()
 (root/'audio').mkdir(exist_ok=True)
@@ -60,24 +61,21 @@ const ASSETS=GAME_FILES;
 const root=new URL("./",self.location.href);
 const absolute=name=>new URL(name,root).href;
 const inflight=new Map();
-self.addEventListener("install",e=>e.waitUntil((async()=>{
- const cache=await caches.open(GAME);
- await Promise.allSettled(["index.html","manifest.webmanifest"].map(async f=>{let r=await fetch(absolute(f),{cache:"reload"});if(r.ok)await cache.put(absolute(f),r);}));
- // Adopt unchanged V0.2 engine bytes from the previous worker, if present.
- const old=await caches.open("painted-worlds-0.2.0");
- const runtime=await caches.open(RUNTIME);
- for(const f of ENGINE){const req=absolute(f);const hit=await old.match(req);if(hit&&!(await runtime.match(req)))await runtime.put(req,hit);}
- await self.skipWaiting();
-})()));
-self.addEventListener("activate",e=>e.waitUntil((async()=>{
- // Keep previous engine cache through activation, and current game resources.
- const keys=await caches.keys();await Promise.all(keys.filter(k=>k.startsWith("painted-worlds-")&&k!==RUNTIME&&k!==GAME&&k!=="painted-worlds-0.2.0").map(k=>caches.delete(k)));
- await self.clients.claim();
-})()));
+self.addEventListener("install",e=>e.waitUntil(self.skipWaiting()));
+self.addEventListener("activate",e=>e.waitUntil(self.clients.claim()));
+// Cache the small shell after the page obtains a controller; do not hold
+// engine startup hostage to additional network requests or copying old WASM.
+self.addEventListener("message",e=>{
+ if(e.data!=="CACHE_SHELL")return;
+ e.waitUntil((async()=>{
+  const cache=await caches.open(GAME);
+  await Promise.allSettled(["index.html","manifest.webmanifest"].map(async f=>{let r=await fetch(absolute(f),{cache:"reload"});if(r.ok)await cache.put(absolute(f),r);}));
+ })());
+});
 async function immutable(request,bucket,event){
  const c=await caches.open(bucket);const key=new URL(request.url);key.search="";
  const hit=await c.match(key.href);if(hit)return hit;
- const old=await caches.match(key.href);if(old&&bucket===RUNTIME){await c.put(key.href,old.clone());return old;}
+ const old=await caches.match(key.href);if(old&&bucket===RUNTIME){event.waitUntil(c.put(key.href,old.clone()).catch(()=>{}));return old;}
  // Deduplicate simultaneous cold requests; asset cache committed before returning.
  if(!inflight.has(key.href))inflight.set(key.href,(async()=>{let r=await fetch(request);if(r.ok)event.waitUntil(c.put(key.href,r.clone()).catch(()=>{}));return r;})().finally(()=>inflight.delete(key.href)));
  return (await inflight.get(key.href)).clone();
