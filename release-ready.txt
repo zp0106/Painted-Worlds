@@ -1,1 +1,0 @@
-Painted Worlds V0.1.0 — tested Godot 4.8 web build
