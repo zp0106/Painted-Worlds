@@ -86,7 +86,7 @@ func _resume_game():
 	if has_save:_enter_game(false)
 func _enter_game(fresh:bool):
 	if busy:return
-	busy=true;audio.activate();_close_modal();_render()
+	busy=true;audio.activate(state.chapter());_close_modal();_render()
 	var cover=title_screen;title_screen=null
 	if is_instance_valid(cover):
 		var tw=create_tween();tw.tween_property(cover,"modulate:a",0.0,.85);await tw.finished;cover.queue_free()
@@ -95,7 +95,7 @@ func _enter_game(fresh:bool):
 		await bridge.begin(size,"深秋，列车驶入无人迎接的站台。我手里只有一封委托信。")
 		await bridge.finish()
 	_say(state.current().get("intro",state.notice),false);busy=false
-	if state.scene=="crossing" and state.flags.has("prologue_complete"):_checkpoint()
+	if state.scene=="c1_kitchen" and state.flags.has("c1_part1_complete"):_checkpoint()
 func _title_settings():
 	_close_modal();_open_modal();var at=(size-Vector2(540,305))/2
 	P.panel(modal,at,Vector2(540,305),Color("#1b2934"),P.GOLD)
@@ -241,7 +241,7 @@ func _select(id:String):
 func _click(id:String,pos:Vector2):
 	if busy or is_instance_valid(modal):return
 	busy=true
-	audio.activate()
+	audio.activate(state.chapter())
 	npc.stop()
 	hints=false
 	var previous=state.scene;var item=state.selected;var old_inv=state.inventory.duplicate()
@@ -300,6 +300,7 @@ func _click(id:String,pos:Vector2):
 			var narrative=state.transition_text(previous,state.scene)
 			state.remember_transition(previous,state.scene);SaveStore.save(state)
 			await bridge.begin(size,narrative)
+			audio.activate(state.chapter())
 			_render()
 			await bridge.finish()
 			result.text=state.current().get("intro",result.text)
@@ -311,7 +312,7 @@ func _click(id:String,pos:Vector2):
 	var prefix={"missing_clue":"线索不足","missing_item":"未选道具","wrong_item":"道具不匹配","wrong_order":"顺序不符","wrong_target":"目标不符"}.get(result.get("kind",""),"")
 	_say((str(prefix)+" · " if not str(prefix).is_empty() else "")+result.text+("\n"+feedback if not feedback.is_empty() and not result.text.contains(feedback) else ""),true,id if state.current().get("npc_profiles",{}).has(id) else "")
 	busy=false
-	if state.scene=="crossing" and state.flags.has("prologue_complete") and id=="cross":
+	if state.scene=="c1_kitchen" and state.flags.has("c1_part1_complete") and id=="stage_done":
 		_checkpoint()
 func _open_modal():
 	if is_instance_valid(modal):modal.queue_free()
@@ -321,7 +322,7 @@ func _close_modal():
 	if is_instance_valid(modal):modal.queue_free();modal=null
 func _bag():
 	if busy:return
-	audio.activate();npc.stop();notice_panel.hide()
+	audio.activate(state.chapter());npc.stop();notice_panel.hide()
 	_open_modal()
 	tray.sync(state.inventory,state.selected,state.data.items,tray.position,state.archived)
 	tray.populate(modal,size)
@@ -344,11 +345,11 @@ func _inspect(id:String):
 	SaveStore.save(state)
 func _menu():
 	if busy:return
-	audio.activate();npc.stop()
+	audio.activate(state.chapter());npc.stop()
 	_open_modal()
 	var at=(size-Vector2(540,370))/2
 	P.panel(modal,at,Vector2(540,370),Color("#1b2934"),P.GOLD)
-	var l=P.label(modal,"绘境解谜 · V0.9.3",at+Vector2(15,10),Vector2(510,44),27,P.GOLD);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	var l=P.label(modal,"绘境解谜 · V1.0",at+Vector2(15,10),Vector2(510,44),27,P.GOLD);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	P.button(modal,"查看提示",at+Vector2(25,65),Vector2(235,48)).pressed.connect(func():
 		_close_modal();hints=true;_render();_say(state.current().hint,false))
 	P.button(modal,"操作说明",at+Vector2(280,65),Vector2(235,48)).pressed.connect(func():
@@ -366,15 +367,15 @@ func _menu():
 func _confirm_reset():
 	_close_modal()
 	var d=ConfirmationDialog.new();d.title="重新开始";d.dialog_text="清除当前试玩进度，返回车站？";d.ok_button_text="重新开始";d.cancel_button_text="取消";add_child(d)
-	d.confirmed.connect(func():state.reset();hints=false;SaveStore.save(state);_render();_say(state.notice,false);d.queue_free())
+	d.confirmed.connect(func():state.reset();hints=false;SaveStore.save(state);audio.activate(state.chapter());_render();_say(state.notice,false);d.queue_free())
 	d.canceled.connect(d.queue_free);d.popup_centered()
 func _checkpoint():
 	notice_panel.hide()
 	_open_modal()
 	var at=(size-Vector2(660,280))/2
 	P.panel(modal,at,Vector2(660,280),Color("#12202dee"),P.GOLD)
-	var l=P.label(modal,"序章 · 完",at+Vector2(20,22),Vector2(620,54),34,P.GOLD);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
-	l=P.label(modal,"我握紧来信，跨过那道门槛。",at+Vector2(20,88),Vector2(620,42),24);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
-	l=P.label(modal,"第一章《麦田尽头的月光》待续",at+Vector2(20,143),Vector2(620,42),22,P.GOLD);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	var l=P.label(modal,"第一章 · 未完",at+Vector2(20,22),Vector2(620,54),34,P.GOLD);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	l=P.label(modal,"我认出了这张桌子，却不知道她在等谁。",at+Vector2(20,88),Vector2(620,42),24);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	l=P.label(modal,"麦田尽头的月光 · 后续待续",at+Vector2(20,143),Vector2(620,42),22,P.GOLD);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	P.button(modal,"返回主菜单",at+Vector2(122,211),Vector2(190,45)).pressed.connect(_show_title)
-	P.button(modal,"回看线索",at+Vector2(348,211),Vector2(190,45)).pressed.connect(_close_modal)
+	P.button(modal,"继续探索",at+Vector2(348,211),Vector2(190,45)).pressed.connect(_close_modal)

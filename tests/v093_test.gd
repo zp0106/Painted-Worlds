@@ -7,7 +7,7 @@ func _initialize():
  call_deferred("run")
 func run():
  var s=load("res://core/story_state.gd").new();s.setup("res://content/mvp.json")
- check("same 18 scenes and 13 items",s.data.scenes.size()==18 and s.data.items.size()==13)
+ check("same 18 scenes and 13 items",s.data.scenes.keys().filter(func(id):return not str(id).begins_with("c1_")).size()==18 and s.data.items.keys().filter(func(id):return id!="wood_wedge").size()==13)
  check("letter reveal belongs to letter not lamp",s.data.items.letter.get("reveal",{}).get("flag","")=="letter_seen")
  check("station feedback is a paper overlay",s.data.scenes.station.get("state_overlays",[]).size()==1 and s.data.scenes.station.state_overlays[0].get("icon","")=="v093_station_letter_reveal")
  check("letter reveal unreached before actual illumination",not s.flags.has("letter_seen"))

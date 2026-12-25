@@ -5,7 +5,7 @@ func check(n:String,ok:bool):
  if not ok:fail+=1
 func _initialize():
  var s=load("res://core/story_state.gd").new();s.setup("res://content/mvp.json")
- check("18 interactive scenes",s.data.scenes.size()==18)
+ check("18 interactive scenes",s.data.scenes.keys().filter(func(id):return not str(id).begins_with("c1_")).size()==18)
  check("menu art present",ResourceLoader.exists("res://art/title.jpg"))
  check("desk not a portrait",s.data.scenes.desk.hotspots[0].label!="无名自画像")
  var old={"schema":1,"scene":"lamp_repair","inventory":["letter","glass","old_photo"],"archived":["key","card","moon_seal","photo_left","photo_right","repair_key","lamp_lens"],"flags":["complete","painting_ready","studio_open","pigment_seen","prologue_12_complete","lens_fitted","reflector_mark","repair_box_open"],"sequence":[],"mechanisms":{"lamp_reflector":{"angle":2}}}
@@ -33,7 +33,7 @@ func _initialize():
  check("natural threshold",s.act("to_crossing").ok and s.scene=="crossing")
  check("must listen before stepping through",not s.act("cross").ok)
  s.act("cross_voice");s.act("cross_mark");check("prologue complete",s.act("cross").ok and s.flags.has("prologue_complete"))
- check("complete save preserves progress",s.restore(s.snapshot()) and s.scene=="crossing" and s.flags.has("prologue_complete") and s.has_item("old_photo"))
+ check("complete save preserves progress",s.restore(s.snapshot()) and s.scene=="c1_entry" and s.flags.has("prologue_complete") and s.has_item("old_photo"))
  for scene_id in s.data.scenes:
   for a in s.data.scenes[scene_id].hotspots:
    if a.has("goto"):check("transition "+scene_id+">"+str(a.goto),not s.transition_text(scene_id,a.goto).is_empty())

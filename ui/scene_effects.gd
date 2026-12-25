@@ -5,6 +5,7 @@ var scene:=""
 var flags:Array=[]
 var colors:Array=[]
 var guide_points:Array=[]
+var mill_blades:Texture2D=preload("res://assets/items/c1_mill_blades.svg")
 func configure(s:String,f:Array,seq:Array,guide:Array=[]):
 	scene=s;flags=f;colors=seq;guide_points=guide;queue_redraw()
 func _process(dt):
@@ -43,6 +44,31 @@ func _draw():
 			var x=100+i*93
 			var y=105+sin(i*1.9)*42
 			draw_arc(Vector2(x,y),6.0+float(i%3)*2,0.2,2.3,9,Color(.91,.79,.42,.04+.03*sin(t*.6+i)),1.8,true)
+
+	# The new landscape uses restrained motion; focus objects stay where the art places them.
+	if scene in ["c1_entry","c1_fork","c1_mill","c1_bridge","c1_path","c1_house"]:
+		for i in 22:
+			var x=34+i*44
+			var y=510+sin(i*1.7)*23
+			var sway=sin(t*1.35+i*.53)*4.0
+			draw_line(Vector2(x,y+17),Vector2(x+5+sway,y),Color(.89,.74,.39,.31),1.25,true)
+	if scene=="c1_mill" and flags.has("c1_wind_free"):
+		draw_set_transform(Vector2(566,178),t*.21+deg_to_rad(27),Vector2.ONE)
+		draw_texture_rect(mill_blades,Rect2(-140,-140,280,280),false)
+		draw_set_transform(Vector2.ZERO)
+	if scene=="c1_path":
+		# A small offset of the projected branch silhouette changes with wind; real footprints are baked in the mud.
+		var slide=sin(t*.9)*11.0
+		var poly=PackedVector2Array([Vector2(220,263),Vector2(289+slide,275),Vector2(362+slide,302),Vector2(467+slide,356),Vector2(460+slide,365),Vector2(290+slide,305)])
+		draw_colored_polygon(poly,Color(.12,.21,.27,.10+.05*sin(t*.9)))
+		for i in 3:draw_circle(Vector2(788,224),13.0+i*10,Color(1.,.76,.35,.022+.012*sin(t*.9)))
+	if scene=="c1_house":
+		for i in 4:draw_circle(Vector2(738,295),23+i*12,Color(1.,.78,.39,.018+.008*sin(t*1.2+i)))
+	if scene=="c1_kitchen" and flags.has("c1_photo_matched"):
+		for i in 3:
+			var x=551+i*4+sin(t*.8+i)*2.0
+			var y=250.0-fposmod(t*5.0+i*6.0,26.)
+			draw_arc(Vector2(x,y),6.0,-2.0,1.0,8,Color(.95,.88,.72,.12),1.4,true)
 
 	# Identical subtle light rhythm across interactable alternatives; not a solution hint.
 	for i in guide_points.size():

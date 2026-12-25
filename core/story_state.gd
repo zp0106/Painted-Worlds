@@ -43,6 +43,8 @@ func _go(destination:String):
 	for departure in current().get("departures",[]):
 		if flags.has(departure.get("when","")) and not flags.has(departure.flag):flags.append(departure.flag)
 	scene=destination
+func chapter() -> String:
+	return str(current().get("chapter","prologue"))
 func has_item(id: String) -> bool:
 	return inventory.has(id)
 func select(id: String):
@@ -125,7 +127,7 @@ func act(id: String) -> Dictionary:
 		return _result(true, action.get("text","通路已经打开。"))
 	# One physical object supports both observation and item use.
 	if action.has("item_variant") and selected==action.item_variant.get("item",""):
-		if flags.has("relief_seen"):
+		if flags.has(action.item_variant.get("observe_flag","relief_seen")):
 			action=action.item_variant.duplicate(true)
 		else:
 			selected=""

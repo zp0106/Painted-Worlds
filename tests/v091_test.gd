@@ -5,8 +5,8 @@ func check(n:String,ok:bool):
  if not ok:fail+=1
 func _initialize():
  var s=load("res://core/story_state.gd").new();s.setup("res://content/mvp.json")
- check("18 scenes",s.data.scenes.size()==18)
- check("13 items",s.data.items.size()==13)
+ check("18 scenes",s.data.scenes.keys().filter(func(id):return not str(id).begins_with("c1_")).size()==18)
+ check("13 items",s.data.items.keys().filter(func(id):return id!="wood_wedge").size()==13)
  s.scene="lane";s.inventory=["glass"]
  check("observe relief",s.act("relief").ok and s.flags.has("relief_seen"))
  s.select("glass");check("same target reveals",s.act("relief").ok and s.flags.has("relief_revealed"))

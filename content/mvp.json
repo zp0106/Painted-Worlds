@@ -125,6 +125,14 @@
       "back": "optical_reflector",
       "back_description": "铜环稳稳扣住反光片，可以把灯光引到暗处。",
       "archive_visible": false
+    },
+    "wood_wedge": {
+      "name": "木楔",
+      "symbol": "楔",
+      "description": "一截小木楔，尖端的磨损符合长期敲入支座的痕迹。",
+      "back": "wood_wedge",
+      "back_description": "宽端残留潮湿的泥，尖端已经被压得发亮。",
+      "archive_visible": false
     }
   },
   "scenes": {
@@ -2267,7 +2275,7 @@
             190,
             52
           ],
-          "text": "我握紧来信，跨过那道门槛。序章结束，第一章《麦田尽头的月光》将从这里开始。",
+          "text": "我握紧来信，跨过那道门槛。",
           "flags": [
             "prologue_complete"
           ],
@@ -2277,9 +2285,10 @@
           ],
           "nav": true,
           "nav_text": "跨入画中 ›",
-          "once": "prologue_complete",
-          "repeat": "序章已经结束。",
-          "remember": true
+          "repeat": "我再次望向画里的麦田。",
+          "remember": true,
+          "goto": "c1_entry",
+          "reusable_flag": "prologue_complete"
         },
         {
           "id": "back_portal",
@@ -2310,11 +2319,861 @@
           ]
         }
       ]
+    },
+    "c1_entry": {
+      "title": "01  画框的另一侧",
+      "art": "c1_entry.jpg",
+      "intro": "麦浪在风里微微起伏。一条泥径通向远处，那棵老树似曾相识。",
+      "hint": "这里的痕迹，和我方才看见的原画有所不同。",
+      "chapter": "chapter_1",
+      "location": "画框的另一侧",
+      "purpose": "这里的痕迹，和我方才看见的原画有所不同。",
+      "visual_anchors": "画框的另一侧",
+      "hotspots": [
+        {
+          "id": "entry_frame",
+          "label": "微光的画框",
+          "rect": [
+            45,
+            102,
+            150,
+            240
+          ],
+          "text": "画框只有一线微光，像刚刚走过的门。",
+          "flags": [
+            "c1_entry_frame"
+          ],
+          "remember": true
+        },
+        {
+          "id": "entry_tracks",
+          "label": "泥径脚印",
+          "rect": [
+            345,
+            321,
+            260,
+            145
+          ],
+          "text": "地上有两组脚印，一组较深，一组较浅。",
+          "flags": [
+            "c1_entry_tracks"
+          ],
+          "remember": true
+        },
+        {
+          "id": "entry_wheat",
+          "label": "麦穗",
+          "rect": [
+            690,
+            285,
+            190,
+            125
+          ],
+          "text": "麦穗擦过我的手，竟然有温度。",
+          "flags": [],
+          "remember": true
+        },
+        {
+          "id": "back_crossing",
+          "label": "‹ 回望门槛",
+          "rect": [
+            25,
+            466,
+            160,
+            52
+          ],
+          "text": "",
+          "goto": "crossing",
+          "nav": true,
+          "nav_text": "‹ 回望门槛",
+          "requires": [],
+          "blocked": "这里还有没有核对的线索。"
+        },
+        {
+          "id": "to_fork",
+          "label": "沿田径前行 ›",
+          "rect": [
+            780,
+            478,
+            195,
+            52
+          ],
+          "text": "",
+          "goto": "c1_fork",
+          "nav": true,
+          "nav_text": "沿田径前行 ›",
+          "requires": [
+            "c1_entry_frame",
+            "c1_entry_tracks"
+          ],
+          "blocked": "这里还有没有核对的线索。"
+        }
+      ],
+      "guide_points": []
+    },
+    "c1_fork": {
+      "title": "02  田间的三岔路",
+      "art": "c1_fork.jpg",
+      "intro": "泥路在眼前分成三股。远处，那棵树仍然立在麦田里。",
+      "hint": "脚印不只是一种形状，还记录走过的方向。",
+      "chapter": "chapter_1",
+      "location": "田间的三岔路",
+      "purpose": "脚印不只是一种形状，还记录走过的方向。",
+      "visual_anchors": "田间的三岔路",
+      "hotspots": [
+        {
+          "id": "fork_left",
+          "label": "左侧石墙小径",
+          "rect": [
+            55,
+            236,
+            223,
+            200
+          ],
+          "text": "左边的痕迹在石墙前中断了。",
+          "flags": [
+            "c1_fork_left"
+          ],
+          "remember": true
+        },
+        {
+          "id": "fork_right",
+          "label": "右侧水洼",
+          "rect": [
+            700,
+            237,
+            220,
+            190
+          ],
+          "text": "这一路有动物留下的浅印，脚印后来消失在水里。",
+          "flags": [
+            "c1_fork_right"
+          ],
+          "remember": true
+        },
+        {
+          "id": "fork_tracks",
+          "label": "交会的泥地",
+          "rect": [
+            414,
+            380,
+            215,
+            80
+          ],
+          "text": "两组成人脚印一直并行，在岔口往坡上收窄。",
+          "flags": [
+            "c1_fork_tracks"
+          ],
+          "remember": true
+        },
+        {
+          "id": "fork_center",
+          "label": "通往风车的泥径",
+          "rect": [
+            366,
+            150,
+            264,
+            205
+          ],
+          "text": "成对的脚印还延伸向那座坡。",
+          "goto": "c1_mill",
+          "requires": [
+            "c1_fork_left",
+            "c1_fork_right",
+            "c1_fork_tracks"
+          ],
+          "flags": [
+            "c1_fork_proven"
+          ],
+          "blocked": "还需要核对三条泥路上的痕迹。",
+          "remember": true
+        },
+        {
+          "id": "back_entry",
+          "label": "‹ 返回",
+          "rect": [
+            25,
+            466,
+            160,
+            52
+          ],
+          "text": "",
+          "goto": "c1_entry",
+          "nav": true,
+          "nav_text": "‹ 返回",
+          "requires": [],
+          "blocked": "这里还有没有核对的线索。"
+        }
+      ],
+      "guide_points": []
+    },
+    "c1_mill": {
+      "title": "03  失风的旧风车",
+      "art": "c1_mill.jpg",
+      "intro": "风吹弯了麦子，坡上的旧风车却纹丝不动。",
+      "hint": "观察风存在的证据，再找机械不转的原因。",
+      "chapter": "chapter_1",
+      "location": "失风的旧风车",
+      "purpose": "观察风存在的证据，再找机械不转的原因。",
+      "visual_anchors": "失风的旧风车",
+      "hotspots": [
+        {
+          "id": "mill_wings",
+          "label": "风车叶片",
+          "rect": [
+            410,
+            54,
+            337,
+            241
+          ],
+          "text": "叶片没有破损。远处的麦穗都朝着一边。",
+          "flags": [
+            "c1_mill_wings"
+          ],
+          "remember": true
+        },
+        {
+          "id": "mill_rope",
+          "label": "断掉的牵拉绳",
+          "rect": [
+            320,
+            294,
+            142,
+            135
+          ],
+          "text": "牵拉绳断了，木杆跌在轮轴底部。",
+          "flags": [
+            "c1_mill_rope"
+          ],
+          "remember": true
+        },
+        {
+          "id": "mill_brake",
+          "label": "卡住的木杆",
+          "rect": [
+            470,
+            303,
+            190,
+            109
+          ],
+          "text": "我把木杆推回原来的卡位。叶片随风缓缓转动，麦穗下露出脚印。",
+          "requires": [
+            "c1_mill_wings",
+            "c1_mill_rope"
+          ],
+          "flags": [
+            "c1_wind_free"
+          ],
+          "once": "c1_wind_free",
+          "repeat": "风车已经随风转动。",
+          "blocked": "还需要观察风车与牵拉装置。",
+          "remember": true
+        },
+        {
+          "id": "back_fork",
+          "label": "‹ 返回",
+          "rect": [
+            25,
+            466,
+            160,
+            52
+          ],
+          "text": "",
+          "goto": "c1_fork",
+          "nav": true,
+          "nav_text": "‹ 返回",
+          "requires": [],
+          "blocked": "这里还有没有核对的线索。"
+        },
+        {
+          "id": "to_bridge",
+          "label": "循着脚印 ›",
+          "rect": [
+            780,
+            478,
+            195,
+            52
+          ],
+          "text": "",
+          "goto": "c1_bridge",
+          "nav": true,
+          "nav_text": "循着脚印 ›",
+          "requires": [
+            "c1_wind_free"
+          ],
+          "blocked": "这里还有没有核对的线索。"
+        }
+      ],
+      "guide_points": [],
+      "variants": [
+        {
+          "when": "c1_wind_free",
+          "art": "c1_mill_free.jpg"
+        }
+      ]
+    },
+    "c1_bridge": {
+      "title": "04  河沟与旧栈桥",
+      "art": "c1_bridge.jpg",
+      "intro": "浅水在桥下流淌。湿泥上的脚印到了对岸。",
+      "hint": "桥面松动，但附近似乎掉落了原来的支撑物。",
+      "chapter": "chapter_1",
+      "location": "河沟与旧栈桥",
+      "purpose": "桥面松动，但附近似乎掉落了原来的支撑物。",
+      "visual_anchors": "河沟与旧栈桥",
+      "hotspots": [
+        {
+          "id": "bridge_board",
+          "label": "松动的桥板",
+          "rect": [
+            360,
+            215,
+            300,
+            203
+          ],
+          "text": "桥边有一处楔形的缺口。桥板一受力就会歪斜。",
+          "flags": [
+            "c1_bridge_seen"
+          ],
+          "remember": true,
+          "item_variant": {
+            "label": "桥板支座",
+            "text": "木楔的磨损端与支座吻合。桥板稳稳落回原位。",
+            "item": "wood_wedge",
+            "requires": [
+              "c1_bridge_seen",
+              "inspected:wood_wedge:front"
+            ],
+            "flags": [
+              "c1_bridge_fixed"
+            ],
+            "retire": [
+              "wood_wedge"
+            ],
+            "remember": true,
+            "remember_id": "bridge_fixed",
+            "feedback": "木楔已固定桥板",
+            "observe_flag": "c1_bridge_seen"
+          }
+        },
+        {
+          "id": "bridge_wedge",
+          "label": "河岸短木楔",
+          "rect": [
+            273,
+            420,
+            94,
+            64
+          ],
+          "text": "一截原本用来卡住桥板的木楔。",
+          "gain": [
+            "wood_wedge"
+          ],
+          "flags": [
+            "c1_wedge_found"
+          ],
+          "once": "c1_wedge_found",
+          "repeat": "木楔已经取走。",
+          "remember": true
+        },
+        {
+          "id": "bridge_tracks",
+          "label": "对岸足迹",
+          "rect": [
+            690,
+            215,
+            190,
+            114
+          ],
+          "text": "对岸的两组脚印依然并行，朝屋子去。",
+          "flags": [
+            "c1_bridge_tracks"
+          ],
+          "remember": true
+        },
+        {
+          "id": "back_mill",
+          "label": "‹ 返回",
+          "rect": [
+            25,
+            466,
+            160,
+            52
+          ],
+          "text": "",
+          "goto": "c1_mill",
+          "nav": true,
+          "nav_text": "‹ 返回",
+          "requires": [],
+          "blocked": "这里还有没有核对的线索。"
+        },
+        {
+          "id": "to_path",
+          "label": "走过栈桥 ›",
+          "rect": [
+            780,
+            478,
+            195,
+            52
+          ],
+          "text": "",
+          "goto": "c1_path",
+          "nav": true,
+          "nav_text": "走过栈桥 ›",
+          "requires": [
+            "c1_bridge_fixed",
+            "c1_bridge_tracks"
+          ],
+          "blocked": "这里还有没有核对的线索。"
+        }
+      ],
+      "guide_points": [],
+      "variants": [
+        {
+          "when": "c1_bridge_fixed",
+          "art": "c1_bridge_fixed.jpg",
+          "hide_hotspots": [
+            "bridge_wedge"
+          ]
+        },
+        {
+          "when": "c1_wedge_found",
+          "art": "c1_bridge_empty.jpg",
+          "hide_hotspots": [
+            "bridge_wedge"
+          ]
+        }
+      ]
+    },
+    "c1_path": {
+      "title": "05  月光落在田埂上",
+      "art": "c1_path.jpg",
+      "intro": "田埂上的脚印一度分成两道。远处的屋窗在风中时明时暗。",
+      "hint": "想一想，哪一道痕迹会随着灯光的位置改变。",
+      "chapter": "chapter_1",
+      "location": "月光落在田埂上",
+      "purpose": "想一想，哪一道痕迹会随着灯光的位置改变。",
+      "visual_anchors": "月光落在田埂上",
+      "hotspots": [
+        {
+          "id": "path_moon",
+          "label": "老树与月光",
+          "rect": [
+            175,
+            36,
+            165,
+            196
+          ],
+          "text": "树枝的影子向右前方延伸，随风变长又变短。",
+          "flags": [
+            "c1_path_moon"
+          ],
+          "remember": true
+        },
+        {
+          "id": "path_shadow",
+          "label": "泥地边缘",
+          "rect": [
+            355,
+            335,
+            155,
+            82
+          ],
+          "text": "斜影边缘不断改变，泥地较深处的鞋印轮廓却始终不变。",
+          "flags": [
+            "c1_path_shadow"
+          ],
+          "remember": true
+        },
+        {
+          "id": "path_warm",
+          "label": "远窗暖光",
+          "rect": [
+            685,
+            169,
+            146,
+            108
+          ],
+          "text": "窗帘晃动时，浅浅的痕迹会忽然不见。",
+          "flags": [
+            "c1_path_warm"
+          ],
+          "remember": true
+        },
+        {
+          "id": "false_track",
+          "label": "树影中的小径",
+          "rect": [
+            242,
+            269,
+            172,
+            62
+          ],
+          "text": "这道窄痕随光影稍稍移位，渐渐消失。",
+          "wrong": true,
+          "requires": [
+            "c1_path_moon",
+            "c1_path_shadow",
+            "c1_path_warm"
+          ]
+        },
+        {
+          "id": "real_track",
+          "label": "田埂深处的泥痕",
+          "rect": [
+            530,
+            277,
+            190,
+            134
+          ],
+          "text": "泥痕没有移动，沿着它，我终于走向那座小屋。",
+          "requires": [
+            "c1_path_moon",
+            "c1_path_shadow",
+            "c1_path_warm"
+          ],
+          "flags": [
+            "c1_path_proven"
+          ],
+          "goto": "c1_house",
+          "remember": true,
+          "blocked": "还需要比较月光和泥痕。"
+        },
+        {
+          "id": "back_bridge",
+          "label": "‹ 返回",
+          "rect": [
+            25,
+            466,
+            160,
+            52
+          ],
+          "text": "",
+          "goto": "c1_bridge",
+          "nav": true,
+          "nav_text": "‹ 返回",
+          "requires": [],
+          "blocked": "这里还有没有核对的线索。"
+        }
+      ],
+      "guide_points": []
+    },
+    "c1_house": {
+      "title": "06  麦田尽头的小屋",
+      "art": "c1_house.jpg",
+      "intro": "一座小屋静静待在麦田边。窗里透出一点暖色。",
+      "hint": "屋子里似乎有人。",
+      "chapter": "chapter_1",
+      "location": "麦田尽头的小屋",
+      "purpose": "屋子里似乎有人。",
+      "visual_anchors": "麦田尽头的小屋",
+      "hotspots": [
+        {
+          "id": "house_shoes",
+          "label": "门旁泥地",
+          "rect": [
+            421,
+            390,
+            176,
+            70
+          ],
+          "text": "门旁有两双不同大小的磨损鞋印。",
+          "flags": [
+            "c1_house_shoes"
+          ],
+          "remember": true
+        },
+        {
+          "id": "house_window",
+          "label": "暖光的窗",
+          "rect": [
+            655,
+            210,
+            165,
+            145
+          ],
+          "text": "窗帘里透过一盏灯。有人轻声说：「天还早吗？我再等一会儿。」",
+          "flags": [
+            "c1_house_window"
+          ],
+          "remember": true
+        },
+        {
+          "id": "house_knock",
+          "label": "木门",
+          "rect": [
+            440,
+            214,
+            146,
+            191
+          ],
+          "text": "老妇人应了一声，门缓缓打开。",
+          "requires": [
+            "c1_house_shoes",
+            "c1_house_window"
+          ],
+          "flags": [
+            "c1_house_found"
+          ],
+          "goto": "c1_porch",
+          "blocked": "先看看屋前留下的生活痕迹。"
+        },
+        {
+          "id": "back_path",
+          "label": "‹ 返回",
+          "rect": [
+            25,
+            466,
+            160,
+            52
+          ],
+          "text": "",
+          "goto": "c1_path",
+          "nav": true,
+          "nav_text": "‹ 返回",
+          "requires": [],
+          "blocked": "这里还有没有核对的线索。"
+        }
+      ],
+      "guide_points": []
+    },
+    "c1_porch": {
+      "title": "07  门廊上的两件雨衣",
+      "art": "c1_porch.jpg",
+      "intro": "门里很暖，门边的老妇人似乎一直在等谁。",
+      "hint": "两件衣物上的痕迹并不一样。",
+      "chapter": "chapter_1",
+      "location": "门廊上的两件雨衣",
+      "purpose": "两件衣物上的痕迹并不一样。",
+      "visual_anchors": "门廊上的两件雨衣",
+      "hotspots": [
+        {
+          "id": "porch_coats",
+          "label": "两件雨衣",
+          "rect": [
+            170,
+            99,
+            258,
+            260
+          ],
+          "text": "大雨衣干燥，积了一层尘；另一件披肩还带着湿气。",
+          "flags": [
+            "c1_porch_coats"
+          ],
+          "remember": true
+        },
+        {
+          "id": "porch_mara",
+          "label": "老妇人",
+          "rect": [
+            566,
+            188,
+            157,
+            230
+          ],
+          "text": "「别把门闩上。他回来总先在这里抖掉雨水。」我问她等谁。她看向田里：「等一个会回来的人。」",
+          "flags": [
+            "c1_porch_entered"
+          ],
+          "remember": true
+        },
+        {
+          "id": "porch_wood",
+          "label": "门边柴篮",
+          "rect": [
+            330,
+            380,
+            132,
+            64
+          ],
+          "text": "柴篮里放着刚捆好的干柴。",
+          "flags": [],
+          "remember": true
+        },
+        {
+          "id": "back_house",
+          "label": "‹ 返回",
+          "rect": [
+            25,
+            466,
+            160,
+            52
+          ],
+          "text": "",
+          "goto": "c1_house",
+          "nav": true,
+          "nav_text": "‹ 返回",
+          "requires": [],
+          "blocked": "这里还有没有核对的线索。"
+        },
+        {
+          "id": "to_kitchen",
+          "label": "走进屋里 ›",
+          "rect": [
+            780,
+            478,
+            195,
+            52
+          ],
+          "text": "",
+          "goto": "c1_kitchen",
+          "nav": true,
+          "nav_text": "走进屋里 ›",
+          "requires": [
+            "c1_porch_coats",
+            "c1_porch_entered"
+          ],
+          "blocked": "这里还有没有核对的线索。"
+        }
+      ],
+      "guide_points": [],
+      "npc_profiles": {
+        "porch_mara": {
+          "eyes": [
+            [
+              627.32,
+              239.3
+            ],
+            [
+              647.16,
+              239.3
+            ]
+          ],
+          "mouth": [
+            636,
+            256.66
+          ],
+          "skin": "#c09a78",
+          "lip": "#7c5046",
+          "mouth_width": 15.5,
+          "blink": 6.8,
+          "speech_speed": 5.2,
+          "face_scale": 0.62
+        }
+      }
+    },
+    "c1_kitchen": {
+      "title": "08  两个人的晚餐",
+      "art": "c1_kitchen.jpg",
+      "intro": "屋里摆着两套餐具。桌角的裂纹，似乎在哪里见过。",
+      "hint": "物件有时比一张脸更可靠。",
+      "chapter": "chapter_1",
+      "location": "两个人的晚餐",
+      "purpose": "物件有时比一张脸更可靠。",
+      "visual_anchors": "两个人的晚餐",
+      "hotspots": [
+        {
+          "id": "kitchen_table",
+          "label": "餐桌",
+          "rect": [
+            226,
+            270,
+            507,
+            190
+          ],
+          "text": "桌角那道细裂纹分成两支。窗是四格的，两套餐具还留在原处。",
+          "flags": [
+            "c1_table_seen"
+          ],
+          "remember": true,
+          "item_variant": {
+            "label": "餐桌与旧照片",
+            "text": "照片中的桌角裂纹、四格窗和两套餐具与这里吻合。一只空杯上仿佛出现淡淡的热气。",
+            "item": "old_photo",
+            "requires": [
+              "c1_table_seen",
+              "inspected:old_photo:front"
+            ],
+            "flags": [
+              "c1_photo_matched"
+            ],
+            "remember": true,
+            "remember_id": "c1_photo_match",
+            "feedback": "照片仍保留 · 屋里的摆设与照片吻合",
+            "observe_flag": "c1_table_seen"
+          }
+        },
+        {
+          "id": "kitchen_cups",
+          "label": "两只茶杯",
+          "rect": [
+            358,
+            236,
+            217,
+            36
+          ],
+          "text": "一只杯子的杯垫干净，另一只留着旧茶渍。",
+          "flags": [
+            "c1_kitchen_cups"
+          ],
+          "remember": true
+        },
+        {
+          "id": "kitchen_chair",
+          "label": "磨损的椅背",
+          "rect": [
+            755,
+            257,
+            128,
+            182
+          ],
+          "text": "这把椅子的磨损痕迹很深，另一把却像很久没人坐过。",
+          "flags": [
+            "c1_kitchen_chairs"
+          ],
+          "remember": true
+        },
+        {
+          "id": "back_porch",
+          "label": "‹ 返回",
+          "rect": [
+            25,
+            466,
+            160,
+            52
+          ],
+          "text": "",
+          "goto": "c1_porch",
+          "nav": true,
+          "nav_text": "‹ 返回",
+          "requires": [],
+          "blocked": "这里还有没有核对的线索。"
+        },
+        {
+          "id": "stage_done",
+          "label": "继续调查 ›",
+          "rect": [
+            780,
+            478,
+            195,
+            52
+          ],
+          "text": "我认出了这张桌子，却仍不知道老妇人等待的人是谁。",
+          "requires": [
+            "c1_photo_matched"
+          ],
+          "nav": true,
+          "nav_text": "继续调查 ›",
+          "once": "c1_part1_complete",
+          "flags": [
+            "c1_part1_complete"
+          ],
+          "repeat": "第一章后续仍在制作中。"
+        }
+      ],
+      "guide_points": [],
+      "variants": [
+        {
+          "when": "c1_photo_matched",
+          "art": "c1_kitchen_matched.jpg"
+        }
+      ]
     }
   },
   "audio": {
     "music": {
-      "prologue": "prologue.ogg"
+      "prologue": "prologue.ogg",
+      "chapter_1": "chapter_1.ogg"
     },
     "items": {
       "letter": "paper",
@@ -2329,7 +3188,8 @@
       "lamp_lens": "glass",
       "brass_ring": "key",
       "mirror_plate": "glass",
-      "optical_reflector": "glass"
+      "optical_reflector": "glass",
+      "wood_wedge": "wood"
     },
     "actions": {
       "box_left": "wood",
@@ -2351,7 +3211,11 @@
       "optics_mount": "glass",
       "optics_test": "glass",
       "dark_window": "glass",
-      "cross": "wood"
+      "cross": "wood",
+      "mill_brake": "wood",
+      "bridge_board": "wood",
+      "house_knock": "wood",
+      "kitchen_table": "paper"
     }
   },
   "combinations": [
@@ -2479,6 +3343,22 @@
     "studies>portal": "右幅的暗窗与刚才的投影吻合。我辨认出真正的画框，带着反光装置走回去。",
     "portal>studies": "我又查看两张习作，没有认错窗户。",
     "portal>crossing": "暗窗缓慢点亮，画框不再像一块木板。风和麦草的气息从另一侧传来。",
-    "crossing>portal": "我暂时退回画框外，窗仍亮着。"
+    "crossing>portal": "我暂时退回画框外，窗仍亮着。",
+    "crossing>c1_entry": "脚落在泥土上。刚才还在画框里的麦田，此刻竟有了风的重量。\n第一章 · 麦田尽头的月光",
+    "c1_entry>crossing": "我回望刚刚跨过的门槛。",
+    "c1_entry>c1_fork": "我沿泥径走到分岔的路口。",
+    "c1_fork>c1_entry": "我循着来时的痕迹回到画框边。",
+    "c1_fork>c1_mill": "两组脚印爬过一座小坡。那里有一座旧风车。",
+    "c1_mill>c1_fork": "我下了小坡，回到三岔路。",
+    "c1_mill>c1_bridge": "麦浪让开一线，河沟上的木桥出现在眼前。",
+    "c1_bridge>c1_mill": "我沿着沟边回望风车。",
+    "c1_bridge>c1_path": "两组脚印越过小桥，在月下的田埂重新出现。",
+    "c1_path>c1_bridge": "我回到沟边，观察刚刚走过的桥。",
+    "c1_path>c1_house": "那道真实的泥痕一直延伸到暖光的小屋。",
+    "c1_house>c1_path": "我转身走回月光下的田埂。",
+    "c1_house>c1_porch": "门开了。老妇人把湿披肩挂在门边，请我进去。",
+    "c1_porch>c1_house": "我走出门廊，回到屋前的月光中。",
+    "c1_porch>c1_kitchen": "屋里有细小的木柴响声，空气里仿佛有茶的气息。",
+    "c1_kitchen>c1_porch": "我回到门廊，雨衣依旧挂在那里。"
   }
 }
