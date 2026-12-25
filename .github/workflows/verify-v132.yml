@@ -38,6 +38,8 @@ jobs:
           "$GODOT" --headless --editor --import --quit
           "$GODOT" --headless --script tests/v132_feedback_test.gd
           "$GODOT" --headless --script tests/v132_inventory_test.gd
+          "$GODOT" --headless --script tests/v132_trail_ui_test.gd
+          XDG_DATA_HOME="$RUNNER_TEMP/pw132-resume" "$GODOT" --headless --script tests/v132_resume_migration_ui_test.gd
           node tests/v132_cache_test.js
           mkdir -p dist
           "$GODOT" --headless --export-release Web dist/painted-v132.html

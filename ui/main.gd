@@ -117,7 +117,10 @@ func _enter_game(fresh:bool):
 	if busy:return
 	busy=true;audio.activate(state.chapter());_close_modal();_render()
 	notice_panel.hide()
-	if not fresh and ChapterTitle.migrate_resume(state):has_save=_persist() or has_save
+	if not fresh:
+		ChapterTitle.migrate_resume(state)
+		# Persist canonical scene and migrated flags before the player takes another action.
+		has_save=_persist() or has_save
 	var cover=title_screen;title_screen=null
 	if fresh:
 		# The chapter heading gets its own non-interactive, cinematic card.
