@@ -20,12 +20,13 @@ func _process(dt):
 func _draw():
 	for id in profiles:
 		var p:Dictionary=profiles[id]
+		var face_scale:float=float(p.get("face_scale",1.0))
 		var blink=fposmod(clock+2.4,float(p.get("blink",6.8)))
 		if blink<.16:
 			for eye in p.get("eyes",[]):
 				var xy=Vector2(eye[0],eye[1])
-				draw_line(xy-Vector2(6,0),xy+Vector2(6,0),Color(p.get("skin","#ba916d")),6,true)
-				draw_line(xy-Vector2(4,0),xy+Vector2(4,0),Color(p.get("lip","#784c46")),1.7,true)
+				draw_line(xy-Vector2(6,0)*face_scale,xy+Vector2(6,0)*face_scale,Color(p.get("skin","#ba916d")),6*face_scale,true)
+				draw_line(xy-Vector2(4,0)*face_scale,xy+Vector2(4,0)*face_scale,Color(p.get("lip","#784c46")),1.7*face_scale,true)
 		if id!=speaker:continue
 		var mouth=p.get("mouth",[])
 		if mouth.size()!=2:continue
@@ -33,12 +34,12 @@ func _draw():
 		var beat=fposmod(clock*float(p.get("speech_speed",5.2)),1.0)
 		var openness=sin(beat*PI)*(.58+.42*absf(sin(clock*3.0)))
 		var half_width=float(p.get("mouth_width",25))*.5
-		var half_height=1.6+openness*3.5
+		var half_height=(1.6+openness*3.5)*face_scale
 		var shape=PackedVector2Array()
 		for i in 24:
 			var angle=TAU*float(i)/24.0
 			shape.append(point+Vector2(cos(angle)*half_width,sin(angle)*half_height))
 		draw_colored_polygon(shape,Color(p.get("lip","#784c46")))
 		if openness>.48:
-			draw_line(point+Vector2(-half_width*.5,-half_height*.45),point+Vector2(half_width*.5,-half_height*.45),Color("#b99c82"),1.4,true)
-			draw_line(point+Vector2(-half_width*.40,half_height*.68),point+Vector2(half_width*.40,half_height*.68),Color("#ba7f69"),1.2,true)
+			draw_line(point+Vector2(-half_width*.5,-half_height*.45),point+Vector2(half_width*.5,-half_height*.45),Color("#b99c82"),1.4*face_scale,true)
+			draw_line(point+Vector2(-half_width*.40,half_height*.68),point+Vector2(half_width*.40,half_height*.68),Color("#ba7f69"),1.2*face_scale,true)
