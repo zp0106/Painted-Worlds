@@ -18,7 +18,14 @@ func run():
  s.scene="album";s.inventory=["old_photo"];s.flags=[]
  check("unshown photo cannot unlock flower shop",not s.act("to_florist").ok)
  s.select("old_photo");check("Mara receives photo, still retained",s.act("show_mara").ok and s.has_item("old_photo") and s.flags.has("photo_shown"))
- check("Mara unlocks flower shop",s.act("to_florist").ok and s.scene=="florist")
+ check("Mara stays to speak before departure",not s.flags.has("mara_album_departed"))
+ check("Mara unlocks flower shop and returns to counter",s.act("to_florist").ok and s.scene=="florist" and s.flags.has("mara_album_departed"))
+ s.scene="album";s.select("old_photo")
+ check("return to album cannot speak to absent Mara",not s.act("show_mara").ok)
+ check("departed portrait and NPC hitbox both removed",s.current().art=="album_departed.jpg" and not s.current().npc_profiles.has("show_mara") and not s.current().hotspots.any(func(h):return h.id=="show_mara"))
+ s.scene="inn";check("Mara still present at the original counter",s.current().art=="inn.jpg" and not s.current().npc_profiles.is_empty());s.scene="album"
+ check("departed state persists after save restore",s.restore(s.snapshot()) and s.flags.has("mara_album_departed"))
+ s.flags.erase("mara_album_departed");check("migrate previously completed photo dialogue",s.restore(s.snapshot()) and s.flags.has("mara_album_departed"))
  s.scene="studies";s.flags=["optics_aligned"]
  check("cannot blindly select right",not s.act("study_match_right").ok and s.scene=="studies")
  s.act("study_left");check("one observation still insufficient",not s.act("study_match_right").ok)

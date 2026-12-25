@@ -1078,7 +1078,7 @@
     "album": {
       "title": "10  鸢尾旅店 · 两个人的照片",
       "art": "album.jpg",
-      "intro": "玛拉让我看看壁炉旁的旧相册。她说那些照片很久没人翻过。",
+      "intro": "玛拉从柜台来到这里，让我查看壁炉旁的旧相册。她在门口安静地等着。",
       "hint": "留意照片边缘，找到相合的另一半。",
       "location": "鸢尾旅店壁炉旁的相册",
       "purpose": "拼合旧照片并读出花店线索",
@@ -1120,7 +1120,9 @@
             "photo_shown"
           ],
           "remember": true,
-          "feedback": "已向玛拉展示照片 · 照片仍保留"
+          "feedback": "已向玛拉展示照片 · 照片仍保留",
+          "once": "photo_shown",
+          "repeat": "玛拉已经看过这张照片，照片仍在我手中。"
         },
         {
           "id": "to_florist",
@@ -1193,7 +1195,26 @@
           "speech_speed": 5.2,
           "face_scale": 0.54
         }
-      }
+      },
+      "departures": [
+        {
+          "when": "photo_shown",
+          "flag": "mara_album_departed"
+        }
+      ],
+      "variants": [
+        {
+          "when": "mara_album_departed",
+          "art": "album_departed.jpg",
+          "intro": "玛拉已经回到前厅的柜台，壁炉旁的相册静静摊开。",
+          "hide_hotspots": [
+            "show_mara"
+          ],
+          "hide_npcs": [
+            "show_mara"
+          ]
+        }
+      ]
     },
     "florist": {
       "title": "11  花店檐下 · 等待一扇窗",
@@ -2441,10 +2462,10 @@
     "frame_back>threshold": "我回到画前，那扇窗仍散发着微弱光芒。",
     "frame_back>desk": "暗格里的物件有些熟悉。我走向画架旁的案桌。",
     "desk>frame_back": "我回身查看已经打开的画框背板。",
-    "desk>album": "便笺指向鸢尾旅店。我带着残片回去；玛拉让我查看壁炉旁的相册。",
+    "desk>album": "便笺指向鸢尾旅店。我带着残片回去，走向壁炉旁的相册。",
     "album>desk": "我顺着旧街返回十七号画室，把手中的照片与画室物件再次核对。",
-    "album>florist": "旧照片背面的鸢尾花标志在街角重现。花店门口坐着一位老人。",
-    "florist>album": "我沿街回到鸢尾旅店，壁炉的火依旧很小。",
+    "album>florist": "玛拉已回到前厅的柜台。旧照片背面的鸢尾花标志在街角重现，花店门口坐着一位老人。",
+    "florist>album": "我沿街回到鸢尾旅店。玛拉在前厅，壁炉旁已空无一人。",
     "florist>lamp_repair": "赫尔曼望向街尽头那盏熄灭的灯。我带着钥匙走过去。",
     "lamp_repair>florist": "我回到檐下，老人还在望着那条街。",
     "lamp_repair>lane": "灯光越过街角，把一枚缺角月牙投在湿漉漉的墙上。我沿着它走去。",

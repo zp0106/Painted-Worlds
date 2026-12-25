@@ -26,7 +26,23 @@ func reset():
 	selected = ""
 	notice = current().get("intro","")
 func current() -> Dictionary:
-	return data.get("scenes",{}).get(scene,{})
+	var base:Dictionary=data.get("scenes",{}).get(scene,{})
+	for variant in base.get("variants",[]):
+		if not flags.has(variant.get("when","")):continue
+		var view:Dictionary=base.duplicate()
+		for key in ["art","intro"]:
+			if variant.has(key):view[key]=variant[key]
+		var hidden:Array=variant.get("hide_hotspots",[])
+		view.hotspots=base.get("hotspots",[]).filter(func(h):return not hidden.has(h.id))
+		var profiles:Dictionary=base.get("npc_profiles",{}).duplicate()
+		for id in variant.get("hide_npcs",[]):profiles.erase(id)
+		view.npc_profiles=profiles
+		return view
+	return base
+func _go(destination:String):
+	for departure in current().get("departures",[]):
+		if flags.has(departure.get("when","")) and not flags.has(departure.flag):flags.append(departure.flag)
+	scene=destination
 func has_item(id: String) -> bool:
 	return inventory.has(id)
 func select(id: String):
@@ -104,7 +120,7 @@ func act(id: String) -> Dictionary:
 	if action.is_empty():
 		return _result(false,"这里没有可以进行的操作。","wrong_target")
 	if action.has("reusable_flag") and flags.has(action.reusable_flag):
-		scene = str(action.goto)
+		_go(str(action.goto))
 		selected = ""
 		return _result(true, action.get("text","通路已经打开。"))
 	# One physical object supports both observation and item use.
@@ -162,7 +178,7 @@ func act(id: String) -> Dictionary:
 	if action.has("item"):
 		selected = ""
 	if action.has("goto"):
-		scene = str(action.goto)
+		_go(str(action.goto))
 		selected = ""
 	var msg: String = action.get("text",current().get("intro",""))
 	if action.get("remember",false):_remember("action:"+str(action.get("remember_id",id)),action.label,msg)
@@ -215,6 +231,8 @@ func restore(saved: Dictionary) -> bool:
 	archived = archived.filter(func(id):return data.get("items",{}).has(id))
 	for id in archived: inventory.erase(id)
 	flags = saved.flags.duplicate()
+	# Old saves have already completed this conversation; do not resurrect Mara at the album.
+	if flags.has("photo_shown") and not flags.has("mara_album_departed"):flags.append("mara_album_departed")
 	# Preserve existing solved or partially entered V0.3 palette sequences.
 	if (not saved.sequence.is_empty() or flags.has("painting_ready") or flags.has("complete")) and not flags.has("pigment_seen"):flags.append("pigment_seen")
 	if (scene in ["studio","painting"] or flags.has("studies_seen") or flags.has("painting_ready")) and not flags.has("studio_open"): flags.append("studio_open")

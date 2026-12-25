@@ -113,8 +113,10 @@ path('M722 139L745 157V395L723 395Z','#866547','#4d3b2e',2)
 ellipse(735,274,4,6,'#b9a16a','#544638',1)
 path('M716 393H873L884 414H707Z','#776048','#42382e',2)
 ellipse(802,320,112,145,'url(#warm)')
+mara_begin=len(P)
 P.append('<g transform="translate(798 138) scale(.54) translate(-534 -110)">')
 mara_common(True);mara_hands();P.append('</g>')
+mara_end=len(P)
 arch_window(902,103,80,169,False)
 wood_table('M72 315L480 258L645 403L73 468Z','M73 468L645 403V437L73 504Z')
 path('M96 494V560H120L138 489M580 443V560H601L613 441Z','#4f382c','#332c27',2)
@@ -126,7 +128,9 @@ path('M342 307L407 296L414 337L354 344Z','#52616a')
 cup(552,352,.75);paper(504,303,57,30,-11)
 line('M168 368L174 372M468 367L460 378','#765c43',2,.8)
 finish('album')
-for name in ('inn','album'):
+# Remove only the character group; every other brush stroke remains identical.
+(BASE/'album_departed.svg').write_text(''.join(P[:mara_begin]+P[mara_end:])+'</svg>',encoding='utf-8')
+for name in ('inn','album','album_departed'):
     p=BASE/(name+'.svg')
     with tempfile.TemporaryDirectory() as tmp:
         out=Path(tmp)/'scene.png'

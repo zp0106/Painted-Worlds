@@ -24,13 +24,13 @@ def play(w,h,name,mobile=False):
   page.wait_for_function("!document.getElementById('status')",timeout=90000)
   page.wait_for_timeout(800)
   def snap(n):
-   if not os.environ.get('PW_FAST') or n in ['start','letter-on-desk','inn','album','studio','combination-revealed','combination-wrong','painting','lamp-before','lamp-lit','portal','cross-before','end','reload-title','resumed-ending','offline-title','offline-ending']:page.screenshot(path=f'{OUT}/pw093-{name}-{n}.png')
+   if not os.environ.get('PW_FAST') or n in ['start','letter-on-desk','inn','album','studio','combination-revealed','combination-wrong','painting','threshold','frame-back','frame-open','desk','florist','lane','tools','optics','studies','crossing','lamp-before','lamp-lit','portal','cross-before','end','reload-title','resumed-ending','offline-title','offline-ending']:page.screenshot(path=f'{OUT}/pw093-{name}-{n}.png')
   snap('start')
   scale=min(w/1000,h/560);W=w/scale;H=h/scale;zoom=min(W/1000,H/560);ox=(W-1000*zoom)/2;oy=(H-560*zoom)/2
   def tap(x,y,wait=400,world=True):
    if world:x=x*zoom+ox;y=y*zoom+oy
    (page.touchscreen.tap if mobile else page.mouse.click)(x*scale,y*scale)
-   page.wait_for_timeout(int(wait*(1.7 if name=="wide-phone" else 1.2)))
+   page.wait_for_timeout(int(wait*(1.7 if name in ("wide-phone","desktop") else 1.2)))
   # Dock stays as a single safe bottom-left control; modal calls never obscure a puzzle.
   bagx=12;bagy=H-68
   dx=(W-720)/2;dy=(H-390)/2
