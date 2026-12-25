@@ -101,66 +101,58 @@ armchair(603,396,.88,shade='#79674c')
 ellipse(513,476,42,6,'#322c24',op=.4);path('M503 380H518L517 469H505Z','#674a33','#44372a',2)
 ellipse(510,377,40,12,'#ad885c','#503c2c',2.1);cup_local(507,364,.75);line('M511 361l2 2l3 -2','#5b4d3b',1.3,.9)
 render('c1_living')
-# 10 Window from outside of the established cream plaster/ochre timber house.
-def outside_window(clear=False):
- wide_start(11010);grad('nightwall',['#645f56','#a38f75','#bbab8e']);rect(-360,0,1720,560,'url(#nightwall)')
- speckled_polygon('M-360 0H842V465H-360Z','#ad987a',WALL,(-360,0,842,465),3800,.16)
- # Side wall edge at right; view of wheat with low stone base and path.
- path('M843 0L897 43V465L843 482Z','#6f6d5d','#514e44',2.4)
- grad('nightout',['#253e59','#566b70','#9a8e60']);rect(898,0,462,560,'url(#nightout)')
- for i in range(1350):
-  xx=R.uniform(900,1360);yy=R.uniform(0,560);brush(xx,yy,.1+.4*math.sin(xx*.014+yy*.019),R.uniform(8,38),R.uniform(1,5),R.choice(SKY if yy<320 else WHEAT),R.uniform(.23,.55))
- glow_at(1050,85,90,'#e5cf9c',.32);ellipse(1050,85,25,25,'#d6c194')
- speckled_polygon('M898 350Q1100 324 1360 341V560H898Z','#a58a50',WHEAT,(898,330,1360,560),1300,.25)
- for i in range(210):
-  xx=R.uniform(904,1360);yy=R.uniform(354,560);q=(yy-330)/230;line(f'M{xx:.1f} {yy:.1f}q7 -11 {6+q*10:.1f} {-8-q*30:.1f}',R.choice(WHEAT),1+q,.65)
- speckled_polygon('M-360 466H842L897 445L905 467L842 513L-360 514Z','#8b7b66',WALL+EARTH,(-360,445,905,514),1300,.05)
- speckled_polygon('M-360 514H842L897 467V560H-360Z','#786c58',WALL+EARTH,(-360,468,898,560),950,.06)
- for yy in [527,551]:line(f'M-360 {yy}H842L897 {yy-35}','#5e594c',1.5,.54)
- # Front window is structurally inset narrow view, not a floating UI board.
- plank('M280 98H744V410H280Z',(280,98,744,410),'#70543b',820,1.42)
- rect(297,116,429,276,'#3b3830','#c3a77a',3.5)
- # A clipped interior view with matching chairs, hearth and cloth.
- global C;C+=1;cid=f'outsideView{C}';P.append(f'<defs><clipPath id="{cid}"><rect x="301" y="120" width="421" height="270"/></clipPath></defs><g clip-path="url(#{cid})">')
- rect(301,120,421,270,'#918067')
- speckled_polygon('M301 120H722V344H301Z','#8a765b',WALL,(301,120,722,344),1150,.2)
- plank('M301 344H722V394H301Z',(301,344,722,394),'#73583e',290)
- hearth(317,208,98,135);armchair(483,330,.61,shade='#73684d')
- armchair(608,326,.63,shade='#79674c')
- ellipse(545,332,25,7,'#b38e60','#493b2c',1.5);cup_local(545,323,.48)
- path('M310 124Q332 165 318 278L344 292L351 126Z','#c8b59a','#8b7c66',1.4,.84)
- path('M715 123Q697 163 703 281L675 292L668 126Z','#c8b59a','#8b7c66',1.4,.84)
+# 10: actual interior viewpoint; the same window is seen before/after clearing.
+def inside_window(clear=False):
+ room_base(11010);glow_at(507,245,340,'#e6cb9a',.12)
+ # Deep wooden casing and a real outward view, clipped to the glazing.
+ plank('M271 96H747V413H271Z',(271,96,747,413),'#72543a',750,1.42)
+ rect(296,116,429,276,'#34465b','#b9a07d',4)
+ global C;C+=1;cid=f'fieldView{C}'
+ P.append(f'<defs><clipPath id="{cid}"><rect x="301" y="120" width="421" height="270"/></clipPath></defs><g clip-path="url(#{cid})">')
+ grad('outglass',['#23395b','#3f6082','#7e8991']);rect(301,120,421,270,'url(#outglass)')
+ # Painterly sky, distant fields and the winding dirt ridge toward the windmill.
+ for j in range(770):
+  xx=R.uniform(301,722);yy=R.uniform(120,265);brush(xx,yy,.1+.45*math.sin(xx*.035+yy*.04),R.uniform(4,21),R.uniform(1,3.5),R.choice(SKY),.48)
+ glow_at(652,156,47,'#ecdcaa',.4);ellipse(652,156,16,16,'#e2d1a0')
+ speckled_polygon('M301 259Q375 235 443 255Q520 236 575 251Q646 230 722 246V390H301Z','#5b6960',LEAF,(301,233,722,390),350,.16)
+ speckled_polygon('M301 273Q506 263 722 268V390H301Z','#aa8c4e',WHEAT,(301,263,722,390),900,.22)
+ # Perspective: a narrow dirt track near the mill, growing toward the sill.
+ mud('M574 275Q561 296 544 318Q529 341 492 390H583Q559 347 576 317Q592 292 586 275Z',(490,274,590,390))
+ for j in range(155):
+  xx=R.uniform(306,718);yy=R.uniform(278,388);q=(yy-275)/113
+  if 550-50*q<xx<585:continue
+  line(f'M{xx:.1f} {yy:.1f}q-2 -5 {R.uniform(-4,4):.1f} {-6-8*q:.1f}',R.choice(WHEAT),.9,.62)
+ cypress(549,278,.19)
+ # Mill silhouette uses the same stone taper, timber door and wooden four sails.
+ P.append('<g transform="translate(586 269) scale(.67)">')
+ path('M-18 8L-14 -36L10 -40L22 8Z','#a5977c','#594c3a',1.8);path('M-19 -33L-1 -53L15 -39L10 -34Z','#775644','#534539',1.8)
+ rect(-4,-6,10,14,'#524436');rect(-7,-27,7,10,'#3f5871')
+ P.append('<g transform="translate(-1 -33) rotate(26)">')
+ for n in range(4):
+  P.append(f'<g transform="rotate({90*n})">');path('M-3 -2L-5 -40L6 -40L4 -2Z','#aa8c64','#5e4a38',1.3)
+  for yy in [-10,-18,-26,-34]:line(f'M-4 {yy}H5','#766145',.9)
+  P.append('</g>')
+ P.append('</g>');ellipse(-1,-33,5,5,'#967951','#514337',1);P.append('</g>')
  P.append('</g>')
+ # Only condensation changes; identical brushwork and fixture geometry in both states.
  state_rng=R.getstate()
  if not clear:
-  # Fog is a translucent physical condensation layer with irregular edge brush marks.
-  P.append(f'<g clip-path="url(#{cid})">')
-  rect(301,120,421,270,'#b9c2b2',sw=0)
-  # underlying furnished shapes still visible via a soft translucent fog layer by rebuilding alpha.
-  P[-1]=P[-1].replace('/>',' opacity=".61"/>')
-  for j in range(510):
-   xx=R.uniform(301,722);yy=R.uniform(120,390);brush(xx,yy,1.37,R.uniform(8,28),R.uniform(1.5,5),R.choice(['#d1d4c5','#8dada9','#bcc9bd']),R.uniform(.10,.24))
-  for j in range(24):
-   xx=R.uniform(307,715);yy=R.uniform(128,369);line(f'M{xx:.1f} {yy:.1f}l1 {R.uniform(3,12):.1f}','#dce1d4',.8,.46)
+  P.append(f'<g clip-path="url(#{cid})">');rect(301,120,421,270,'#b5c2b8',sw=0);P[-1]=P[-1].replace('/>',' opacity=".72"/>')
+  for j in range(500):
+   xx=R.uniform(302,721);yy=R.uniform(121,389);brush(xx,yy,1.4,R.uniform(8,24),R.uniform(1.2,4),R.choice(['#c5d0c4','#a0afaa','#d4d6c7']),R.uniform(.15,.32))
+  for j in range(28):
+   xx=R.uniform(308,715);yy=R.uniform(127,369);line(f'M{xx:.1f} {yy:.1f}l1 {R.uniform(3,14):.1f}','#d9dbd0',.9,.55)
   P.append('</g>')
  R.setstate(state_rng)
- # mullion, sash right side in angled open position, actual hinges and latch.
- line('M512 118V392M298 253H728','#574531',11,.99)
- line('M513 122V389M301 248H723','#d1b28a',2.6,.8)
- path('M724 120L695 142V374L724 393Z','#644b37','#443729',2.2)
- line('M707 136V377','#bfa17a',2.4,.8)
- for yy in [163,326]:path(f'M715 {yy}l12 -6v21l-12 7Z','#918064','#5c4e3b',1.3)
+ line('M512 118V392M298 253H728','#574531',11,.99);line('M513 122V389M301 248H723','#d1b28a',2.6,.8)
+ # The actual worn handle is attached to right casement, and room-side curtains frame the view.
  path('M687 250Q704 246 709 253L708 265L697 268L685 264Z','#a18956','#554634',1.6)
- for j in range(6):
-  line(f'M{682+j*2.4:.1f} {242+j*.7:.1f}l{4+j*.5:.1f} 19','#c9b493',1.6,.82)
- path('M275 397H748L775 419H248Z','#927d62','#514638',2.7)
- line('M262 418H761','#c6ac82',2,.68);path('M248 419H775V429H248Z','#675b4d')
- # Left wall rain pipe and weathered plaster, small grounded stone plinth.
- line('M108 0V465Q110 493 135 498','#544b3f',13);line('M112 0V463','#898069',2.3,.76)
- for i in range(14):
-  x=R.uniform(-300,230);y=R.uniform(440,499);brush(x,y,.12,R.uniform(14,46),3,R.choice(EARTH),.65)
- render('c1_window_clear' if clear else 'c1_window',clear)
-outside_window(False);outside_window(True)
+ path('M270 97Q285 156 281 220L275 394L248 410L254 99Z','#ad9877','#655b49',1.3)
+ path('M749 97Q732 174 740 245L746 394L770 407L766 99Z','#ad9877','#655b49',1.3)
+ line('M265 106Q276 220 258 394M759 105Q750 221 759 394','#d0ba93',2,.65)
+ path('M275 397H748L775 419H248Z','#927d62','#514638',2.7);line('M262 418H761','#c6ac82',2,.68);path('M248 419H775V429H248Z','#675b4d')
+ render('c1_window_clear' if clear else 'c1_window',False)
+inside_window(False);inside_window(True)
 # 11 Pantry: old arrival basket on counter, envelope and clip are physically removable.
 def jar(x,y,s,col):
  P.append(f'<g transform="translate({x} {y}) scale({s})">')

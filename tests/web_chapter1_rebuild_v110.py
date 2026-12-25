@@ -92,7 +92,7 @@ def run(name,w,h,mobile):
   def explore_yard():
    go(850,505,'c1_yard');tap(540,220,1100);flag('c1_laundry_moved');snap('cloth-cleared')
   def solve_workbench():
-   go(850,505,'c1_workshop');tap(320,293);tap(535,306);snap('puzzle-workbench-initial')
+   go(850,505,'c1_workshop');tap(337,345);tap(535,345);snap('puzzle-workbench-initial')
    panel(89.5,149,920,490);panel(150.5,359,920,490);panel(150.5,359,920,490)
    check_progress('workbench','jaws',[1,3,2]);snap('puzzle-workbench-solved')
    panel(815,462,920,490,True,700);completed('workbench')

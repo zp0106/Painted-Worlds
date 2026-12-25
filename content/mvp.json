@@ -2892,10 +2892,10 @@
           "id": "house_window",
           "label": "暖光的窗",
           "rect": [
-            655,
-            210,
+            268,
+            226,
             165,
-            145
+            139
           ],
           "text": "窗帘里透过一盏灯。有人轻声说：「天还早吗？我再等一会儿。」",
           "flags": [
@@ -3028,7 +3028,10 @@
             "c1_porch_coats",
             "c1_porch_entered"
           ],
-          "blocked": "这里还有没有核对的线索。"
+          "blocked": "这里还有没有核对的线索。",
+          "flags": [
+            "c1_porch_departed"
+          ]
         }
       ],
       "guide_points": [],
@@ -3055,7 +3058,20 @@
           "speech_speed": 5.2,
           "face_scale": 0.62
         }
-      }
+      },
+      "variants": [
+        {
+          "when": "c1_porch_departed",
+          "art": "c1_porch_departed.jpg",
+          "intro": "老妇人已经走向里屋。门廊上仍挂着两件雨衣。",
+          "hide_hotspots": [
+            "porch_mara"
+          ],
+          "hide_npcs": [
+            "porch_mara"
+          ]
+        }
+      ]
     },
     "c1_kitchen": {
       "title": "08  两个人的晚餐",
@@ -3511,8 +3527,8 @@
     "c1_window": {
       "title": "10  窗外的一道缺席",
       "art": "c1_window.jpg",
-      "intro": "窗上薄雾遮住了屋内与田埂的联系。找到她往日的观望位置。",
-      "hint": "玻璃外沿的雾气挡住了视野。",
+      "intro": "从屋内望去，窗玻璃蒙着一层雾气。她每天在这里望向麦田。",
+      "hint": "擦开玻璃上的薄雾，看看窗外。",
       "chapter": "chapter_1",
       "location": "窗外的一道缺席",
       "purpose": "开窗方向、遮挡物和视域不是同一件事。",
@@ -3522,15 +3538,13 @@
           "id": "window_latch",
           "label": "磨损的右窗扣",
           "rect": [
-            670,
+            674,
             235,
             55,
             48
           ],
-          "text": "右侧窗扣磨得发亮。顺着这扇窗望去，田埂通向远处的风车。",
-          "flags": [
-            "c1_window_view"
-          ],
+          "text": "右窗扣磨得发亮。玻璃擦清后，远处的小路与风车终于看得清楚。",
+          "flags": [],
           "remember": true,
           "visible_when": "c1_window_clear"
         },
@@ -3538,12 +3552,12 @@
           "id": "window_wipe",
           "label": "蒙雾的玻璃",
           "rect": [
-            285,
-            115,
-            385,
-            288
+            295,
+            118,
+            387,
+            274
           ],
-          "text": "我把雾气拭开，透过常开的右窗，恰好能看到田埂上的路。这里是她一再等待的位置。",
+          "text": "我擦开玻璃上的薄雾，田埂沿金黄的麦田伸向远处的风车。她一直在这里等待。",
           "flags": [
             "c1_window_clear",
             "c1_window_view"
@@ -3586,15 +3600,16 @@
           "nav": true,
           "nav_text": "回屋寻找来信 ›",
           "requires": [
+            "c1_window_clear",
             "c1_window_view"
           ],
-          "blocked": "还有关键的事情没有查清。"
+          "blocked": "玻璃还蒙着雾，先看看窗外的路。"
         }
       ],
       "guide_points": [],
       "variants": [
         {
-          "when": "c1_window_view",
+          "when": "c1_window_clear",
           "art": "c1_window_clear.jpg"
         }
       ]
@@ -3887,10 +3902,10 @@
           "id": "workshop_record",
           "label": "最后的工作记事",
           "rect": [
-            245,
-            255,
-            170,
-            94
+            260,
+            306,
+            173,
+            80
           ],
           "text": "最后一项活计是调整朝田埂的窗扣。来信之后，再没有任何新的记事。夹具会带动相邻的滑轨。",
           "flags": [
@@ -3902,10 +3917,10 @@
           "id": "workbench",
           "label": "松开联动夹具",
           "rect": [
-            442,
-            262,
-            190,
-            89
+            440,
+            306,
+            199,
+            77
           ],
           "text": "相互咬合的滑轨回到正确位置，缺口对齐，卡住的窗扣释放出来。我带着修好的窗扣走回卧室。",
           "puzzle_id": "workbench",
@@ -3919,7 +3934,8 @@
             "c1_latch_repaired"
           ],
           "remember": true,
-          "feedback": "窗扣已经从夹具释放"
+          "feedback": "窗扣已经从夹具释放",
+          "repeat": "夹具已经松开，窗扣已取出。"
         },
         {
           "id": "back_yard",
@@ -3956,7 +3972,14 @@
           "blocked": "还有关键的事情没有查清。"
         }
       ],
-      "guide_points": []
+      "guide_points": [],
+      "variants": [
+        {
+          "when": "c1_latch_repaired",
+          "art": "c1_workshop_released.jpg",
+          "intro": "滑轨已经对齐，窗扣已从夹具取出，木工台安静了下来。"
+        }
+      ]
     },
     "c1_bedroom": {
       "title": "15  一张始终未收起的床",
@@ -3990,10 +4013,10 @@
           "id": "bedroom_pillows",
           "label": "两只枕头",
           "rect": [
-            274,
-            190,
-            204,
-            95
+            285,
+            280,
+            320,
+            75
           ],
           "text": "一边反复睡过，另一边却积了薄尘。",
           "flags": [],

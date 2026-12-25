@@ -105,7 +105,7 @@ def run(name,w,h,mobile):
   # Observe then use actual same bridge support, not a separate unlabeled pixel.
   choose(3);tap(520,330,2600);flag('c1_bridge_fixed');assert 'wood_wedge' not in state()['inventory'];snap('bridge-fixed')
   tap(690,245);go(850,505,'c1_path');tap(245,100);tap(320,455);tap(756,225);tap(310,365);assert state()['scene']=='c1_path'
-  go(538,400,'c1_house');tap(490,441);tap(738,295);go(510,320,'c1_porch')
+  go(538,400,'c1_house');tap(490,441);tap(351,295);go(510,320,'c1_porch')
   tap(275,220);tap(635,300);go(850,505,'c1_kitchen');tap(462,350);tap(391,278);tap(790,340);inspect(2);choose(2);tap(486,345,2600);flag('c1_photo_matched');assert 'old_photo' in state()['inventory'];snap('photo-matched')
   tap(850,505,1600);flag('c1_part1_complete');snap('stage-done')
   print(name,'music loop starts',page.evaluate('window.__music.map(x=>({d:x.d,state:x.ctx.state}))'),flush=True)

@@ -109,7 +109,7 @@ def cypress(x,y,s):
  line('M-7 -17Q-4 -2 -19 7L-43 11M5 -12Q15 0 36 7','#534832',4,.78);P.append('</g>')
 def distant_home(x,y,s):
  P.append(f'<g transform="translate({x} {y}) scale({s})">');ellipse(0,71,90,11,'#544d3e',op=.45)
- path('M-70 3L-12 -46L80 3V73H-70Z','#9b8b6d','#4b5149',2);path('M-80 3L-15 -54L91 3L81 10L-16 -38L-72 10Z','#5d5048','#3e4444',2);path('M55 -22V-47H69V-13Z','#826349');rect(-14,25,26,48,'#514b43');rect(34,24,25,27,'#debd73','#706550',2);line('M46 24V51M34 37H59','#6d5941',1.5);glow_at(47,37,34,'#e9b76d',.34);P.append('</g>')
+ path('M-70 3L-12 -46L80 3V73H-70Z','#9b8b6d','#4b5149',2);path('M-80 3L-15 -54L91 3L81 10L-16 -38L-72 10Z','#5d5048','#3e4444',2);path('M55 -22V-47H69V-13Z','#826349');rect(-14,25,26,48,'#514b43');rect(-58,24,25,27,'#debd73','#706550',2);line('M-46 24V51M-58 37H-33','#6d5941',1.5);glow_at(-45,37,34,'#e9b76d',.34);rect(34,24,25,27,'#3d5973','#706550',2);line('M46 24V51M34 37H59','#6d5941',1.5);P.append('</g>')
 # 01: the familiar original motif, now sensed at ground level, frame behind.
 night(1001,moon=(753,91),h=260)
 mud('M360 560Q362 439 448 353Q535 302 663 272L686 275Q556 321 516 368Q480 430 558 560Z',(330,270,700,560))
@@ -445,9 +445,9 @@ for y in for_y:line(f'M816 {y}l30 7','#ae9272',1.4,.65)
 path('M440 419V239Q514 214 586 239V419Z','#5d4a3b','#4f473a',3)
 for x in range(450,588,23):line(f'M{x} 240V417','#997a59',2,.8)
 rect(442,240,144,11,'#a58b67');ellipse(570,335,4,5,'#b5a16c')
-arch_window(655,226,165,139,True);glow_at(737,296,110,'#ecc98b',.31)
+arch_window(268,226,165,139,True);glow_at(350,296,110,'#ecc98b',.31)
 # side small shuttered window, gutters, stone sill and threshold.
-arch_window(281,252,103,105,False);line('M278 360H390','#8d7657',4);path('M431 417H594L612 435H415Z','#8b8070','#554e40',2)
+arch_window(655,226,165,139,False);line('M652 368H823','#8d7657',4);path('M431 417H594L612 435H415Z','#8b8070','#554e40',2)
 for k in range(25):
  x=R.uniform(255,815);y=R.uniform(367,419);brush(x,y,0,R.uniform(15,40),R.uniform(3,7),R.choice(['#9e9079','#847d6c','#b8aa8b']),.72)
 # paired shoes have worn approach impressions in mud
@@ -456,11 +456,14 @@ for x,y in [(361,394),(630,411),(882,417)]:
  for j in range(9):line(f'M{x+j*2} {y}Q{x+j*2-5} {y-12} {x+j*2+1} {y-18}',R.choice(LEAF),1.3,.8)
 render('c1_house')
 # 07/08: interior palette warms, single common structure and one intentional NPC.
-def room_base(seed,porch=False):
+def room_base(seed,porch=False,floor_vp=None):
  wide_start(seed);grad('interior',['#3d4547','#756b53','#af9773']);rect(-360,0,1720,560,'url(#interior)')
  speckled_polygon('M-360 0H1360V405H-360Z','#80705b',WALL+['#5e6257','#7a7761'],(-360,0,1360,405),4500,.28)
  speckled_polygon('M-360 405H1360V560H-360Z','#63503b',wood+EARTH,(-360,405,1360,560),3200,lambda x,y:math.atan2(y-380,x-555))
- for x in range(-1600,2600,150):line(f'M555 365L{x} 560','#42382f',1.6,.7)
+ for x in range(-1600,2600,150):
+  if floor_vp:
+   vx,vy=floor_vp; start_x=vx+(x-vx)*(405-vy)/(560-vy);line(f'M{start_x:.1f} 405L{x} 560','#42382f',1.6,.7)
+  else:line(f'M555 365L{x} 560','#42382f',1.6,.7)
  for y in [430,461,506,556]:line(f'M-360 {y}H1360','#42362c',1.7,.65)
  rect(-360,384,1720,17,'#5e4a36');line('M-360 384H1360','#b2966d',2,.7)
  rect(-360,0,1720,21,'#57483a');line('M-360 20H1360','#b29771',2,.65)
@@ -481,10 +484,12 @@ path('M520 405V99H758V405Z','#342e28','#8f7353',7);rect(535,112,211,291,'#8a7252
 path('M746 113L817 151V405L746 402Z','#73563d','#3f362b',2);line('M763 129V401M788 145V401','#a48760',2,.65);ellipse(758,270,4,5,'#b79a6c')
 path('M512 405H771L789 426H497Z','#9a8061','#6d5742',2)
 # Same character language as Mara, but transformed coat colours and natural feet placement.
+porch_npc_start=len(P)
 ellipse(636,508,55,8,'#2e2b26',op=.48);P.append('<g transform="translate(636 199) scale(.62) translate(-534 -110)">');beg=len(P);mara_common(True);mara_hands();end=len(P)
 for i in range(beg,end):
  for old,new in [('#644851','#655e43'),('#503744','#4b4c3d'),('#785862','#7e7555'),('#876469','#8f815f'),('#a17b75','#ad9b76'),('#503c43','#51493b'),('#49373b','#443b30'),('#71555b','#71684b'),('#72555c','#72674b'),('#635054','#6b6049')]:P[i]=P[i].replace(old,new)
 P.append('</g>')
+porch_npc_end=len(P)
 # Coats hang from a sturdy wooden rail; darker long raincoat and smaller damp shawl.
 path('M142 91H448V105H142Z','#6c4f35','#4c3a2d',2);line('M146 93H444','#ac8f65',1.5,.7)
 coat(243,112,'#66503d');coat(378,114,'#847e67',True)
@@ -495,6 +500,8 @@ for j in range(10):
  x=366+j*7;y=400+R.uniform(-6,5);line(f'M{x} {y}l{-18+R.uniform(0,8):.1f} -20','#92704a',5,.9)
 line('M460 389L480 261Q482 252 490 262','#574839',4,.85);path('M467 304L490 309L480 389L460 389Z','#6f6c58','#554839',1.5)
 render('c1_porch')
+del P[porch_npc_start:porch_npc_end]
+render('c1_porch_departed')
 # Dining room: table exactly grounded, matching plates, distinctive edge crack and chair backs.
 def chair(x,y,s=1,side=1):
  P.append(f'<g transform="translate({x} {y}) scale({s*side} {s})">')

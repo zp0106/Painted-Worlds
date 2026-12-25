@@ -29,7 +29,7 @@ func _rebuild():
  var b=P.button(panel,"继续游戏",Vector2(45,196),Vector2(250,46),24);b.disabled=not has_save;b.pressed.connect(func():resume.emit())
  P.button(panel,"设置",Vector2(45,252),Vector2(250,43),22).pressed.connect(func():options.emit())
  if SafeView.desktop():P.button(panel,"退出游戏",Vector2(45,306),Vector2(250,43),22).pressed.connect(func():exit_requested.emit())
- var version=P.button(self,"V1.1",Vector2(maxf(14,float(inset.get("l",0))+10),canvas_size.y-38-maxf(0,float(inset.get("b",0)))),Vector2(106,30),18)
+ var version=P.button(self,"V1.1.1",Vector2(maxf(14,float(inset.get("l",0))+10),canvas_size.y-38-maxf(0,float(inset.get("b",0)))),Vector2(106,30),18)
  version.alignment=HORIZONTAL_ALIGNMENT_LEFT;version.focus_mode=Control.FOCUS_NONE;version.modulate.a=.74
  var empty=StyleBoxEmpty.new()
  for key in ["normal","hover","pressed","focus","hover_pressed"]:version.add_theme_stylebox_override(key,empty)

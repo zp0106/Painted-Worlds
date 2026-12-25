@@ -205,7 +205,7 @@ def pin_piece(x,y,s=1):
     P.append('</g>')
 
 def workshop(mode='base'):
-    room_base(1114)
+    room_base(1114,floor_vp=(555,170))
     # Common warm plaster, solid beams and floor seams. The view is from the next door,
     # looking along a small carpenter's bench. Ordinary wall hooks, no puzzle icons.
     interior_window(127,88,188,176)
@@ -223,35 +223,47 @@ def workshop(mode='base'):
     line('M459 137L473 219','#9c7b54',6);path('M452 141L475 135L481 151L458 158Z','#615e51','#443d31',1.3)
     line('M553 144L540 221','#7c6043',7);path('M540 213H547V225H540Z','#8f9b91','#5e6860',.8)
     line('M636 141L638 219','#a08057',4.5);path('M633 185H643L643 221H633Z','#6f817c','#4c5a53',1)
-    # Bench spans the middle behind the work, with a real broad top and deep base.
-    grounded_shadow(418,516,310,.085)
-    # Rear legs are visible beneath the bench before its top is layered.
-    path('M171 302L189 301V465L174 465Z','#684e36','#4a382a',1.55)
-    path('M646 276L663 273V414L648 418Z','#71533a','#4d3b2d',1.4)
-    line('M180 308V461M654 279V414','#a28054',1.35,.59)
-    woodface('M166 283L650 253L724 326L197 387Z',(164,251,726,390),1500,'#a08054',.02)
-    path('M197 387L724 326V349L197 409Z','#725234','#44362b',2)
-    path('M166 283L197 387V409L166 304Z','#775838','#45362a',1.6)
-    for x0,y0,y1 in [(212,407,509),(675,355,482)]:
-        path(f'M{x0} {y0}L{x0+23} {y0-2}V{y1}H{x0+4}Z','#76573c','#4b3b2d',1.8)
-        line(f'M{x0+8} {y0+4}V{y1-3}','#a48054',1.7,.69)
-    path('M227 455L682 405V416L230 469Z','#6f5237','#4e3e2d',1.3);line('M232 456L680 406','#ab885b',1.05,.62)
-    for y in [285,304,325,347]:line(f'M{178+(y-285)*.45:.1f} {y}L{650+(y-285)*.65:.1f} {y-29}','#64543a',1.35,.56)
-    # work record is an opened, weathered notebook on the near left bench. The written
-    # date/address can be read as dialogue on inspection; visual marks stay natural.
-    path('M245 292L335 269L413 287L421 340L334 353L251 339Z','#6a5335',op=.43)
-    cloth_paint('M247 286L334 263L414 281L418 334L335 347L250 333Z',(246,262,419,348),'#c7b38a',300,.1)
-    line('M334 263L335 347','#756346',1.65,.8)
-    for xx0,xx1,yy in [(257,322,290),(345,402,288)]:
-        for j in range(5):line(f'M{xx0} {yy+j*8}L{xx1-4*(j%2)} {yy+j*8-9}','#76684b',1.1,.6)
-    path('M341 280L353 277L357 289L345 290Z','#a88f61',op=.75)
-    # half-finished casement fittings rest on an actual utility cloth, not an abstract device.
-    cloth_paint('M444 277L588 263L634 315L484 339Z',(443,262,636,341),'#a5a18b',450,.16)
-    line('M452 281L489 335L629 315','#7b806b',1.1,.65)
-    path('M478 290L524 285L550 305L501 312Z','#827b58','#4e513e',1.8)
-    ellipse(490,295,2.8,2.1,'#41483b');ellipse(538,304,2.8,2.1,'#41483b')
-    path('M557 284L584 279L602 291L571 299Z','#b19660','#745d37',1.3);ellipse(574,286,5,3,'#685738')
-    line('M543 322l55 -10','#856544',4);line('M545 320l52 -11','#b5956b',1.5,.78)
+    # One-point bench projection: crosswise edges horizontal, depth edges meet the room's vanishing point.
+    # All four legs share the same projected floor plane.
+    grounded_shadow(435,502,285,.13)
+    for xx,top,end in [(283,308,420),(670,308,420)]:
+        path(f'M{xx-10} {top}H{xx+10}V{end}H{xx-10}Z','#6b5038','#4a382a',1.55)
+        line(f'M{xx-5} {top+4}V{end-2}','#ad8d63',1.5,.62)
+    woodface('M285 305H670L723 380H151Z',(151,305,723,380),1900,'#a08054',.02)
+    path('M151 380H723V401H151Z','#725234','#44362b',2)
+    line('M155 382H719','#b79765',2,.68)
+    for xx in [170,695]:
+        path(f'M{xx} 401H{xx+22}V515H{xx+4}Z','#76573c','#4b3b2d',1.8)
+        line(f'M{xx+8} 405V511','#a48054',1.7,.69)
+    path('M191 467H699V480H191Z','#6f5237','#4e3e2d',1.3)
+    line('M196 469H695','#ab885b',1.1,.66)
+    for yy in [323,347,367]:
+        q=(yy-305)/75
+        line(f'M{285+(151-285)*q:.1f} {yy}H{670+(723-670)*q:.1f}','#64543a',1.35,.56)
+    # Book lies on the left of the benchtop, with both paper edges on its plane.
+    path('M290 317L370 313L431 325L434 363L351 373L261 361Z','#6a5335',op=.44)
+    cloth_paint('M290 313L370 309L431 321L434 359L351 369L261 357Z',(260,308,435,370),'#c7b38a',300,.1)
+    line('M370 309L351 369','#756346',1.65,.8)
+    for j in range(5):
+        line(f'M{292-j*3} {322+j*6}L{357-j*2} {318+j*7}M{380-j*2} {320+j*7}L{422+j*.5} {326+j*6}','#76684b',1.1,.62)
+    # Clearly identifiable three linked rails, mounted on a small wood block.
+    path('M453 315H613L641 365H427Z','#827e69','#4e513e',2)
+    path('M463 320H603L622 354H445Z','#574e3c','#9f916f',1.5)
+    for i in range(3):
+        yy=326+i*10
+        line(f'M455 {yy}H612','#9e9e86',2.6,.85)
+        offset=[-20,17,-12][i] if mode!='released' else 0
+        xx=530+offset
+        path(f'M{xx-21} {yy-4}H{xx+21}V{yy+4}H{xx-21}Z','#a79365','#66563a',1)
+        line(f'M{xx} {yy-3}v6','#564a34',1.5)
+    if mode!='released':
+        # Actual brass casement latch held across the three offset slots.
+        path('M524 316L541 317L541 355L525 357Z','#b69d62','#66543b',1.8)
+        ellipse(532,323,3.2,3.2,'#544d36');ellipse(533,350,3.2,3.2,'#544d36')
+    else:
+        # Released fixture has an empty straight channel; latch has been collected.
+        path('M524 317H541V356H524Z','#383b35','#9a986f',1.3)
+        line('M532 320V353','#6a7564',1.3,.72)
     # Plain cupboard of real cabinet dimensions. Doors have normal hinge/jamb,
     # top/bottom rails and rotary latch. Open variant reveals a small brass pin.
     grounded_shadow(827,441,108,.1)
@@ -260,7 +272,7 @@ def workshop(mode='base'):
     path('M731 108H915L941 124V132H731Z','#8c6a45','#5f4936',1.6)
     path('M745 402H906V434H893L888 415H763L758 434H745Z','#71523a','#4d3c2d',1.6)
     rect(752,126,143,255,'#443628','#5e4937',2)
-    if mode=='base':
+    if mode in ['base','released']:
         woodface('M758 132H888V374H758Z',(758,132,888,374),470,'#96724b')
         path('M769 147H876V359H769Z','#78593d','#5a432f',2)
         line('M774 152H871V354H774Z','#a68558',1.5,.76)
@@ -280,7 +292,7 @@ def workshop(mode='base'):
         if mode=='open':pin_piece(818,242,1)
         # Small everyday tin on bottom shelf placed structurally.
         path('M797 302H824V330Q813 334 797 330Z','#777e6e','#4e594d',1.2);ellipse(810,303,13.5,4.1,'#a3ab91','#6a715c',1)
-    emit({'base':'c1_workshop','open':'c1_workshop_open','taken':'c1_workshop_pin_taken'}[mode])
+    emit({'base':'c1_workshop','open':'c1_workshop_open','taken':'c1_workshop_pin_taken','released':'c1_workshop_released'}[mode])
 
 def candle_stump(x,y,s=1):
     P.append(f'<g transform="translate({x} {y}) scale({s})">')
@@ -293,7 +305,7 @@ def candle_stump(x,y,s=1):
     P.append('</g>')
 
 def bedroom(fixed=False):
-    room_base(1115)
+    room_base(1115,floor_vp=(555,210))
     # One high-field window, matching household's width and eave alignment.
     interior_window(682,80,210,202,opened=fixed)
     # unlatched sash has a slight twist and visibly vacant hinge hole, no floating key marker.
@@ -313,50 +325,48 @@ def bedroom(fixed=False):
         path('M798 282L888 280L968 500L898 508Z','#d8ba86',op=.12)
     else:
         path('M681 273L892 275L834 394L660 402Z','#b6b090',op=.11)
-    # Bed is seen from foot/side three-quarter. Headboard firmly on floor,
-    # mattress thickness, actual two pillows, blanket and visible four posts.
-    grounded_shadow(450,508,279,.12)
-    for xx,yy,yend in [(253,157,414),(521,141,394),(171,344,540),(626,300,504)]:
-        path(f'M{xx-7} {yy}L{xx+7} {yy}L{xx+8} {yend}L{xx-6} {yend}Z','#74513a','#44332a',1.9)
-        ellipse(xx,yy,9.6,5,'#b49261','#5f4830',1.4)
-    woodface('M253 172Q375 137 521 157V257L253 281Z',(252,139,522,282),650,'#866343')
-    line('M260 179Q377 149 514 162','#b89667',2.6,.74)
-    for xx in range(277,515,29):line(f'M{xx} {171 if xx>390 else 183}V{274-(xx-277)*.058:.1f}','#604733',1.35,.52)
-    # Mattress as raised rectangle with thickness; blankets naturally sag.
-    cloth_paint('M260 218L521 197L630 323L185 373Z',(185,197,631,374),'#c7b898',1150,.12)
-    path('M185 373L630 323V354L185 407Z','#9b8b6e','#6e604c',1.7)
-    path('M260 218L185 373V407L260 248Z','#ae9b7a','#7a6950',1.3)
-    line('M188 375L627 325','#d6c4a3',1.9,.73)
-    # Thick pillows separated on their own flat spaces. Left is indented/wrinkled,
-    # right uninterrupted and smooth. Both follow the headward plane.
-    leftp='M267 230Q265 206 288 201L363 196Q380 211 373 244L285 253Q272 247 267 230Z'
-    rightp='M385 219Q379 201 402 195L482 188Q505 199 505 227L412 240Q392 237 385 219Z'
-    cloth_paint(leftp,(264,195,381,254),'#d2c5a8',440,.11)
-    # Less folded, brighter fabric at the untouched place.
-    speckled_polygon(rightp,'#d6cab0',['#cdc4aa','#e0d5ba','#c4bea5','#d8ccb1'],(379,188,506,242),240,.08)
-    line('M392 206Q441 194 494 199','#e2d7bd',1.55,.73)
-    path('M281 218Q302 207 324 211Q350 206 361 221Q349 232 326 228Q308 234 281 218Z','#848d79',op=.38)
-    for d in ['M271 215Q289 231 285 245','M289 244Q313 230 351 240','M318 200Q332 210 329 223','M361 202Q353 213 367 229']:
-        line(d,'#928f75',1.7,.68)
-    line('M395 232L498 223','#b6b19a',1.0,.52)
-    # Blanket rests below pillows, with subtle asymmetric creasing on the used side.
-    blanket='M254 273Q305 260 350 266Q425 253 469 251L551 266L634 323V395L196 447L185 373Z'
-    speckled_polygon(blanket,'#827e64',['#92917a','#b2a382','#6c7463','#8d856c','#c0ad88','#72755f'],(183,250,635,447),1550,.18)
-    for d in ['M253 273Q313 276 333 268T469 251','M270 282Q243 337 221 394','M322 273Q318 320 285 378','M354 271Q345 316 327 373','M453 258Q478 303 506 342','M538 270Q559 307 584 330']:
-        line(d,'#666e5f',2.25,.63)
-    path('M190 408L634 354L634 393L197 449Z','#74735c',op=.55)
-    line('M203 443L627 392','#b3a585',1.8,.69)
-    # Footboard and poles separate from the mattress, grounded and structurally connected.
-    woodface('M171 354L626 302V451L171 506Z',(171,302,627,507),1070,'#866747',.03)
-    path('M183 370L614 320V439L183 489Z','#927450','#60482f',1.65)
-    line('M186 375L610 325V435L186 484Z','#bc9460',1.35,.61)
-    for xx in range(214,597,53):line(f'M{xx} {369-(xx-183)*.115:.1f}V{486-(xx-183)*.115:.1f}','#725536',1.3,.68)
-    # Bedside lamp/candle table on the left, with accumulated wax embedded in a dish.
-    grounded_shadow(133,466,69,.15)
-    woodface('M69 325L166 311L200 343L96 361Z',(69,310,201,362),280,'#a17a50',.04)
-    path('M96 361L200 343V359L96 378Z','#6c4e35','#4a372a',1.7)
-    for xx,yy,end in [(100,376,468),(181,363,450)]:path(f'M{xx} {yy}h10v{end-yy}h-9Z','#795638','#4c392a',1.3)
-    candle_stump(143,330,.86)
+    # A single rectangular bed footprint in the same one-point floor projection.
+    # Near feet at y520; rear feet at y431. Widths and depth edges share VP (555,210).
+    grounded_shadow(425,501,250,.14)
+    # Bedside table stands to the left, drawn first so it cannot float over the bed.
+    grounded_shadow(124,483,70,.15)
+    woodface('M94 337H166L188 367H57Z',(57,337,188,367),350,'#a17a50',.04)
+    path('M57 367H188V382H57Z','#6c4e35','#4a372a',1.7)
+    for xx in [68,171]:path(f'M{xx} 382h10v104h-9Z','#795638','#4c392a',1.3)
+    candle_stump(123,347,.80)
+    # Rear posts and headboard. Horizontal width, vertical structure, visible legs.
+    for xx in [277,604]:
+        path(f'M{xx-7} 223H{xx+7}V431H{xx-7}Z','#79553b','#44332a',1.9);ellipse(xx,223,9.4,5,'#b49261','#5f4830',1.4)
+    woodface('M277 247Q440 226 604 247V315H277Z',(277,226,604,315),700,'#866343')
+    line('M285 251Q440 235 596 251','#b89667',2.4,.74)
+    for xx in range(301,594,28):line(f'M{xx} 255V311','#604733',1.3,.58)
+    # Side rail supports the mattress. Both end faces are level, not diagonally sheared.
+    path('M277 327L166 372V460L277 399Z','#74513c','#49372b',2)
+    path('M604 327L623 372V460L604 399Z','#78543d','#49372b',2)
+    cloth_paint('M280 311H601L621 367H169Z',(169,311,621,367),'#c7b898',1050,.12)
+    path('M169 367H621V399H169Z','#a28f72','#6e604c',1.7)
+    path('M280 311L169 367V399L280 334Z','#ad9b80','#7a6950',1.3)
+    # Two clearly separate pillows sit on the far portion of the mattress.
+    cloth_paint('M287 309Q287 294 308 291H417Q438 294 434 316L418 334H286Q281 323 287 309Z',(281,291,439,335),'#d2c5a8',430,.08)
+    speckled_polygon('M451 310Q449 293 469 291H575Q593 294 597 313L601 333H450Q445 320 451 310Z','#d6cab0',['#cdc4aa','#e0d5ba','#c4bea5','#d8ccb1'],(445,291,602,334),290,.08)
+    path('M306 307Q340 295 372 302Q397 312 366 322Q337 324 306 307Z','#848d79',op=.33)
+    for d in ['M294 310Q312 323 325 325','M329 302Q353 311 350 319','M367 300Q390 309 410 307']:
+        line(d,'#928f75',1.6,.63)
+    line('M462 301H583M466 326H592','#e2d7bd',1.4,.69)
+    # Blanket lies on the level top, hangs over the long sides, with texture in depth.
+    blanket='M266 334Q356 339 440 334L610 334L632 371V432H159V373Z'
+    speckled_polygon(blanket,'#827e64',['#92917a','#b2a382','#6c7463','#8d856c','#c0ad88','#72755f'],(159,334,632,432),1350,.17)
+    for d in ['M266 335L202 371V417','M321 336L286 373V419','M387 336L376 371V418','M488 335L514 372V416','M567 335L598 372V416']:
+        line(d,'#666e5f',2,.59)
+    line('M165 372H627M169 426H625','#b3a585',1.7,.64)
+    # Footboard's top and base edges are horizontal, tied to two vertical posts.
+    woodface('M166 399Q393 387 623 399V496H166Z',(166,387,623,497),970,'#866747',.03)
+    path('M183 411H606V480H183Z','#927450','#60482f',1.65)
+    line('M189 416H601V475H189Z','#bc9460',1.35,.61)
+    for xx in range(218,605,57):line(f'M{xx} 416V475','#725536',1.3,.68)
+    for xx in [166,623]:
+        path(f'M{xx-8} 389H{xx+8}V520H{xx-8}Z','#74513a','#44332a',1.9)
+        ellipse(xx,389,10,5.5,'#b49261','#5f4830',1.4)
     # Soft rug and cabinet reflect the same palette, not extra gameplay objects.
     path('M671 422L891 412L1044 546L741 560L610 482Z','#736d55',op=.60)
     for j in range(17):
@@ -451,6 +461,6 @@ def clock(mode='closed'):
 
 if __name__=='__main__':
     yard(False);yard(True)
-    for m in ['base','open','taken']:workshop(m)
+    for m in ['base','open','taken','released']:workshop(m)
     bedroom(False);bedroom(True)
     for m in ['closed','open','rain']:clock(m)

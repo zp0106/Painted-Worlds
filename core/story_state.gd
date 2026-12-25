@@ -300,6 +300,12 @@ func restore(saved: Dictionary) -> bool:
 		if not flags.has("c1_legacy_mill"):flags.append("c1_legacy_mill")
 	if flags.has("combined:mill_pull_build") and not flags.has("c1_replay_active"):
 		flags.erase("c1_legacy_mill")
+	# Preserve already progressed V1.1 saves, including GM snapshots. A latch-only
+	# observation at the window never grants the newly required cleared-glass state.
+	var after_porch := scene in ["c1_kitchen","c1_living","c1_window","c1_pantry","c1_desk","c1_yard","c1_workshop","c1_bedroom","c1_clock"] or flags.has("c1_photo_matched") or flags.has("c1_part1_complete") or flags.has("c1_husband_waiting")
+	if after_porch and flags.has("c1_porch_entered") and not flags.has("c1_porch_departed"):flags.append("c1_porch_departed")
+	var after_window := scene in ["c1_pantry","c1_desk","c1_yard","c1_workshop","c1_bedroom","c1_clock"] or flags.has("c1_postmark_proven") or flags.has("c1_dates_linked") or flags.has("c1_latch_repaired")
+	if after_window and flags.has("c1_window_view") and not flags.has("c1_window_clear"):flags.append("c1_window_clear")
 	# Old saves have already completed this conversation; do not resurrect Mara at the album.
 	if flags.has("photo_shown") and not flags.has("mara_album_departed"):flags.append("mara_album_departed")
 	# Preserve existing solved or partially entered V0.3 palette sequences.
