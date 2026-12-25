@@ -12,6 +12,7 @@ func setup(viewport:Vector2,can_continue:bool,safe:Dictionary):
 func _rebuild():
  for c in get_children():remove_child(c);c.queue_free()
  var bg=P.texture(self,load("res://art/title.jpg"),Vector2.ZERO,canvas_size);bg.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED
+ var atmosphere=preload("res://ui/title_atmosphere.gd").new();atmosphere.size=canvas_size;add_child(atmosphere)
  var shade=ColorRect.new();shade.color=Color(0.028,.06,.10,.28);shade.size=canvas_size;shade.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(shade)
  var w=340.0;var h=328.0
  var at=Vector2(clampf(canvas_size.x*.67,16.0,canvas_size.x-w-maxf(20.0,float(inset.get("r",0))+14.0)),clampf((canvas_size.y-h)/2,12.0,canvas_size.y-h-12.0))

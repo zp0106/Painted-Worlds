@@ -40,7 +40,7 @@ var scene_scale:=1.0
 var title_screen:Control
 var has_save:=false
 func _ready():
-	var t=Theme.new();t.default_font=load("res://font/NotoSerifSC_subset.otf");t.default_font_size=23;theme=t
+	var t=Theme.new();t.default_font=load("res://font/NotoSerifSC_subset.otf");t.default_font.fallbacks=[load("res://font/V091_extra.otf")];t.default_font_size=23;theme=t
 	state.setup("res://content/mvp.json")
 	has_save=SaveStore.load_into(state)
 	audio=Audio.new();add_child(audio);audio.setup(state.data.get("audio",{}))
