@@ -43,6 +43,58 @@
         "art": "card_revealed",
         "description": "隔着蓝玻璃，褪色的三笔重新显现。"
       }
+    },
+    "moon_seal": {
+      "name": "月牙铜印",
+      "symbol": "印",
+      "description": "一枚无名铜印，月牙左缘缺了一角。",
+      "back": "moon_seal",
+      "back_description": "背面没有姓名，只有反复摩擦留下的细纹。",
+      "archive_visible": true,
+      "reveal": {
+        "flag": "seal_matched",
+        "side": "front",
+        "art": "seal_match",
+        "description": "铜印与信封上的蜡印缺口完全吻合。"
+      }
+    },
+    "photo_left": {
+      "name": "照片残片",
+      "symbol": "照",
+      "description": "旧照片左半，边缘不规则，画中是一角餐桌。",
+      "back": "photo_left",
+      "back_description": "纸背残留半枚花形记号。"
+    },
+    "photo_right": {
+      "name": "另一残片",
+      "symbol": "照",
+      "description": "相册夹页中的右半张旧照片。",
+      "back": "photo_right",
+      "back_description": "撕裂处纹理与另一张照片相似。"
+    },
+    "old_photo": {
+      "name": "旧照片",
+      "symbol": "照",
+      "description": "两个人曾在同一张桌前坐下，其中一个人的脸被窗光遮住。",
+      "back": "photo_back",
+      "back_description": "背面是旧街花店的鸢尾标记。",
+      "persistent": true
+    },
+    "repair_key": {
+      "name": "维修盒钥匙",
+      "symbol": "匙",
+      "description": "从枯花签牌里取出的小钥匙。",
+      "back": "repair_key",
+      "back_description": "铜片上刻着一盏旧路灯。",
+      "archive_visible": false
+    },
+    "lamp_lens": {
+      "name": "灯罩透镜",
+      "symbol": "镜",
+      "description": "维修盒里的圆形玻璃透镜，边缘有卡槽。",
+      "back": "lamp_lens",
+      "back_description": "背面沾着细灰，边缘仍可用。",
+      "archive_visible": false
     }
   },
   "scenes": {
@@ -693,13 +745,14 @@
             285,
             181
           ],
-          "text": "「你终于回来了，埃利亚斯。」\n我从未告诉她我的名字。",
+          "text": "「你终于回来了，埃利亚斯。」我从未告诉她我的名字。",
           "flags": [
             "complete"
           ],
-          "once": "complete",
           "repeat": "那盏灯还在等我。",
-          "remember": true
+          "remember": true,
+          "goto": "threshold",
+          "reusable_flag": "complete"
         },
         {
           "id": "sky",
@@ -738,6 +791,887 @@
       "location": "麦田尽头的月光画中世界",
       "purpose": "追寻亮着的窗户与熟悉的声音",
       "visual_anchors": "与画室画布相同的树、月亮、麦田与小屋；完整原画"
+    },
+    "threshold": {
+      "title": "07  窗前 · 空着的椅子",
+      "art": "threshold.jpg",
+      "intro": "窗内的光像在呼吸。另一扇窗一直暗着。",
+      "hint": "仔细观察两扇窗与屋内留下的痕迹。",
+      "location": "画框中的窗前投影",
+      "purpose": "确认窗后的异常并追查画框",
+      "visual_anchors": "双窗、空椅、冷暖光，与原画同一房屋",
+      "hotspots": [
+        {
+          "id": "window_voice",
+          "label": "亮窗",
+          "rect": [
+            580,
+            150,
+            210,
+            240
+          ],
+          "text": "窗里的声音轻轻说：「不要把灯熄灭。」可我看不清她是谁。",
+          "flags": [
+            "threshold_voice"
+          ],
+          "remember": true
+        },
+        {
+          "id": "empty_chair",
+          "label": "空椅",
+          "rect": [
+            232,
+            220,
+            190,
+            190
+          ],
+          "text": "椅子在动，但屋内没有风。它旁边似乎曾有人坐过。",
+          "flags": [
+            "chair_seen"
+          ],
+          "remember": true
+        },
+        {
+          "id": "return_frame",
+          "label": "回望画框 ›",
+          "rect": [
+            782,
+            478,
+            178,
+            52
+          ],
+          "text": "亮窗忽然消失，我退回现实。",
+          "goto": "frame_back",
+          "nav": true,
+          "nav_text": "回望画框 ›",
+          "requires": [
+            "threshold_voice",
+            "chair_seen"
+          ],
+          "blocked": "还需要调查这里的线索。"
+        },
+        {
+          "id": "back_painting",
+          "label": "‹ 返回麦田",
+          "rect": [
+            25,
+            420,
+            155,
+            54
+          ],
+          "text": "",
+          "goto": "painting",
+          "nav": true,
+          "nav_text": "‹ 返回麦田"
+        }
+      ],
+      "guide_points": [
+        [
+          684,
+          247,
+          10
+        ],
+        [
+          313,
+          308,
+          9
+        ]
+      ]
+    },
+    "frame_back": {
+      "title": "08  画框背面 · 磨损的方向",
+      "art": "frame_back.jpg",
+      "intro": "我翻过画框，三个扣件被反复转动过。",
+      "hint": "看清木板上磨损的刻线，再逐个归位三个扣件。",
+      "location": "十七号画室的画框背面",
+      "purpose": "检查画框暗格",
+      "visual_anchors": "旧木纹、三个扣件、旁侧磨痕及暗格",
+      "hotspots": [
+        {
+          "id": "wear_marks",
+          "label": "磨损痕迹",
+          "rect": [
+            72,
+            117,
+            234,
+            250
+          ],
+          "text": "每个扣件旁有一道磨亮的刻线。沿着旧刻线旋转，让三个扣件分别归位。",
+          "flags": [
+            "frame_wear"
+          ],
+          "remember": true
+        },
+        {
+          "id": "latch_a",
+          "label": "第一扣件",
+          "rect": [
+            359,
+            180,
+            120,
+            120
+          ],
+          "text": "",
+          "requires": [
+            "frame_wear"
+          ],
+          "blocked": "先看看木板上的磨痕。",
+          "mechanism": {
+            "group": "frame_latches",
+            "slot": "a",
+            "states": 4
+          }
+        },
+        {
+          "id": "latch_b",
+          "label": "第二扣件",
+          "rect": [
+            510,
+            180,
+            120,
+            120
+          ],
+          "text": "",
+          "requires": [
+            "frame_wear"
+          ],
+          "blocked": "先看看木板上的磨痕。",
+          "mechanism": {
+            "group": "frame_latches",
+            "slot": "b",
+            "states": 4
+          }
+        },
+        {
+          "id": "latch_c",
+          "label": "第三扣件",
+          "rect": [
+            661,
+            180,
+            120,
+            120
+          ],
+          "text": "",
+          "requires": [
+            "frame_wear"
+          ],
+          "blocked": "先看看木板上的磨痕。",
+          "mechanism": {
+            "group": "frame_latches",
+            "slot": "c",
+            "states": 4
+          }
+        },
+        {
+          "id": "frame_open",
+          "label": "试开背板",
+          "rect": [
+            420,
+            359,
+            330,
+            85
+          ],
+          "text": "背板松动。暗格里有一枚月牙铜印和半张旧照片。",
+          "requires": [
+            "frame_wear"
+          ],
+          "check_mechanism": {
+            "group": "frame_latches",
+            "target": {
+              "a": 1,
+              "b": 3,
+              "c": 2
+            }
+          },
+          "flags": [
+            "frame_open"
+          ],
+          "gain": [
+            "moon_seal",
+            "photo_left"
+          ],
+          "once": "frame_open",
+          "repeat": "暗格已经打开。",
+          "remember": true
+        },
+        {
+          "id": "to_desk",
+          "label": "调查案桌 ›",
+          "rect": [
+            782,
+            478,
+            178,
+            52
+          ],
+          "text": "",
+          "goto": "desk",
+          "nav": true,
+          "nav_text": "调查案桌 ›",
+          "requires": [
+            "frame_open"
+          ],
+          "blocked": "还需要调查这里的线索。"
+        },
+        {
+          "id": "back_threshold",
+          "label": "‹ 回望窗户",
+          "rect": [
+            25,
+            420,
+            155,
+            54
+          ],
+          "text": "",
+          "goto": "threshold",
+          "nav": true,
+          "nav_text": "‹ 回望窗户"
+        }
+      ],
+      "guide_points": [
+        [
+          180,
+          220,
+          9
+        ],
+        [
+          419,
+          240,
+          7
+        ],
+        [
+          570,
+          240,
+          7
+        ],
+        [
+          721,
+          240,
+          7
+        ]
+      ],
+      "mechanism_visuals": [
+        {
+          "group": "frame_latches",
+          "slot": "a",
+          "center": [
+            419,
+            240
+          ],
+          "radius": 36
+        },
+        {
+          "group": "frame_latches",
+          "slot": "b",
+          "center": [
+            570,
+            240
+          ],
+          "radius": 36
+        },
+        {
+          "group": "frame_latches",
+          "slot": "c",
+          "center": [
+            721,
+            240
+          ],
+          "radius": 36
+        }
+      ],
+      "state_overlays": [
+        {
+          "flag": "frame_open",
+          "rect": [
+            430,
+            363,
+            310,
+            72
+          ],
+          "fill": "#222b2c",
+          "border": "#a38b60"
+        }
+      ]
+    },
+    "desk": {
+      "title": "09  画室案桌 · 无名自画像",
+      "art": "desk.jpg",
+      "intro": "桌上压着一幅没有签名的自画像。",
+      "hint": "看看铜印和来信的细节，再调查自画像与便笺。",
+      "location": "十七号画室案桌",
+      "purpose": "寻找旧照片和印章之间的关系",
+      "visual_anchors": "倒扣画像、空签名、旧墨水、便笺",
+      "hotspots": [
+        {
+          "id": "portrait",
+          "label": "无名自画像",
+          "rect": [
+            85,
+            82,
+            310,
+            321
+          ],
+          "text": "耳侧的绷带、眼下的暗影……画家的名字被擦掉了。为什么我觉得熟悉？",
+          "flags": [
+            "portrait_seen"
+          ],
+          "remember": true
+        },
+        {
+          "id": "desk_note",
+          "label": "旧便笺",
+          "rect": [
+            575,
+            245,
+            260,
+            165
+          ],
+          "text": "便笺上写着「鸢尾旅店，相册。」字迹和委托信一样模糊。",
+          "requires": [
+            "portrait_seen",
+            "seal_matched"
+          ],
+          "blocked": "还有些证据没有弄清。",
+          "flags": [
+            "desk_note"
+          ],
+          "remember": true
+        },
+        {
+          "id": "to_album",
+          "label": "回鸢尾旅店 ›",
+          "rect": [
+            782,
+            478,
+            178,
+            52
+          ],
+          "text": "",
+          "goto": "album",
+          "nav": true,
+          "nav_text": "回鸢尾旅店 ›",
+          "requires": [
+            "desk_note"
+          ],
+          "blocked": "还需要调查这里的线索。"
+        },
+        {
+          "id": "back_frame",
+          "label": "‹ 返回",
+          "rect": [
+            25,
+            420,
+            155,
+            54
+          ],
+          "text": "",
+          "goto": "frame_back",
+          "nav": true,
+          "nav_text": "‹ 返回"
+        }
+      ],
+      "guide_points": [
+        [
+          230,
+          210,
+          10
+        ],
+        [
+          710,
+          312,
+          9
+        ]
+      ]
+    },
+    "album": {
+      "title": "10  鸢尾旅店 · 两个人的照片",
+      "art": "album.jpg",
+      "intro": "玛拉让我看看壁炉旁的旧相册。她说那些照片很久没人翻过。",
+      "hint": "留意照片边缘，找到相合的另一半。",
+      "location": "鸢尾旅店壁炉旁的相册",
+      "purpose": "拼合旧照片并读出花店线索",
+      "visual_anchors": "壁炉、相册、旧餐桌照片、两杯垫",
+      "hotspots": [
+        {
+          "id": "album",
+          "label": "旧相册",
+          "rect": [
+            122,
+            128,
+            405,
+            270
+          ],
+          "text": "这半片照片的撕痕和手中的正好相合。",
+          "item": "photo_left",
+          "flags": [
+            "album_half"
+          ],
+          "gain": [
+            "photo_right"
+          ],
+          "once": "album_half",
+          "repeat": "另一半照片已经取出。",
+          "remember": true
+        },
+        {
+          "id": "show_mara",
+          "label": "向玛拉展示照片",
+          "rect": [
+            625,
+            191,
+            250,
+            220
+          ],
+          "text": "玛拉在门旁看了很久：「这张桌子我认得……但坐在另一边的人是谁？」她垂下眼睛。",
+          "item": "old_photo",
+          "flags": [
+            "photo_shown"
+          ],
+          "remember": true
+        },
+        {
+          "id": "to_florist",
+          "label": "前往旧街花店 ›",
+          "rect": [
+            782,
+            478,
+            178,
+            52
+          ],
+          "text": "",
+          "goto": "florist",
+          "nav": true,
+          "nav_text": "前往旧街花店 ›",
+          "requires": [
+            "photo_shown"
+          ],
+          "blocked": "还需要调查这里的线索。"
+        },
+        {
+          "id": "back_desk",
+          "label": "‹ 回画室",
+          "rect": [
+            25,
+            420,
+            155,
+            54
+          ],
+          "text": "",
+          "goto": "desk",
+          "nav": true,
+          "nav_text": "‹ 回画室"
+        }
+      ],
+      "guide_points": [
+        [
+          320,
+          248,
+          9
+        ],
+        [
+          733,
+          300,
+          8
+        ]
+      ],
+      "state_overlays": [
+        {
+          "flag": "album_half",
+          "rect": [
+            350,
+            210,
+            120,
+            110
+          ],
+          "fill": "#9b805d",
+          "border": "#ba9b6e"
+        }
+      ]
+    },
+    "florist": {
+      "title": "11  花店檐下 · 等待一扇窗",
+      "art": "florist.jpg",
+      "intro": "旧照片上的鸢尾标记把我引到街角。老人独自坐在枯花旁。",
+      "hint": "与老人交谈，观察旧订货单与花形的关系。",
+      "location": "旧街花店檐下",
+      "purpose": "让赫尔曼认出花形并寻找维修钥匙",
+      "visual_anchors": "老人、三束枯花、订货单与远处路灯",
+      "hotspots": [
+        {
+          "id": "herman",
+          "label": "赫尔曼",
+          "rect": [
+            85,
+            90,
+            300,
+            340
+          ],
+          "text": "赫尔曼：「这些花是给谁的？我每天都在这里等一扇窗亮起来。」",
+          "dialogue": [
+            {
+              "text": "赫尔曼：「这些花都是给同一个人的。可我想不起是谁了。」",
+              "flags": [
+                "herman_spoke"
+              ]
+            },
+            {
+              "text": "赫尔曼：「我只记得天黑前，要去修那盏灯。」",
+              "flags": [
+                "herman_second"
+              ]
+            }
+          ],
+          "item_dialogue": {
+            "old_photo": {
+              "text": "赫尔曼：「是这个花束……我曾把它放在窗边。旧订单的签牌或许还在。」",
+              "flags": [
+                "herman_photo"
+              ]
+            }
+          },
+          "remember": true
+        },
+        {
+          "id": "flower_receipt",
+          "label": "旧订单",
+          "rect": [
+            500,
+            98,
+            400,
+            120
+          ],
+          "text": "订单上是一朵三瓣鸢尾。只有与这个轮廓一致的签牌还保存着维修盒的钥匙。",
+          "requires": [
+            "herman_photo"
+          ],
+          "blocked": "老人似乎还缺少一段记忆。",
+          "flags": [
+            "flower_receipt"
+          ],
+          "remember": true
+        },
+        {
+          "id": "flower_star",
+          "label": "星形签牌",
+          "rect": [
+            500,
+            280,
+            145,
+            145
+          ],
+          "text": "签牌轮廓不符。",
+          "wrong": true
+        },
+        {
+          "id": "flower_iris",
+          "label": "鸢尾签牌",
+          "rect": [
+            650,
+            280,
+            145,
+            145
+          ],
+          "text": "签牌与订单吻合，缠在枯花上的小铜钥匙松落下来。",
+          "requires": [
+            "flower_receipt"
+          ],
+          "flags": [
+            "tag_match"
+          ],
+          "gain": [
+            "repair_key"
+          ],
+          "once": "tag_match",
+          "repeat": "钥匙已经取走。",
+          "remember": true
+        },
+        {
+          "id": "flower_moon",
+          "label": "月牙签牌",
+          "rect": [
+            800,
+            280,
+            145,
+            145
+          ],
+          "text": "签牌轮廓不符。",
+          "wrong": true
+        },
+        {
+          "id": "to_lamp",
+          "label": "查看坏路灯 ›",
+          "rect": [
+            782,
+            478,
+            178,
+            52
+          ],
+          "text": "",
+          "goto": "lamp_repair",
+          "nav": true,
+          "nav_text": "查看坏路灯 ›",
+          "requires": [
+            "tag_match"
+          ],
+          "blocked": "还需要调查这里的线索。"
+        },
+        {
+          "id": "back_album",
+          "label": "‹ 回旅店",
+          "rect": [
+            25,
+            420,
+            155,
+            54
+          ],
+          "text": "",
+          "goto": "album",
+          "nav": true,
+          "nav_text": "‹ 回旅店"
+        }
+      ],
+      "npc_profiles": {
+        "herman": {
+          "eyes": [
+            [
+              205,
+              161
+            ],
+            [
+              247,
+              161
+            ]
+          ],
+          "mouth": [
+            226,
+            205
+          ],
+          "skin": "#b58f71",
+          "lip": "#784d46",
+          "mouth_width": 25,
+          "blink": 6.3,
+          "speech_speed": 4.8
+        }
+      },
+      "guide_points": [
+        [
+          225,
+          215,
+          9
+        ],
+        [
+          690,
+          144,
+          8
+        ],
+        [
+          572,
+          345,
+          7
+        ],
+        [
+          720,
+          345,
+          7
+        ],
+        [
+          872,
+          345,
+          7
+        ]
+      ]
+    },
+    "lamp_repair": {
+      "title": "12  路灯 · 最后一盏灯",
+      "art": "lamp_repair.jpg",
+      "intro": "赫尔曼站在身后。路灯熄灭了，维修盒和灯罩上布满灰。",
+      "hint": "用合适的物品打开盒子，再观察灯罩、反光片与磨损刻线。",
+      "location": "旧街尽头路灯维修处",
+      "purpose": "修复路灯揭示下一处去向",
+      "visual_anchors": "维修盒、透镜插槽、可转反光片和刻线",
+      "hotspots": [
+        {
+          "id": "box_lock",
+          "label": "维修盒",
+          "rect": [
+            95,
+            260,
+            290,
+            180
+          ],
+          "text": "盒盖打开，里面有一块圆形灯罩透镜。",
+          "item": "repair_key",
+          "flags": [
+            "repair_box_open"
+          ],
+          "gain": [
+            "lamp_lens"
+          ],
+          "retire": [
+            "repair_key"
+          ],
+          "once": "repair_box_open",
+          "repeat": "维修盒已经打开。"
+        },
+        {
+          "id": "lens_mount",
+          "label": "透镜插槽",
+          "rect": [
+            490,
+            102,
+            190,
+            180
+          ],
+          "text": "透镜嵌入灯罩卡槽。",
+          "item": "lamp_lens",
+          "requires": [
+            "repair_box_open"
+          ],
+          "flags": [
+            "lens_fitted"
+          ],
+          "retire": [
+            "lamp_lens"
+          ],
+          "once": "lens_fitted",
+          "repeat": "灯罩已经装好。"
+        },
+        {
+          "id": "reflector_mark",
+          "label": "磨损刻线",
+          "rect": [
+            790,
+            116,
+            176,
+            160
+          ],
+          "text": "刻线朝下，指向灯柱底部。反光片应该顺着刻线归位。",
+          "flags": [
+            "reflector_mark"
+          ],
+          "remember": true
+        },
+        {
+          "id": "reflector",
+          "label": "反光片",
+          "rect": [
+            675,
+            285,
+            120,
+            120
+          ],
+          "text": "",
+          "requires": [
+            "reflector_mark"
+          ],
+          "blocked": "先检查灯柱上的刻线。",
+          "mechanism": {
+            "group": "lamp_reflector",
+            "slot": "angle",
+            "states": 4
+          }
+        },
+        {
+          "id": "lamp_test",
+          "label": "试灯",
+          "rect": [
+            479,
+            422,
+            290,
+            82
+          ],
+          "text": "灯重新亮了。窄巷深处的墙上出现一枚缺角月牙。赫尔曼轻声说：「灯亮了……但我还是想不起为谁。」",
+          "requires": [
+            "lens_fitted",
+            "reflector_mark"
+          ],
+          "check_mechanism": {
+            "group": "lamp_reflector",
+            "target": {
+              "angle": 2
+            }
+          },
+          "flags": [
+            "prologue_12_complete"
+          ],
+          "once": "prologue_12_complete",
+          "repeat": "那盏灯仍亮着，巷口有一枚缺角记号。",
+          "remember": true
+        },
+        {
+          "id": "back_florist",
+          "label": "‹ 回花店",
+          "rect": [
+            25,
+            420,
+            155,
+            54
+          ],
+          "text": "",
+          "goto": "florist",
+          "nav": true,
+          "nav_text": "‹ 回花店"
+        }
+      ],
+      "guide_points": [
+        [
+          235,
+          342,
+          8
+        ],
+        [
+          584,
+          180,
+          9
+        ],
+        [
+          735,
+          345,
+          8
+        ]
+      ],
+      "mechanism_visuals": [
+        {
+          "group": "lamp_reflector",
+          "slot": "angle",
+          "center": [
+            735,
+            345
+          ],
+          "radius": 39
+        }
+      ],
+      "state_overlays": [
+        {
+          "flag": "repair_box_open",
+          "rect": [
+            119,
+            286,
+            240,
+            125
+          ],
+          "fill": "#2c2c32",
+          "border": "#ad9165"
+        },
+        {
+          "flag": "lens_fitted",
+          "icon": "lamp_lens",
+          "rect": [
+            510,
+            115,
+            150,
+            150
+          ]
+        },
+        {
+          "flag": "prologue_12_complete",
+          "glow": [
+            584,
+            170,
+            115
+          ]
+        }
+      ],
+      "continuation": "prologue_13"
     }
   },
   "audio": {
@@ -748,7 +1682,13 @@
       "letter": "paper",
       "key": "key",
       "glass": "glass",
-      "card": "card"
+      "card": "card",
+      "moon_seal": "key",
+      "photo_left": "paper",
+      "photo_right": "paper",
+      "old_photo": "paper",
+      "repair_key": "key",
+      "lamp_lens": "glass"
     },
     "actions": {
       "box_left": "wood",
@@ -757,7 +1697,13 @@
       "studies": "paper",
       "green": "wood",
       "lamp": "paper",
-      "lamp_post": "glass"
+      "lamp_post": "glass",
+      "frame_open": "wood",
+      "album": "paper",
+      "flower_iris": "key",
+      "box_lock": "wood",
+      "lens_mount": "glass",
+      "lamp_test": "wood"
     }
   },
   "combinations": [
@@ -780,6 +1726,52 @@
       "journal": "蓝、金、绿三笔按顺序出现。",
       "consume": [],
       "gain": []
+    },
+    {
+      "id": "seal_letter",
+      "items": [
+        "moon_seal",
+        "letter"
+      ],
+      "requires": [
+        "inspected:moon_seal:front",
+        "inspected:letter:front"
+      ],
+      "flags": [
+        "seal_matched"
+      ],
+      "once": true,
+      "consume": [
+        "moon_seal"
+      ],
+      "gain": [],
+      "reveal_item": "moon_seal",
+      "reveal_side": "front",
+      "text": "铜印与蜡印缺口完全吻合。写信人与画室之间存在某种关系。",
+      "journal": "缺角月牙铜印和委托信的蜡印完全吻合；仍不知写信人是谁。"
+    },
+    {
+      "id": "photo_join",
+      "items": [
+        "photo_left",
+        "photo_right"
+      ],
+      "requires": [
+        "album_half"
+      ],
+      "flags": [
+        "photo_joined"
+      ],
+      "once": true,
+      "consume": [
+        "photo_left",
+        "photo_right"
+      ],
+      "gain": [
+        "old_photo"
+      ],
+      "text": "纸边吻合。一片光遮住了照片里另一人的脸。",
+      "journal": "旧照片中，两个座位曾有人坐过。背面有旧街花店的鸢尾标记。"
     }
   ],
   "transitions": {
@@ -792,6 +1784,18 @@
     "street>studio": "钥匙转动，十七号的门缓缓打开。里面是一间积满灰尘的画室。",
     "studio>street": "我合上画室的门，回到那盏仍亮着的路灯下。",
     "studio>painting": "锁扣松开。画布上的麦浪开始摇动，我向前一步，夜风扑面而来。",
-    "painting>studio": "我退后一步，熟悉的画框和画室重新出现在眼前。"
+    "painting>studio": "我退后一步，熟悉的画框和画室重新出现在眼前。",
+    "painting>threshold": "我伸手触向那扇窗。月光骤然离我很近，窗后有一把空椅。",
+    "threshold>painting": "我退回一步，窗户重新变成画布上的笔触。",
+    "threshold>frame_back": "窗内的风突然停下。眼前又是画室；我绕到画框背后。",
+    "frame_back>threshold": "我回到画前，那扇窗仍散发着微弱光芒。",
+    "frame_back>desk": "暗格里的物件有些熟悉。我走向画架旁的案桌。",
+    "desk>frame_back": "我回身查看已经打开的画框背板。",
+    "desk>album": "便笺指向鸢尾旅店。我带着残片回去；玛拉让我查看壁炉旁的相册。",
+    "album>desk": "我顺着旧街返回十七号画室，把手中的照片与画室物件再次核对。",
+    "album>florist": "旧照片背面的鸢尾花标志在街角重现。花店门口坐着一位老人。",
+    "florist>album": "我沿街回到鸢尾旅店，壁炉的火依旧很小。",
+    "florist>lamp_repair": "赫尔曼望向街尽头那盏熄灭的灯。我带着钥匙走过去。",
+    "lamp_repair>florist": "我回到檐下，老人还在望着那条街。"
   }
 }

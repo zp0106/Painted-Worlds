@@ -26,6 +26,14 @@ html,body{background:#182535!important;overscroll-behavior:none;--pw-l:env(safe-
 #status-progress{accent-color:#d5b677}
 #pw-loading{position:absolute;top:38%;left:0;right:0;text-align:center;color:#edd6a8;font-family:serif;font-size:clamp(20px,4vw,40px);letter-spacing:.14em}
 #pw-loading small{display:block;font-size:14px;letter-spacing:.05em;color:#c7bca9;margin-top:12px}
+#pw-install-guide{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:#101b29df;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));font-family:serif;color:#e9d6b0}
+#pw-install-guide[hidden]{display:none}
+#pw-install-guide section{max-width:520px;max-height:90dvh;overflow:auto;background:#20313d;border:1px solid #b99b6b;border-radius:12px;padding:clamp(12px,3vw,24px);box-shadow:0 12px 38px #0005}
+#pw-install-guide h1{font-size:clamp(20px,4vw,26px);margin:0 0 8px;color:#efce90}
+#pw-install-guide p,#pw-install-guide li{font-size:clamp(13px,2.5vw,17px);line-height:1.4;margin:4px 0}
+#pw-install-guide ol{margin:6px 0;padding-left:24px}
+#pw-install-guide button{width:100%;margin-top:9px;padding:9px 10px;border:1px solid #b99b6b;border-radius:8px;background:#2f4450;color:#f0d8a5;font:700 16px serif;touch-action:manipulation}
+
 </style>
 <script>
 window.pwSafeArea=function(){
@@ -33,6 +41,15 @@ window.pwSafeArea=function(){
  const p=n=>parseFloat(c.getPropertyValue(n))||0;
  return JSON.stringify({l:p('--pw-l'),r:p('--pw-r'),t:p('--pw-t'),b:p('--pw-b'),w:innerWidth,h:innerHeight,standalone:!!navigator.standalone||matchMedia('(display-mode: standalone)').matches,ios:/iPhone|iPad|iPod/.test(navigator.userAgent)});
 };
+window.pwStandalone=function(){return !!navigator.standalone||matchMedia('(display-mode: standalone)').matches;};
+window.pwIsIOS=function(){return /iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);};
+window.addEventListener('DOMContentLoaded',()=>{
+ const guide=document.querySelector('#pw-install-guide');if(!guide||!pwIsIOS()||pwStandalone())return;
+ let seen=false;try{seen=localStorage.getItem('painted-worlds-install-guide-seen')==='1'}catch(e){}
+ if(seen)return;
+ guide.hidden=false;
+ document.querySelector('#pw-guide-skip').addEventListener('click',()=>{try{localStorage.setItem('painted-worlds-install-guide-seen','1')}catch(e){}guide.hidden=true;});
+});
 window.pwFullscreen=function(){const el=document.documentElement;const fn=el.requestFullscreen||el.webkitRequestFullscreen;if(fn){try{Promise.resolve(fn.call(el)).catch(()=>{});}catch(e){}}};
 window.pwCacheReady=(async()=>{if(!('serviceWorker' in navigator))return;
  try{const reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});await navigator.serviceWorker.ready;
@@ -42,6 +59,7 @@ window.pwCacheReady=(async()=>{if(!('serviceWorker' in navigator))return;
 })();
 </script>'''
 html=html.replace('</head>',head+'\n</head>')
+html=html.replace('<body>','<body><div id="pw-install-guide" hidden><section role="dialog" aria-labelledby="pw-guide-title"><h1 id="pw-guide-title">让画面填满屏幕</h1><p>想体验更沉浸的横屏？在 iPhone 上可将游戏作为独立网页 App 打开。</p><ol><li>在 Safari 打开当前网址。</li><li>点分享，选择添加到主屏幕。</li><li>如有「作为网页 App 打开」选项，请打开；随后从桌面图标进入。</li></ol><p>这不是安装要求，也可以直接试玩。</p><button id="pw-guide-skip" type="button">直接试玩</button></section></div>')
 html=html.replace('<div id="status">','<div id="status"><div id="pw-loading">绘境解谜<small>正在打开画中的世界…</small></div>')
 html=html.replace('(function () {','(async function () {',1)
 html=html.replace("setStatusMode('progress');\n\t\tengine.startGame({","setStatusMode('progress');\n\t\tawait Promise.race([window.pwCacheReady,new Promise(resolve=>setTimeout(resolve,850))]);\n\t\tengine.startGame({")

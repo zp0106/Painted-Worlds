@@ -1,0 +1,123 @@
+"""Six additional fixed-view plates using the same painterly vector primitives.
+The original MVP generator, painting reference and original music are unchanged.
+"""
+from pathlib import Path
+exec((Path(__file__).parent/'generate_scene_art.py').read_text().split('# 01 railway station')[0])
+def text_at(x,y,text,size=22,color='#e2c79d'):
+ P.append(f'<text x="{x}" y="{y}" font-family="Noto Serif CJK SC,serif" font-size="{size}" text-anchor="middle" fill="{color}">{text}</text>')
+# 07: the familiar cottage, perceived from the painting's threshold.
+start(72);sky()
+paint('M0 338Q270 291 510 325T1000 313V560H0Z','#a98b48',gold,(0,295,1000,560),1300,lambda x,y:-.3+.5*math.sin(x*.013),(8,25),(3,8))
+paint('M92 160L498 73L913 168V455H92Z','#706454',wood,(85,70,915,455),1270,-.75,(8,25),(4,8),'#333c46')
+paint('M67 173L499 65L938 173L908 201L499 111L94 205Z','#554643',wood,(65,62,940,206),640,-.56,(7,21),(4,8),'#283747')
+rp(155,180,294,249,'#504e43',wood,420,1.5,'#a38b64')
+rp(566,146,234,264,'#725c45',wood,360,1.5,'#b29a73')
+rect(170,195,264,219,'#26383f','#242d39',4)
+rect(580,160,206,235,'#b48950','#3a3938',4)
+paint('M588 168H777V387H588Z','#d9b477',gold,(588,168,777,387),220,-.1,(5,22),(3,7))
+# Empty chair silhouetted in the unlit room; no new identity shown.
+path('M247 273L263 241L330 241L346 282L334 317L342 381H328L315 321H274L265 381H252L260 319Z','#75624a','#2c3035',3)
+line('M262 293H334M274 254H319M271 264H324','#b59c74',3)
+# Figure indistinct behind a curtain.
+paint('M654 208Q679 180 705 205L716 255L742 360H633L649 253Z','#796b60',['#605e59','#a18e71','#8f8171','#dbc68d'],(631,177,742,360),210,1.2,(4,13),(2,5))
+for xx,yy,ww,hh in [(302,197,264,217),(680,162,206,231)]:
+ line(f'M{xx} {yy}v{hh}M{xx-ww/2} {yy+hh/2}h{ww}','#67543f',8)
+ellipse(857,79,33,33,'#e3c278','#f4d895',2)
+for i in range(160):brush(R.uniform(0,1000),R.uniform(450,560),-1.1,R.uniform(9,23),4,R.choice(gold),.8)
+finish('threshold')
+# 08: back of the same painting, three latches with etched guide directions.
+start(84);room()
+rp(40,64,918,400,'#5f4d40',wood,1800,.1,'#322f2d')
+frame(58,86,275,272);rp(70,100,251,245,'#bba587',['#ccb78f','#e5caa1','#8d7756','#c6aa80'],280,.2,'#745b42')
+# Diagram is a worn rubbing of arrows: right, left, down, beside corresponding sketch circles.
+for xx,ang in [(125,0),(199,math.pi),(273,math.pi/2)]:
+ ellipse(xx,201,30,30,'#cbb78f','#87674b',2)
+ dx,dy=math.cos(ang),math.sin(ang)
+ line(f'M{xx-12*dx} {201-12*dy}L{xx+18*dx} {201+18*dy}','#77624a',4)
+ line(f'M{xx+18*dx} {201+18*dy}L{xx+9*dx-6*dy} {201+9*dy+6*dx}M{xx+18*dx} {201+18*dy}L{xx+9*dx+6*dy} {201+9*dy-6*dx}','#77624a',3)
+text_at(195,151,'旧画框',22,'#6b553e')
+for xx,direction in [(419,1),(570,3),(721,2)]:
+ ellipse(xx,240,51,51,'#493e37','#a28a64',4);ellipse(xx,240,35,35,'#6a5845','#896a46',3)
+ angle=(direction-1)*math.pi/2
+ dx,dy=math.cos(angle),math.sin(angle)
+ line(f'M{xx+45*dx} {240+45*dy}L{xx+61*dx} {240+61*dy}','#dfba79',6)
+ line(f'M{xx+48*dx-5*dy} {240+48*dy+5*dx}L{xx+48*dx+5*dy} {240+48*dy-5*dx}','#d7b474',3)
+rp(420,359,330,85,'#40382f',wood,160,.1,'#b38d5b');ellipse(585,401,12,8,'#b09159','#332c2b',3)
+finish('frame_back')
+# 09: a study of a man with covered ear, missing signature, and a note.
+start(95);room()
+rp(63,60,358,360,'#624c3d',wood,330,.2,'#9c7a56');rp(79,76,326,325,'#455963',navy,620,-.4)
+paint('M116 338Q140 260 245 246Q344 273 364 373H102Z','#424e50',green,(100,245,366,373),520,1.4,(5,18),(3,7))
+paint('M179 158Q227 111 298 155L301 234Q274 271 242 268Q194 254 178 213Z','#b88c6b',['#9a715b','#c4a283','#d3b092','#745949'],(176,110,305,271),330,-.4,(4,13),(2,5),'#554b43')
+paint('M163 153Q218 96 309 144L327 171L155 175Z','#51594f',green,(154,94,329,175),130,-.15)
+line('M196 190Q209 184 222 190M254 190Q268 183 280 191','#564940',2.4);ellipse(211,192,4,4,'#3d4d50');ellipse(267,192,4,4,'#3d4d50');line('M238 189L231 213L241 216M218 235Q240 240 260 233','#79584b',2)
+paint('M292 178L312 179L310 238L290 247Z','#d7cfb2',['#c2b69a','#e3d9c2','#a9a38c'],(289,177,314,247),65,1.4,(4,11),(2,5))
+line('M310 174L315 239','#9c8d74',3)
+rect(158,360,190,27,'#a28c6a','#52493d',1)
+line('M180 373L325 372','#74654f',4,.7)
+rp(480,214,477,245,'#6a503e',wood,700,.3,'#403735')
+rp(573,245,264,165,'#c8ad80',['#ddc4a0','#bf9e71','#9d7951'],240,-.2,'#866b48')
+text_at(705,284,'鸢尾旅店',24,'#594a3d')
+for y in [314,339,362]:line(f'M608 {y}H798','#876f53',2,.7)
+rect(865,271,48,65,'#354655','#92785b',2);ellipse(889,270,25,10,'#242d38')
+lamp(470,106)
+finish('desk')
+# 10: the inn's back room, old album and the lit doorway through which Mara speaks.
+start(107);room()
+rp(45,60,500,315,'#6e5642',wood,670,0,'#3d3731')
+rp(73,86,450,270,'#554a43',wood,300,.1,'#a78d66')
+rp(122,128,405,270,'#67594b',wood,240,.1,'#a58862')
+path('M130 141Q225 115 325 139Q420 116 516 141V359Q425 344 325 369Q227 343 130 359Z','#d1b88c','#957853',3)
+line('M325 139V369','#8c7456',5)
+for y in [167,184,201,225,244,266,289,310]:line(f'M155 {y}H292','#8b7656',1.7,.7)
+# The second piece is visibly tucked in the right page.
+path('M348 210L455 195L478 311L356 327L347 286L361 271L351 254L363 238Z','#b6a17d','#6b5746',3)
+rect(368,226,82,65,'#52636c')
+rp(585,80,350,341,'#69503b',wood,500,1.57,'#302a2b');rp(625,112,270,286,'#ab8656',gold,300,-.1,'#b99a62')
+# Slightly open doorway to the familiar warm hall; voice comes from off screen.
+path('M670 144L872 126V391H670Z','#5f4d3e','#493c36',3)
+path('M633 112L680 144V397L631 420Z','#8b6547','#453a33',3);ellipse(652,281,6,7,'#d7b16c')
+rp(90,426,460,72,'#6c523d',wood,400,0)
+for x in [210,396]:ellipse(x,451,45,18,'#c79f68','#9a7647',2);ellipse(x,451,25,10,'#677782','#e7cba0',3)
+finish('album')
+# 11: florists awning and elderly keeper; different face from Mara.
+start(118);sky()
+rp(20,52,960,414,'#34464b',green,1150,-.2,'#354047')
+paint('M30 42L960 42L1000 104H0Z','#705841',wood,(0,40,1000,105),500,.1,'#463c39' if False else (8,22),(3,7))
+rp(58,78,332,358,'#495655',green,550,1.3,'#4a3b33')
+paint('M92 261Q122 232 189 218Q274 217 331 272V425H88Z','#58544a',wood,(88,218,332,425),460,1.3,(5,19),(3,7),'#302e2e')
+paint('M175 129Q214 98 263 130Q291 166 277 224L256 246L197 238L173 214Z','#b98e70',['#97715a','#c6a07d','#d2b292','#7b6154'],(172,98,293,247),240,-.5,(4,12),(2,5),'#4a4038')
+paint('M157 147Q209 90 279 121L294 154L168 169Z','#4d554f',green,(157,94,295,171),130,-.45,(4,14),(2,5))
+line('M193 157L213 155M238 156L258 160','#51483d',2);ellipse(205,161,3,4,'#2b4649');ellipse(247,161,3,4,'#2b4649')
+line('M225 169L220 188L229 191M210 205Q226 210 244 204','#785245',2)
+paint('M195 204Q226 222 262 201L260 227L231 242L203 227Z','#8e8c78',['#b2afa0','#6f7068','#c0b69b'],(190,198,266,245),150,1.1,(3,10),(2,4))
+# Old receipt with clearly recognizable iris silhouette.
+frame(500,98,400,120);rp(511,109,378,98,'#c4ad82',['#d5c29b','#a79069','#e1c9a0'],260,.2)
+text_at(710,132,'旧订单',20,'#675442')
+P.append('<g transform="translate(695 167) scale(.85) translate(-695 -167)">');symbol(695,167,'iris');P.append('</g>')
+for x,k in [(572,'star'),(720,'iris'),(872,'moon')]:
+ rp(x-65,273,130,152,'#51483e',wood,150,1.3,'#856b4d')
+ for j in range(5):
+  line(f'M{x-39+j*18} 284Q{x+j*5-16} 248 {x-44+j*20} 224','#6c7055',4)
+  ellipse(x-44+j*20,224,9,6,R.choice(['#9b8870','#ae9b78','#877766']))
+ ellipse(x,345,37,37,'#263b47','#bc9d65',2);symbol(x,345,k)
+line('M0 456H1000','#5b4c41',5)
+for i in range(330):brush(R.uniform(0,1000),R.uniform(457,560),R.uniform(-.3,.3),R.uniform(8,23),5,R.choice(wood),.6)
+finish('florist')
+# 12: a lamp and its openable maintenance box. Arrows and mounting marks remain visible.
+start(129);sky()
+paint('M0 423L1000 398V560H0Z','#69654d',wood,(0,398,1000,560),900,-.1,(8,27),(3,7))
+line('M581 273V520','#514839',38);line('M581 273V520','#8c7758',9)
+rp(95,260,290,180,'#544a42',wood,520,.1,'#b59a6e');rect(111,274,259,151,'#403b36','#9b7a56',3)
+text_at(240,306,'维修盒',23,'#bc9d6c');ellipse(234,366,21,17,'#9e7c50','#302c2d',3);path('M234 355l-5 10 5 10 5-10Z','#332c28')
+path('M483 109L584 78L690 109L678 213L584 275L491 213Z','#69563f','#35333a',4)
+ellipse(584,180,79,79,'#253c4b','#b69b64',5);ellipse(584,180,50,50,'#3f4c4c','#5e6d67',3)
+line('M584 275V294','#b99b67',4);line('M511 112L657 112','#bca06f',3)
+ellipse(735,345,53,53,'#473f36','#b09b74',4);ellipse(735,345,38,38,'#705f47','#d0a96a',2)
+line('M735 398v17','#e3b875',6)
+rect(802,122,145,134,'#726247','#aa8d62',2)
+line('M873 145V217M873 217l-15 -18M873 217l15 -18','#e3c18a',6)
+text_at(874,242,'刻线',19,'#ead0ab')
+rp(479,422,290,82,'#665039',wood,160,.1,'#312e28')
+ellipse(625,463,26,18,'#977d4f','#d6b179',3);text_at(625,469,'试灯',17,'#f0dbb0')
+finish('lamp_repair')

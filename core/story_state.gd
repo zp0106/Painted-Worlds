@@ -8,6 +8,7 @@ var archived: Array = []
 var flags: Array = []
 var sequence: Array = []
 var journal: Array = []
+var mechanisms: Dictionary = {}
 var selected: String = ""
 var notice: String = ""
 func setup(path: String):
@@ -21,6 +22,7 @@ func reset():
 	flags = []
 	sequence = []
 	journal = []
+	mechanisms = {}
 	selected = ""
 	notice = current().get("intro","")
 func current() -> Dictionary:
@@ -98,7 +100,7 @@ func act(id: String) -> Dictionary:
 	if action.has("reusable_flag") and flags.has(action.reusable_flag):
 		scene = str(action.goto)
 		selected = ""
-		return _result(true, "门已经打开。")
+		return _result(true, action.get("text","通路已经打开。"))
 	if action.has("dialogue"):
 		var response=_dialogue(action)
 		if response.ok and action.get("remember",false):_remember("npc:"+str(response.text).sha256_text(),action.label,response.text)
@@ -112,6 +114,19 @@ func act(id: String) -> Dictionary:
 		return _result(false,"还没有选中道具。" if selected.is_empty() else "这件道具与目标不匹配。","missing_item" if selected.is_empty() else "wrong_item")
 	if action.get("wrong",false):
 		return _result(false,action.get("text","似乎不对。"),"wrong_target")
+	if action.has("mechanism"):
+		var mode:Dictionary=action.mechanism
+		var group:String=mode.group;var slot:String=mode.slot
+		if not mechanisms.has(group):mechanisms[group]={}
+		var values:Dictionary=mechanisms[group]
+		values[slot]=(int(values.get(slot,0))+1)%maxi(2,int(mode.get("states",4)))
+		return _result(true,"机关转动。","progress")
+	if action.has("check_mechanism"):
+		var check:Dictionary=action.check_mechanism
+		var values:Dictionary=mechanisms.get(check.group,{})
+		for slot in check.target:
+			if int(values.get(slot,0))!=int(check.target[slot]):
+				return _result(false,"机关没有归位。再观察附近的刻痕。","wrong_order")
 	if action.has("sequence"):
 		var target: Array = action.sequence
 		var symbol: String = action.id
@@ -143,9 +158,13 @@ func act(id: String) -> Dictionary:
 func _dialogue(action: Dictionary) -> Dictionary:
 	var item_lines: Dictionary = action.get("item_dialogue", {})
 	if item_lines.has(selected):
-		var line: String = item_lines[selected]
+		var entry=item_lines[selected]
 		selected = ""
-		return _result(true, line)
+		if entry is Dictionary:
+			for flag in entry.get("flags",[]):
+				if not flags.has(flag):flags.append(flag)
+			return _result(true,str(entry.get("text","")))
+		return _result(true,str(entry))
 	for entry in action.get("flag_dialogue", []):
 		var valid := true
 		for f in entry.get("requires", []):
@@ -164,7 +183,7 @@ func _retire(id: String):
 		if not archived.has(id): archived.append(id)
 	if selected == id: selected=""
 func snapshot() -> Dictionary:
-	return {"schema":SCHEMA,"scene":scene,"inventory":inventory.duplicate(),"archived":archived.duplicate(),"flags":flags.duplicate(),"sequence":sequence.duplicate(),"journal":journal.duplicate(true)}
+	return {"schema":SCHEMA,"scene":scene,"inventory":inventory.duplicate(),"archived":archived.duplicate(),"flags":flags.duplicate(),"sequence":sequence.duplicate(),"journal":journal.duplicate(true),"mechanisms":mechanisms.duplicate(true)}
 func restore(saved: Dictionary) -> bool:
 	if saved.get("schema") != SCHEMA or not data.get("scenes",{}).has(saved.get("scene","")):
 		return false
@@ -209,6 +228,12 @@ func restore(saved: Dictionary) -> bool:
 				if recipe.get("id","")=="pigment_card":_remember("combined:pigment_card",data.items.card.name,recipe.get("journal",""))
 	# A completed legacy revelation is already a completed once-only recipe.
 	if flags.has("pigment_seen") and not flags.has("combined:pigment_card"):flags.append("combined:pigment_card")
+	mechanisms={}
+	if saved.get("mechanisms",{}) is Dictionary:
+		for group in saved.get("mechanisms",{}):
+			if saved.mechanisms[group] is Dictionary:
+				mechanisms[group]={}
+				for slot in saved.mechanisms[group]:mechanisms[group][slot]=clampi(int(saved.mechanisms[group][slot]),0,3)
 	sequence = saved.sequence.duplicate()
 	selected = ""
 	notice = current().get("intro","")

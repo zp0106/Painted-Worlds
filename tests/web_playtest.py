@@ -4,7 +4,7 @@ import http.server, threading, os, time
 from functools import partial
 from playwright.sync_api import sync_playwright
 from PIL import Image,ImageStat
-ROOT=Path(__file__).resolve().parents[2];WEB=ROOT/'painted-worlds-v07-web'
+ROOT=Path(__file__).resolve().parents[2];WEB=ROOT/'painted-worlds-v08-web'
 OUT=Path(os.environ.get('QA_OUT', '/tmp'));OUT.mkdir(parents=True,exist_ok=True)
 class Handler(http.server.SimpleHTTPRequestHandler):
  def log_message(self,*a):pass
@@ -17,7 +17,7 @@ def play(w,h,name,mobile=False):
   errors=[];media=[];page.on('response',lambda r:media.append((r.url,r.status)) if 'prologue.ogg' in r.url else None);page.on('pageerror',lambda e:errors.append(str(e)));page.on('console',lambda m:errors.append(m.text) if m.type=='error' else None)
   page.goto(f'http://127.0.0.1:{srv.server_port}/',wait_until='load',timeout=90000)
   page.wait_for_timeout(5500)
-  def snap(n):page.screenshot(path=f'{OUT}/pw07-{name}-{n}.png')
+  def snap(n):page.screenshot(path=f'{OUT}/pw08-{name}-{n}.png')
   snap('start')
   scale=min(w/1000,h/560);W=w/scale;H=h/scale;zoom=min(W/1000,H/560);ox=(W-1000*zoom)/2;oy=(H-560*zoom)/2
   def tap(x,y,wait=400,world=True):
@@ -55,8 +55,8 @@ def play(w,h,name,mobile=False):
   # Remove letter and select blue glass; no UI hint marks it as a valid partner.
   tap(cx+96,cy+93,350,False);tap(cx+260,cy+93,350,False)
   tap(cx+360,cy+350,1700,False);snap('combination-revealed')
-  a=Image.open(f'{OUT}/pw07-{name}-combination-revealed.png').convert('RGB')
-  b=Image.open(f'{OUT}/pw07-{name}-combination-wrong.png').convert('RGB')
+  a=Image.open(f'{OUT}/pw08-{name}-combination-revealed.png').convert('RGB')
+  b=Image.open(f'{OUT}/pw08-{name}-combination-wrong.png').convert('RGB')
   from PIL import ImageChops
   assert sum(ImageStat.Stat(ImageChops.difference(a,b)).mean)>0.6,(name,'neutral combination did not reveal a result')
   tap(cx+615,cy+399,700,False)
@@ -68,25 +68,50 @@ def play(w,h,name,mobile=False):
   tap(180,487);snap('blue-selected');tap(330,450);tap(474,450,900)
   bag();snap('completed-clue');tap(dx+610,dy+354,700,False)
   transition(768,250,4700);snap('painting')
-  art=Image.open(f'{OUT}/pw07-{name}-painting.png').convert('RGB')
+  art=Image.open(f'{OUT}/pw08-{name}-painting.png').convert('RGB')
   for x in (int(w*.035),int(w*.965)):
    region=art.crop((x,int(h*.18),x+5,int(h*.72)))
    assert sum(ImageStat.Stat(region).stddev)>10, (name,'painting still blank at edge',x)
   # Compare several distinctive patches from the original painting (moon, tree roots,
   # and roof) at their un-cropped world coordinates, not the viewport's center.
-  ref=Image.open(ROOT/'painted-worlds-v07'/'art'/'painting.jpg').convert('RGB')
+  ref=Image.open(ROOT/'painted-worlds-v08'/'art'/'painting.jpg').convert('RGB')
   for px,py in [(731,69),(213,509),(552,304)]:
    v=ImageStat.Stat(ref.crop((px-10,py-10,px+10,py+10))).mean
    ax=(px*zoom+ox)*scale;ay=(py*zoom+oy)*scale;rr=max(3,int(10*zoom*scale))
    actual=ImageStat.Stat(art.crop((int(ax)-rr,int(ay)-rr,int(ax)+rr,int(ay)+rr))).mean
    assert sum(abs(a-b) for a,b in zip(actual,v))<80,(name,'original picture crop mismatch',px,py,actual,v)
   print(name,'full original picture patches match',flush=True)
-  tap(610,330,1100);snap('end')
+  transition(610,330,4700);snap('threshold')
+  tap(682,247);tap(312,308);transition(850,505,4700);snap('frame-back')
+  tap(180,220);tap(419,240)
+  for _ in range(3):tap(570,240)
+  for _ in range(2):tap(721,240)
+  tap(585,398,2100);snap('frame-open');transition(850,505,4700);snap('desk')
+  tap(230,210)
+  def inspect_front(i):
+   bag();tap(dx+97+170*i,dy+174,600,False)
+   tap(mx+562,my+421,600,False)
+   tap(dx+610,dy+354,600,False)
+  def combine_two(i,j):
+   bag();tap(dx+377,dy+28,600,False)
+   tap(cx+96+164*i,cy+93,500,False);tap(cx+96+164*j,cy+93,500,False)
+   tap(cx+360,cy+350,1800,False);snap('new-combination-'+str(i)+str(j))
+   tap(cx+615,cy+399,600,False);tap(dx+610,dy+354,600,False)
+  inspect_front(0);inspect_front(2);combine_two(0,2)
+  tap(700,315);transition(850,505,4700);snap('album')
+  item(2);tap(320,245,1900);combine_two(2,3)
+  item(2);tap(733,300,1500);transition(850,505,4700);snap('florist')
+  tap(225,211);item(2);tap(225,211,1100);tap(690,144);tap(722,345,1900)
+  transition(850,505,4700);snap('lamp')
+  item(3);tap(235,342,2000)
+  item(3);tap(584,180,1700)
+  tap(873,180);tap(735,345);tap(735,345)
+  snap('lamp-before');tap(625,465,1300);snap('end')
   # Actual end checkpoint appears dark over center.
   rect=(int(w*.32),int(h*.35),int(w*.68),int(h*.65))
-  bef=ImageStat.Stat(Image.open(f'{OUT}/pw07-{name}-painting.png').convert('L').crop(rect)).mean[0]
-  aft=ImageStat.Stat(Image.open(f'{OUT}/pw07-{name}-end.png').convert('L').crop(rect)).mean[0]
-  print(name,'checkpoint before/after',bef,aft,'errors',errors,flush=True)
+  bef=ImageStat.Stat(Image.open(f'{OUT}/pw08-{name}-lamp-before.png').convert('L').crop(rect)).mean[0]
+  aft=ImageStat.Stat(Image.open(f'{OUT}/pw08-{name}-end.png').convert('L').crop(rect)).mean[0]
+  print(name,'12-mirror checkpoint before/after',bef,aft,'errors',errors,flush=True)
   assert aft<bef*.8,(name,bef,aft)
   assert any(c==200 for _,c in media), (name,'background music did not load',media)
   assert not [e for e in errors if 'WebGL' not in e and 'favicon' not in e and 'AudioContext' not in e],errors
@@ -98,7 +123,7 @@ def play(w,h,name,mobile=False):
   assert page.locator('canvas').is_visible()
   page.context.set_offline(False)
   # No black side strips.
-  im=Image.open(f'{OUT}/pw07-{name}-start.png').convert('RGB')
+  im=Image.open(f'{OUT}/pw08-{name}-start.png').convert('RGB')
   for x in (3,w-4):
    v=ImageStat.Stat(im.crop((x,h//3,x+3,h//3*2))).mean
    assert sum(v)>35,(name,x,v)

@@ -9,6 +9,7 @@ const Audio=preload("res://core/audio_library.gd")
 const Layout=preload("res://ui/layout_policy.gd")
 const Combine=preload("res://ui/combination_view.gd")
 const Transition=preload("res://ui/scene_transition.gd")
+const Mechanisms=preload("res://ui/mechanism_view.gd")
 const Notes=preload("res://ui/notebook.gd")
 const Inspector=preload("res://ui/item_inspector.gd")
 const SafeView=preload("res://ui/safe_view.gd")
@@ -19,6 +20,7 @@ var art:TextureRect
 var surround:Array=[]
 var effects:Control
 var npc:Control
+var mechanism_layer:Control
 var audio:Node
 var safe:Dictionary={}
 var marks:Control
@@ -48,6 +50,7 @@ func _ready():
 	effects=Effects.new();effects.size=BASE;effects.mouse_filter=Control.MOUSE_FILTER_IGNORE;scene_layer.add_child(effects)
 	npc=Npc.new();npc.size=BASE;npc.mouse_filter=Control.MOUSE_FILTER_IGNORE;scene_layer.add_child(npc)
 	marks=Control.new();marks.mouse_filter=Control.MOUSE_FILTER_IGNORE;scene_layer.add_child(marks)
+	mechanism_layer=Mechanisms.new();mechanism_layer.size=BASE;mechanism_layer.mouse_filter=Control.MOUSE_FILTER_IGNORE;scene_layer.add_child(mechanism_layer)
 	hotspots=Control.new();hotspots.size=BASE;hotspots.mouse_filter=Control.MOUSE_FILTER_IGNORE;scene_layer.add_child(hotspots)
 	hud=Control.new();hud.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(hud)
 	tray=Inventory.new();tray.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(tray)
@@ -135,6 +138,7 @@ func _render():
 	clear(marks);clear(hotspots)
 	effects.configure(state.scene,state.flags,state.sequence,s.get("guide_points",[]))
 	npc.configure(s.get("npc_profiles",{}))
+	mechanism_layer.configure(s,state)
 	if state.scene=="station" and state.flags.has("letter_seen"):
 		P.texture(marks,load("res://assets/items/iris.svg"),Vector2(165,205),Vector2(60,73))
 	if state.scene=="cabinet" and state.flags.has("deposit"):_mark_items()
@@ -156,7 +160,7 @@ func _render():
 		b.add_theme_stylebox_override("pressed",P.style(Color(.92,.8,.56,.10),Color(.91,.77,.49,.55),5,2))
 		b.add_theme_stylebox_override("focus",P.style(Color(0,0,0,0),Color(P.GOLD,.6),5,1))
 		if object.get("nav",false):
-			b.text="‹ 返回" if id.begins_with("back") else "旧街 ›"
+			b.text=object.get("nav_text","‹ 返回" if id.begins_with("back") else "旧街 ›")
 			b.add_theme_stylebox_override("normal",P.style(Color("#302c27dc"),Color("#b89665")))
 		elif hints:
 			b.text=object.label;b.add_theme_stylebox_override("normal",P.style(Color("#182839aa"),P.GOLD))
@@ -206,22 +210,24 @@ func _click(id:String,pos:Vector2):
 			if id=="lamp_post" or id=="lamp":tween.tween_interval(.22)
 			tween.tween_property(sprite,"modulate:a",0.0,.28)
 			await tween.finished;sprite.queue_free()
-		if state.inventory.size()>old_inv.size():
-			_mark_items()
-			var atlas=AtlasTexture.new();atlas.atlas=art.texture;atlas.region=Rect2(403,177,172,243)
-			var door=P.texture(scene_layer,atlas,Vector2(403,177),Vector2(172,243))
-			door.stretch_mode=TextureRect.STRETCH_SCALE
-			var opening=create_tween().set_trans(Tween.TRANS_CUBIC)
-			opening.tween_property(door,"scale:x",.08,.5);await opening.finished;door.queue_free()
+		var new_items=state.inventory.filter(func(id):return not old_inv.has(id))
+		if not new_items.is_empty():
+			if previous=="cabinet" and id=="box_left":
+				_mark_items()
+				var atlas=AtlasTexture.new();atlas.atlas=art.texture;atlas.region=Rect2(403,177,172,243)
+				var door=P.texture(scene_layer,atlas,Vector2(403,177),Vector2(172,243))
+				door.stretch_mode=TextureRect.STRETCH_SCALE
+				var opening=create_tween().set_trans(Tween.TRANS_CUBIC)
+				opening.tween_property(door,"scale:x",.08,.5);await opening.finished;door.queue_free()
 			var gather=create_tween().set_parallel(true)
 			var sprites:Array=[]
-			for i in state.inventory.size():
-				var new_id:String=state.inventory[i]
-				if old_inv.has(new_id):continue
-				var sprite=P.texture(scene_layer,tray.item_icon(new_id),Vector2(430,184+(i-1)*65),Vector2(110,78))
+			for i in new_items.size():
+				var new_id:String=new_items[i]
+				var begin=Vector2(430,184+i*65) if previous=="cabinet" and id=="box_left" else pos-Vector2(55,40)+Vector2(i*24,0)
+				var sprite=P.texture(scene_layer,tray.item_icon(new_id),begin,Vector2(110,78))
 				sprites.append(sprite)
-				gather.tween_property(sprite,"position",(tray.position-scene_origin)/scene_scale,.7).set_delay(.35+float(i-1)*.13)
-				gather.tween_property(sprite,"modulate:a",0.0,.2).set_delay(1.05+float(i-1)*.13)
+				gather.tween_property(sprite,"position",(tray.position-scene_origin)/scene_scale,.68).set_delay(.16+float(i)*.14)
+				gather.tween_property(sprite,"modulate:a",0.0,.2).set_delay(.84+float(i)*.14)
 			await gather.finished
 			for sprite in sprites:sprite.queue_free()
 		if id=="door17" and previous=="street":
@@ -248,7 +254,7 @@ func _click(id:String,pos:Vector2):
 	var prefix={"missing_clue":"线索不足","missing_item":"未选道具","wrong_item":"道具不匹配","wrong_order":"顺序不符","wrong_target":"目标不符"}.get(result.get("kind",""),"")
 	_say((str(prefix)+" · " if not str(prefix).is_empty() else "")+result.text,true,id if state.current().get("npc_profiles",{}).has(id) else "")
 	busy=false
-	if state.scene=="painting" and state.flags.has("complete") and id=="window":
+	if state.scene=="lamp_repair" and state.flags.has("prologue_12_complete") and id=="lamp_test":
 		_checkpoint()
 func _open_modal():
 	if is_instance_valid(modal):modal.queue_free()
@@ -285,7 +291,7 @@ func _menu():
 	_open_modal()
 	var at=(size-Vector2(540,370))/2
 	P.panel(modal,at,Vector2(540,370),Color("#1b2934"),P.GOLD)
-	var l=P.label(modal,"绘境解谜 · V0.7",at+Vector2(15,10),Vector2(510,44),27,P.GOLD);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	var l=P.label(modal,"绘境解谜 · V0.8",at+Vector2(15,10),Vector2(510,44),27,P.GOLD);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	P.button(modal,"查看提示",at+Vector2(25,65),Vector2(235,48)).pressed.connect(func():
 		_close_modal();hints=true;_render();_say(state.current().hint,false))
 	P.button(modal,"操作说明",at+Vector2(280,65),Vector2(235,48)).pressed.connect(func():
@@ -309,7 +315,7 @@ func _checkpoint():
 	_open_modal()
 	var at=(size-Vector2(630,250))/2
 	P.panel(modal,at,Vector2(630,250),Color("#12202dee"),P.GOLD)
-	var l=P.label(modal,"「你终于回来了，埃利亚斯。」",at+Vector2(20,24),Vector2(590,55),32,P.GOLD);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
-	l=P.label(modal,"我从未告诉她我的名字。",at+Vector2(20,89),Vector2(590,44),24);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	var l=P.label(modal,"「这盏灯，还记得什么？」",at+Vector2(20,24),Vector2(590,55),32,P.GOLD);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	l=P.label(modal,"巷口的缺角月牙在灯光下显现。",at+Vector2(20,89),Vector2(590,44),24);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	l=P.label(modal,"序章 · 待续",at+Vector2(20,147),Vector2(590,36),22,P.GOLD);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
-	P.button(modal,"留在画中",at+Vector2(215,192),Vector2(200,42)).pressed.connect(_close_modal)
+	P.button(modal,"继续调查",at+Vector2(215,192),Vector2(200,42)).pressed.connect(_close_modal)
