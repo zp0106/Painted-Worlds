@@ -290,9 +290,12 @@ func restore(saved: Dictionary) -> bool:
 				mechanisms[group]={}
 				for slot in saved.mechanisms[group]:mechanisms[group][slot]=clampi(int(saved.mechanisms[group][slot]),0,3)
 	# Refresh already discovered evidence without granting new clues.
-	var revised_places={"fork_left":"c1_fork","fork_right":"c1_fork","fork_tracks":"c1_fork","fork_left_route":"c1_fork","fork_right_route":"c1_fork","path_shadow":"c1_path","path_moon":"c1_path","path_warm":"c1_path"}
+	journal=journal.filter(func(entry):return entry.id not in ["action:fork_left","action:fork_right","action:fork_left_route","action:fork_right_route"])
+	var revised_places={"fork_tracks":"c1_fork","path_shadow":"c1_path","path_moon":"c1_path","path_warm":"c1_path"}
 	for entry in journal:
 		if entry.id=="transition:crossing>c1_entry":entry.text=transition_text("crossing","c1_entry")
+		if entry.id=="transition:c1_entry>c1_fork":entry.text=transition_text("c1_entry","c1_fork")
+		if entry.id=="transition:c1_mill>c1_fork":entry.text=transition_text("c1_mill","c1_fork")
 		if not str(entry.id).begins_with("action:"):continue
 		var action_id:String=str(entry.id).trim_prefix("action:")
 		if revised_places.has(action_id):

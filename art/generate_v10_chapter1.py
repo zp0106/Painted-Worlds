@@ -155,100 +155,51 @@ for x,y in [(34,360),(53,357),(72,356),(183,338),(207,333),(220,327)]:
  for j in range(5):
   xx=x+j*2.7;line(f'M{xx} {y+3}q5 -11 9 -24',R.choice(WHEAT),1.1,.78)
 render('c1_entry')
-# 02: three plausible rural routes in one continuous landscape. No puzzle barricade.
+# 02: one uninterrupted gold wheat field, with a real farm path towards the mill.
+# This is a landscape first, not three separate puzzle-shaped destinations.
 night(1002,moon=(763,90),h=240)
-# Different land uses on the slopes: cool windbreak at left; open wheat on the high ridge;
-# a low pasture and hedge at right. Each route leads somewhere and remains walkable.
-d='M-360 235Q-25 199 185 222Q286 237 359 273L309 304Q110 313 -60 299L-360 285Z'
-speckled_polygon(d,'#68725d',LEAF+EARTH+['#788063','#92916c'],(-360,195,359,314),800,.17)
-d='M720 255Q872 217 1092 235Q1240 247 1360 228V355Q1081 349 921 333Q817 303 720 255Z'
-speckled_polygon(d,'#758067',LEAF+['#777a53','#9a945f','#a59b60','#455b48'],(712,217,1360,358),900,-.04)
-# A hedgerow curves with the low field and leaves a broad OPEN gate gap.
-for x in list(range(708,851,12))+list(range(950,1361,13)):
- y=250+(x-870)*.10+6*math.sin(x*.013)
- for j in range(10):
-  xx=x+R.uniform(-12,13);yy=y+R.uniform(-14,6)
-  ellipse(xx,yy,R.uniform(4,12),R.uniform(2,7),R.choice(['#435846','#536951','#667858','#3b5947','#7c815e']),op=.85)
-# Windbreak trees at different depths. Organic brush silhouettes, visible joined trunks,
-# cool foliage and irregular branches, leaving the path visible beside the copse.
-def copse_tree(x,y,h,spread,seed):
- rng=random.Random(seed);w=spread
- # crown mass organically clipped; trunk fixed on the earth, not floating
- tx=x+rng.uniform(-6,6);tr=y-h*.64
- ellipse(x+10,y+2,w*.58,4+h*.024,'#3d493d',op=.38)
- path(f'M{x-4} {y}Q{tx-7} {y-h*.36} {tx-3} {tr}L{tx+3} {tr}Q{tx+5} {y-h*.35} {x+5} {y}Z','#5d4e3d','#3b4436',1.1)
- for dx,dy in [(-w*.33,-h*.21),(w*.31,-h*.14),(-w*.11,-h*.31)]:
-  line(f'M{tx} {y-h*.39}Q{tx+dx*.4} {tr+dy*.4} {tx+dx} {tr+dy}','#65523e',max(1,h*.025),.82)
- for j in range(230):
-  xx=rng.gauss(x,w*.28);yy=rng.gauss(y-h*.73,h*.18)
-  if ((xx-x)/(w*.62))**2+((yy-(y-h*.73))/(h*.39))**2<1:
-   brush(xx,yy,rng.uniform(-.9,.8),rng.uniform(3,13),rng.uniform(2,5),rng.choice(['#28483e','#3b5746','#536947','#72815a','#4c6350','#8b8f67']),rng.uniform(.37,.82))
-for i,(x,y,h,w) in enumerate([(-120,229,102,89),(-64,234,84,65),(-23,244,114,89),(21,235,76,64),(57,245,99,83),(113,234,88,73),(145,250,67,63),(211,245,88,78),(247,250,57,52)]):
- copse_tree(x,y,h,w,2002+i)
-# The same route is drawn as one connected perspective surface — no intersecting seams,
-# width progressively narrows as each path approaches the horizon.
-trail='M350 560Q380 478 444 419Q408 399 365 377Q258 333 147 288Q120 278 87 275L97 251Q131 256 157 273Q315 309 469 361Q502 302 558 263L580 247L601 247L611 263Q573 303 558 354Q634 337 744 302Q837 274 904 255L922 243L940 246Q925 267 911 280Q805 325 701 381Q623 414 575 422Q630 478 677 560Z'
-speckled_polygon(trail,'#88755b',EARTH+['#a69470','#6d604d','#8f8066'],(80,243,950,560),1840,lambda x,y:.15+math.atan2(y-250,x-512)*.18)
-line(trail,'#625c47',1.25,.58)
-# Grass and stubble along irregular outside shoulders, never rows across the path.
-for x,y in [(355,550),(377,504),(407,464),(442,418),(403,395),(354,374),(304,350),(250,326),(198,306),(145,286),(99,273),(151,264),(228,286),(302,307),(382,335),(469,360),(500,308),(554,263),(605,264),(570,329),(559,354),(646,337),(747,300),(838,273),(903,254),(939,249),(907,282),(833,316),(730,366),(638,410),(601,442),(644,503),(675,550)]:
- for j in range(5):
-  xx=x+j*2.1
-  line(f'M{xx} {y+2}q-3 -7 3 -15',R.choice(LEAF+WHEAT),.85,.78)
-# The left destination is a woodcutting clearing: small two-wheeled cart parked on the
-# shoulder with logs and open track around it, not an object blocking passage.
-P.append('<g transform="translate(216 264) scale(.67)">')
-ellipse(0,10,62,8,'#514c3f',op=.48)
-path('M-45 -31L36 -38L50 -24L-35 -15Z','#8e6c44','#4d4231',1.4)
-path('M-35 -15L50 -24V-9L-35 0Z','#6f5335','#443d2e',1.6)
-path('M-45 -31L-35 -15V0L-45 -16Z','#92754d','#554630',1.3)
-for yy in [-26,-35,-42]:
- path(f'M-36 {yy}L31 {yy-6}L39 {yy+1}L-29 {yy+8}Z','#88714b','#524534',1.3);ellipse(34,yy-2,6.5,4.6,'#b09265','#665638',.8)
-for xx in [-25,35]:
- ellipse(xx,5,16,16,'#695438','#3e3d30',2.2)
- ellipse(xx,5,11.8,11.8,'none','#ac8859',1.3)
- for k in range(6):
-  a=k*math.tau/6;line(f'M{xx} 5l{10*math.cos(a):.1f} {10*math.sin(a):.1f}','#a48556',1.4,.9)
- ellipse(xx,5,3,3,'#5a5741','#bc9d65',.8)
-line('M48 -14L84 4M48 -9L79 10','#9f7d50',3.2,.9);P.append('</g>')
-# Two narrow wheel ruts remain on the left shoulder: coherent cart width and perspective.
-for dd in ['M425 393Q353 353 275 323Q241 290 208 270','M440 403Q363 365 286 335Q249 302 221 278']:
- line(dd,'#645a45',2.15,.73);line(dd,'#b09a73',.65,.45)
-# Small open pasture gate on the right. The gate leaf is swung along the hedge, so the
-# approach visibly continues through the gap; the fence is a real property boundary.
-for x,y,h in [(855,278,34),(898,275,32),(947,264,27),(994,270,29),(1038,275,30)]:
- path(f'M{x-3} {y}V{y-h}L{x+3} {y-h-2}V{y}Z','#735e42','#424b3a',1.2)
- line(f'M{x-1} {y-3}V{y-h+3}','#b0986a',.9,.75)
-line('M765 257L855 255L898 253M947 243L994 249L1038 255L1090 258','#9b875b',2.9,.9)
-line('M765 268L855 267L898 264M947 254L994 260L1038 266L1090 270','#756344',2.6,.87)
-# swung-open timber gate, oblique to the path and resting with its hinge on right post
-path('M947 241L983 227L981 250L947 263Z','none','#a08d61',2)
-line('M948 247L982 234M948 254L981 242M949 261L982 229','#9e8b5f',1.6,.9)
-for x,y in [(947,265),(898,276),(855,279)]:ellipse(x,y,8,2.2,'#4e5944',op=.55)
-# Central destination stands on a small slope; familiar windmill design, recognizable
-# crossed sail frame at natural distant scale instead of a tiny abstract sign.
-P.append('<g transform="translate(586 251) scale(.46)">')
-ellipse(1,6,48,9,'#535745',op=.43)
+# Distant wheat already reaches the hill's crest; dusk turns the far stubble
+# muted amber-grey, while the nearer ears pick up the reflected moonlight.
+ridge='M-360 238Q-115 227 68 239Q235 249 364 241Q486 232 585 241Q705 249 817 236Q1045 220 1360 241L1360 291Q1124 281 904 286Q660 295 438 286Q171 279 -360 298Z'
+speckled_polygon(ridge,'#9c8859',['#887752','#a28a50','#b19c63','#9f935c','#7d7754','#bc9e5d'],(-360,216,1360,302),1800,.17)
+# A broad low wave of moonlit wheat stretches through BOTH panorama extensions.
+# Broken brush marks follow the natural ground contours rather than dividing land uses.
+for i in range(1500):
+ x=R.uniform(-360,1360);y=R.uniform(276,548);q=(y-250)/310
+ threshold=325+26*math.sin(x*.005)+12*math.sin(x*.012)
+ if abs(y-threshold)<53 or abs(y-(460+22*math.sin(x*.008)))<54:
+  brush(x,y,.15+.28*math.sin(x*.014+y*.018),R.uniform(5,24),R.uniform(1.5,3.8),R.choice(['#bf9650','#d1aa62','#e4c47c','#a07b42','#947347']),R.uniform(.29,.57))
+# Gentle winding dirt lane with narrow distant approach, wide at eye-level.
+# Two edges taper independently but converge in the same physical field.
+trail='M348 560Q373 496 407 449Q435 407 473 366Q512 325 547 296Q570 277 584 254L596 251L607 254Q596 278 585 298Q561 331 552 370Q550 406 585 451Q623 502 665 560Z'
+speckled_polygon(trail,'#8b7759',EARTH+['#aa956c','#786849','#937e5e','#b6a17c'],(340,249,670,560),1950,lambda x,y:.17+math.atan2(y-250,x-512)*.18)
+# Wheel wear and rain-scored silt run parallel to the footpath rather than across it.
+for d in ['M385 560Q404 483 454 417Q515 341 582 273','M625 560Q571 486 557 436Q536 366 587 282']:
+ line(d,'#706049',2.1,.56);line(d,'#b3a076',.8,.52)
+# Irregular stubble softens the path boundary. Ears rise FROM wheat beside dirt.
+for x,y in [(350,551),(368,511),(389,474),(409,443),(432,409),(454,387),(475,363),(497,338),(521,318),(542,297),(560,281),(579,260),(607,258),(592,283),(578,308),(563,338),(553,369),(559,414),(581,447),(605,480),(633,517),(660,551)]:
+ q=(y-240)/320
+ for j in range(12):
+  xx=x+R.uniform(-7,8);yy=y+R.uniform(-6,7);height=5+q*R.uniform(14,29);dx=R.uniform(2,10)
+  col=R.choice(WHEAT)
+  line(f'M{xx:.1f} {yy:.1f}Q{xx+dx*.4:.1f} {yy-height*.5:.1f} {xx+dx:.1f} {yy-height:.1f}',col,.6+q*.7,.87)
+  for side in (-1,1):
+   line(f'M{xx+dx:.1f} {yy-height:.1f}l{side*(1.3+q*3):.1f} {-1.8-q*4:.1f}',R.choice(['#d9b96f','#b48a48','#e0bd73']),.7+q*.52,.84)
+# Destination: same distant mill tower and sails as the next playable scene.
+P.append('<g transform="translate(596 252) scale(.61)">')
+ellipse(1,6,48,9,'#655c45',op=.43)
 path('M-33 4L-20 -83H22L39 4Z','#9a896e','#55574a',1.6)
 path('M22 -83L40 -72L56 4H39Z','#736e58','#4a5249',1.7)
 path('M-24 -83L1 -112L28 -83Z','#6c5745','#4a4b3d',1.6)
 path('M-5 4V-21Q-5 -30 5 -30Q15 -30 15 -21V4Z','#574c39','#443e31',1.2)
+rect(17,-52,14,18,'#3d4e50','#b29a72',.8);line('M24 -52V-34M17 -43H31','#88734f',.8)
 P.append('<g transform="translate(2 -77) rotate(27)">');line('M0 -58V58M-58 0H58','#69573d',4.4)
 for k in range(4):
  P.append(f'<g transform="rotate({90*k})">');path('M4 -13V-53L17 -50L17 -19Z','#9b8b6a','#545545',1.1,.88);line('M5 -32L16 -29M5 -43L16 -40','#675f49',.8,.82);P.append('</g>')
 ellipse(0,0,7,7,'#b39768','#685640',1.3);P.append('</g></g>')
-# Center trail repeats precisely the distinctive missing heel plus lighter companion
-# visible at Chapter 1's entry. Left is a SINGLE old boot trail beside wheel tracks.
-evidence_tracks([(571,279,.27),(556,304,.34),(544,332,.45),(525,367,.62),(505,402,.76),(488,446,1.03),(477,509,1.24)])
-for i,(x,y,z) in enumerate([(415,382,.72),(380,362,.65),(350,347,.57),(317,331,.52),(289,318,.45),(263,306,.40),(237,294,.36)]):
- old_single(x+(i%2)*5,y,z,-57)
-def paw(x,y,s,a):
- P.append(f'<g transform="translate({x} {y}) rotate({a}) scale({s})">')
- ellipse(0,3,4.9,3.7,'#4c5145','#a09372',.55,.88)
- for xx,yy in [(-5,-2),(-2,-6),(2,-6),(5,-2)]:ellipse(xx,yy,1.7,2.05,'#434c43',op=.86)
- P.append('</g>')
-for i,(x,y,z) in enumerate([(632,408,.79),(660,391,.73),(688,374,.65),(716,360,.59),(745,346,.54),(776,333,.48),(807,319,.43),(837,303,.38),(866,286,.34),(901,271,.30)]):
- paw(x,y,z,55);paw(x+10*z,y+7*z,z*.92,55)
+# The same distinctive deep chipped heel + shallow companion found at entry.
+# The two travellers follow the ONE path; their sizes taper into the distance.
+evidence_tracks([(580,278,.27),(562,304,.34),(541,332,.45),(519,367,.62),(495,402,.76),(474,446,1.03),(454,509,1.24)])
 render('c1_fork')
 # 03: a believable wooden tower, working shaft and brake. Dynamic blades isolated.
 def mill(free=False):

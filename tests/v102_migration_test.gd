@@ -11,7 +11,7 @@ func run():
  var old=s.snapshot()
  old.journal=[{"id":"action:fork_left","title":"石墙","text":"矮石墙堵住泥路。"}]
  check("legacy migration preserves later progress",s.restore(old) and s.scene=="c1_kitchen" and s.flags.has("c1_part1_complete") and s.inventory==old.inventory)
- check("old notes no longer describe removed wall",not s.journal[0].text.contains("石墙"))
+ check("old notes no longer describe removed wall",not s.journal.any(func(j):return j.text.contains("石墙")))
  s.scene="c1_mill";check("legacy route remains accessible",s.act("to_bridge").ok and s.scene=="c1_bridge");s.act("back_mill")
  check("legacy can enter previously fixed interior",s.act("mill_enter").ok and s.scene=="c1_mill_inside")
  check("legacy explicitly gets optional replay",s.current().hotspots.any(func(h):return h.id=="inside_replay"))
@@ -20,7 +20,7 @@ func run():
  check("fixed hotspot hidden during replay",not s.current().hotspots.any(func(h):return h.id=="inside_brake_fixed"))
  check("legacy can take hook and rope",s.act("inside_rope").ok and s.act("inside_hook").ok and s.has_item("mill_rope_item") and s.has_item("mill_hook"))
  check("partial replay save restores",s.restore(s.snapshot()) and s.flags.has("c1_replay_active") and s.current().art=="c1_mill_inside_both_taken.jpg" and s.has_item("mill_hook"))
- s.act("inside_note");s.act("inside_brake");s.inspect_item("mill_hook","front");s.inspect_item("mill_rope_item","front")
+ s.act("inside_note");s.act("inside_brake")
  check("replay actual combination",s.combine_pair("mill_hook","mill_rope_item").ok and s.has_item("mill_pull"))
  s.select("mill_pull");check("successful replay retains progression",s.act("inside_brake").ok and not s.flags.has("c1_replay_active") and s.flags.has("c1_wind_free") and s.flags.has("c1_part1_complete") and s.inventory==old.inventory)
  check("completed replay presents fitted artwork",s.current().art=="c1_mill_inside_fixed.jpg" and not s.current().hotspots.any(func(h):return h.id=="inside_replay"))

@@ -2440,55 +2440,25 @@
       "guide_points": []
     },
     "c1_fork": {
-      "title": "02  田间的三岔路",
+      "title": "02  麦田泥径",
       "art": "c1_fork.jpg",
-      "intro": "三条田间泥径在这里相会：一条通向林边，一条爬上缓坡，另一条沿着田畦。",
-      "hint": "入口那两组足迹中，有一双后跟留下特殊的缺口。比较不同去向的痕迹。",
+      "intro": "一条湿润的泥径穿过连绵的麦田，缓缓爬向远处的风车。",
+      "hint": "泥地里两组鞋印的间距与入口的痕迹是否吻合？",
       "chapter": "chapter_1",
-      "location": "田间的三岔路",
+      "location": "麦田泥径",
       "purpose": "脚印不只是一种形状，还记录走过的方向。",
-      "visual_anchors": "田间的三岔路",
+      "visual_anchors": "连绵金色麦田、泥径与远处风车",
       "hotspots": [
         {
-          "id": "fork_left",
-          "label": "林边的路",
-          "rect": [
-            158,
-            252,
-            230,
-            103
-          ],
-          "text": "左路弯向疏林。车轮压过的湿泥中只有一串较旧的鞋印，和入口的两组足迹不同。",
-          "flags": [
-            "c1_fork_left"
-          ],
-          "remember": true
-        },
-        {
-          "id": "fork_right",
-          "label": "田边小路",
-          "rect": [
-            700,
-            260,
-            235,
-            148
-          ],
-          "text": "右路沿着田边伸向敞开的篱门。泥地上留着小动物的爪印。",
-          "flags": [
-            "c1_fork_right"
-          ],
-          "remember": true
-        },
-        {
           "id": "fork_tracks",
-          "label": "交会的泥地",
+          "label": "泥径上的足迹",
           "rect": [
-            414,
-            374,
-            203,
-            166
+            430,
+            350,
+            180,
+            190
           ],
-          "text": "一深一浅两组鞋印并行；深鞋印的后跟缺了一小角。",
+          "text": "泥里有一深一浅两组鞋印，深鞋印后跟缺了一小角；两行痕迹一起延向坡上。",
           "flags": [
             "c1_fork_tracks"
           ],
@@ -2498,55 +2468,21 @@
           "id": "fork_center",
           "label": "通往风车的泥径",
           "rect": [
-            486,
-            196,
-            148,
-            164
+            544,
+            150,
+            110,
+            200
           ],
-          "text": "鞋印与入口的痕迹吻合。我循着它们走上坡。",
+          "text": "两组鞋印与入口处相符。我循着它们沿田径走上风车坡。",
           "goto": "c1_mill",
           "requires": [
             "c1_entry_tracks",
-            "c1_fork_left",
-            "c1_fork_right",
             "c1_fork_tracks"
           ],
           "flags": [
             "c1_fork_proven"
           ],
-          "blocked": "我还不能确定这条路上的足迹是谁留下的。",
-          "remember": true
-        },
-        {
-          "id": "fork_left_route",
-          "label": "林边的泥径",
-          "rect": [
-            288,
-            354,
-            120,
-            58
-          ],
-          "text": "沿左路走了几步，林带附近有轮辙和单串鞋印。我返回岔口继续辨认。",
-          "wrong": false,
-          "flags": [
-            "c1_fork_left"
-          ],
-          "remember": true
-        },
-        {
-          "id": "fork_right_route",
-          "label": "田边的泥径",
-          "rect": [
-            599,
-            355,
-            101,
-            68
-          ],
-          "text": "小路继续沿田地延伸，篱门前是小动物的爪印。我返回岔口。",
-          "wrong": false,
-          "flags": [
-            "c1_fork_right"
-          ],
+          "blocked": "先辨认泥地上留下的足迹，确认它们的来向。",
           "remember": true
         },
         {
@@ -2711,8 +2647,7 @@
             "text": "木楔的磨损端与支座吻合。桥板稳稳落回原位。",
             "item": "wood_wedge",
             "requires": [
-              "c1_bridge_seen",
-              "inspected:wood_wedge:front"
+              "c1_bridge_seen"
             ],
             "flags": [
               "c1_bridge_fixed"
@@ -3556,10 +3491,7 @@
         "moon_seal",
         "letter"
       ],
-      "requires": [
-        "inspected:moon_seal:front",
-        "inspected:letter:front"
-      ],
+      "requires": [],
       "flags": [
         "seal_matched"
       ],
@@ -3602,9 +3534,7 @@
         "brass_ring",
         "mirror_plate"
       ],
-      "requires": [
-        "tool_record_seen"
-      ],
+      "requires": [],
       "flags": [
         "reflector_built"
       ],
@@ -3617,7 +3547,7 @@
         "optical_reflector"
       ],
       "text": "铜环与反光片严丝合缝，成为便携反光装置。",
-      "journal": "维修记录与反光装置的缺角相符。"
+      "journal": "缺角铜环与反光片的凹槽吻合，组成了可靠的反光装置。"
     },
     {
       "id": "mill_pull_build",
@@ -3625,10 +3555,7 @@
         "mill_rope_item",
         "mill_hook"
       ],
-      "requires": [
-        "inspected:mill_rope_item:front",
-        "inspected:mill_hook:front"
-      ],
+      "requires": [],
       "consume": [
         "mill_rope_item",
         "mill_hook"
@@ -3678,10 +3605,10 @@
     "crossing>portal": "我暂时退回画框外，窗仍亮着。",
     "crossing>c1_entry": "脚落在泥土上。刚才还在画框里的麦田，此刻竟有了风的重量。",
     "c1_entry>crossing": "我回望刚刚跨过的门槛。",
-    "c1_entry>c1_fork": "我沿泥径走到分岔的路口。",
+    "c1_entry>c1_fork": "我顺着麦田里的泥径朝风车坡走去。",
     "c1_fork>c1_entry": "我循着来时的痕迹回到画框边。",
     "c1_fork>c1_mill": "两组脚印爬过一座小坡。那里有一座旧风车。",
-    "c1_mill>c1_fork": "我下了小坡，回到三岔路。",
+    "c1_mill>c1_fork": "我下了小坡，回到金色麦田里的泥径。",
     "c1_mill>c1_bridge": "维修记录提到的木桥就在河沟边。我循着两个人留下的足迹走过去。",
     "c1_bridge>c1_mill": "我沿着沟边回望风车。",
     "c1_bridge>c1_path": "两组脚印越过小桥，在月下的田埂重新出现。",

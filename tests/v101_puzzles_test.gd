@@ -9,8 +9,8 @@ func run():
  check("windmill interior exists",s.data.scenes.has("c1_mill_inside"))
  if not s.data.scenes.has("c1_mill_inside"):quit(1);return
  s.scene="c1_fork";s.inventory=["letter","glass","old_photo"];s.flags=["c1_entry_tracks"]
- s.act("fork_left");s.act("fork_right");s.act("fork_tracks")
- check("false routes are safe and don't proceed",s.act("fork_left_route").ok and s.act("fork_right_route").ok and s.scene=="c1_fork" and not s.flags.has("c1_fork_proven"))
+ check("one route requires footprint evidence",not s.act("fork_center").ok and s.scene=="c1_fork")
+ s.act("fork_tracks")
  check("observations support correct physical path",s.act("fork_center").ok and s.scene=="c1_mill")
  s.act("mill_wings");s.act("mill_rope");s.act("mill_brake")
  check("exterior cannot unlock bridge with a single click",not s.flags.has("c1_wind_free") and not s.act("to_bridge").ok)
@@ -18,8 +18,7 @@ func run():
  check("no brake bypass",not s.act("inside_brake").ok or not s.flags.has("c1_wind_free"))
  check("acquire local rope and hook",s.act("inside_rope").ok and s.act("inside_hook").ok and s.has_item("mill_rope_item") and s.has_item("mill_hook"))
  check("wrong combination is harmless",not s.combine_pair("letter","mill_hook").ok)
- check("uninspected items don't combine",not s.combine_pair("mill_hook","mill_rope_item").ok)
- s.inspect_item("mill_hook","front");s.inspect_item("mill_rope_item","front");s.act("inside_note");s.act("inside_brake")
+ s.act("inside_note");s.act("inside_brake")
  check("combination order independent",s.combine_pair("mill_hook","mill_rope_item").ok and s.has_item("mill_pull") and not s.has_item("mill_hook") and not s.has_item("mill_rope_item"))
  s.select("mill_pull");s.act("inside_brake")
  check("brake operated with assembled tool; no cross-chapter inventory",s.flags.has("c1_wind_free") and not s.has_item("mill_pull"))

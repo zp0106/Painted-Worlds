@@ -145,4 +145,20 @@ action('c1_mill_inside','inside_brake_fixed').update(visible_unless=['c1_replay_
 action('c1_mill_inside','inside_brake')['item_variant'].update(remove_flags=['c1_replay_active','c1_legacy_mill'])
 S['c1_mill_inside']['hotspots'].append(obj('inside_replay','体验维修谜题',[780,478,195,52],'我暂时停下木轮，重新检查备用绳钩。原来的调查进度不受影响。',nav=True,nav_text='体验维修谜题',visible_when='c1_legacy_mill',visible_unless=['c1_replay_active'],flags=['c1_replay_active']))
 
+# V1.0.3: one continuous wheat-field route, compatible with existing scene and proof flags.
+route=S['c1_fork']
+route.update(title='02  麦田泥径',location='麦田泥径',visual_anchors='连绵金色麦田、泥径与远处风车',intro='一条湿润的泥径穿过连绵的麦田，缓缓爬向远处的风车。',hint='泥地里两组鞋印的间距与入口的痕迹是否吻合？')
+route['hotspots']=[a for a in route['hotspots'] if a['id'] not in ['fork_left','fork_right','fork_left_route','fork_right_route']]
+action('c1_fork','fork_tracks').update(label='泥径上的足迹',rect=[430,350,180,190],text='泥里有一深一浅两组鞋印，深鞋印后跟缺了一小角；两行痕迹一起延向坡上。')
+action('c1_fork','fork_center').update(rect=[544,150,110,200],requires=['c1_entry_tracks','c1_fork_tracks'],text='两组鞋印与入口处相符。我循着它们沿田径走上风车坡。',blocked='先辨认泥地上留下的足迹，确认它们的来向。')
+T['c1_entry>c1_fork']='我顺着麦田里的泥径朝风车坡走去。'
+T['c1_mill>c1_fork']='我下了小坡，回到金色麦田里的泥径。'
+# Visible mechanical fit does not require ritual inspection. Hidden information still does.
+for recipe in d['combinations']:
+ if recipe['id'] in ['mill_pull_build','seal_letter','reflector_build']:
+  recipe['requires']=[]
+ if recipe['id']=='reflector_build':
+  recipe['journal']='缺角铜环与反光片的凹槽吻合，组成了可靠的反光装置。'
+action('c1_bridge','bridge_board')['item_variant']['requires']=['c1_bridge_seen']
+
 p.write_text(json.dumps(d,ensure_ascii=False,indent=2)+'\n')

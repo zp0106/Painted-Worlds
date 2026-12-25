@@ -57,15 +57,15 @@ def run(name,w,h,mobile):
   if replay_only:
    f['scene']='c1_mill_inside';f['flags']+=['c1_wind_free','c1_bridge_fixed','c1_photo_matched','c1_part1_complete','c1_entry_tracks','c1_fork_left','c1_fork_right','c1_fork_tracks','c1_fork_proven','c1_path_proven','c1_house_found']
    page.evaluate(WRITE,{'name':initial['name'],'store':initial['store'],'key':initial['key'],'data':f})
-  active=NEW;start('?v=102');assert os.environ.get('PW_EXPECT_PACK','painted-v102.pck') in page.content();title_continue()
+  active=NEW;start('?v=103');assert os.environ.get('PW_EXPECT_PACK','painted-v103.pck') in page.content();title_continue()
   if replay_only:
    expect_scene('c1_mill_inside');flag('c1_part1_complete');flag('c1_wind_free');snap('legacy-before')
    tap(870,505,1800);flag('c1_replay_active');snap('legacy-replay')
    tap(264,320);tap(692,230,2400);tap(432,336,2400);tap(620,280)
    assert 'mill_rope_item' in state()['inventory'] and 'mill_hook' in state()['inventory']
-   inspect(3);inspect(4);combine_rope_hook();choose(3);tap(620,280,2400)
+   combine_rope_hook();choose(3);tap(620,280,2400)
    flag('c1_wind_free');flag('c1_part1_complete');assert 'c1_replay_active' not in state()['flags'] and 'mill_pull' not in state()['inventory'];snap('legacy-repaired')
-   assert state()['inventory']==['letter','glass','old_photo'];start('?v=102');title_continue();flag('c1_part1_complete');flag('c1_wind_free');assert state()['scene']=='c1_mill_inside';assert 'c1_replay_active' not in state()['flags'];assert not errors,errors
+   assert state()['inventory']==['letter','glass','old_photo'];start('?v=103');title_continue();flag('c1_part1_complete');flag('c1_wind_free');assert state()['scene']=='c1_mill_inside';assert 'c1_replay_active' not in state()['flags'];assert not errors,errors
    print(name,'PASS real browser old solved save optional windmill repair and preservation after reload',flush=True);browser.close();return
   if notice_only:
    expect_scene('c1_kitchen');tap(391,278);tap(790,330);choose(2);tap(486,345,2200);flag('c1_photo_matched');snap('notice-fit');assert not errors,errors;print(name,'PASS final notice layout and unchanged photo interaction',flush=True);browser.close();return
@@ -92,19 +92,18 @@ def run(name,w,h,mobile):
    print(name,'PASS old save chapter entry, panoramic side art and correct looping music',flush=True);browser.close();return
   tap(850,505);assert state()['scene']=='c1_entry'
   tap(105,195);tap(466,390);go(850,505,'c1_fork')
-  tap(560,300);assert state()['scene']=='c1_fork'
-  tap(180,300);tap(820,335);tap(505,420);tap(315,385);assert state()['scene']=='c1_fork';tap(650,390);assert state()['scene']=='c1_fork';go(560,300,'c1_mill')
+  tap(594,250);assert state()['scene']=='c1_fork'
+  tap(505,420);go(594,250,'c1_mill')
   tap(566,182);tap(412,355);tap(490,380);tap(850,505);assert state()['scene']=='c1_mill'
   go(560,350,'c1_mill_inside');tap(264,320);tap(692,230,2400);tap(432,336,2400)
   assert 'mill_rope_item' in state()['inventory'] and 'mill_hook' in state()['inventory']
-  tap(620,280);inspect(3);inspect(4);combine_rope_hook();choose(3);tap(620,280,2400)
+  tap(620,280);combine_rope_hook();choose(3);tap(620,280,2400)
   flag('c1_wind_free');assert 'mill_pull' not in state()['inventory'];snap('mill-inside-fixed')
   go(876,310,'c1_mill');snap('mill-released')
-  go(100,447,'c1_fork');flag('c1_wind_free');go(560,300,'c1_mill');flag('c1_wind_free')
+  go(100,447,'c1_fork');flag('c1_wind_free');go(594,250,'c1_mill');flag('c1_wind_free')
   go(850,505,'c1_bridge');tap(520,330);tap(320,444,2400);assert 'wood_wedge' in state()['inventory']
   # Observe then use actual same bridge support, not a separate unlabeled pixel.
-  choose(3);tap(520,330,1200);assert 'c1_bridge_fixed' not in state()['flags']
-  choose(3);inspect(3);choose(3);tap(520,330,2600);flag('c1_bridge_fixed');assert 'wood_wedge' not in state()['inventory'];snap('bridge-fixed')
+  choose(3);tap(520,330,2600);flag('c1_bridge_fixed');assert 'wood_wedge' not in state()['inventory'];snap('bridge-fixed')
   tap(690,245);go(850,505,'c1_path');tap(245,100);tap(320,455);tap(756,225);tap(310,365);assert state()['scene']=='c1_path'
   go(538,400,'c1_house');tap(490,441);tap(738,295);go(510,320,'c1_porch')
   tap(275,220);tap(635,300);go(850,505,'c1_kitchen');tap(462,350);tap(391,278);tap(790,340);inspect(2);choose(2);tap(486,345,2600);flag('c1_photo_matched');assert 'old_photo' in state()['inventory'];snap('photo-matched')
@@ -113,8 +112,8 @@ def run(name,w,h,mobile):
   assert page.evaluate('window.__music.filter(x=>x.d>230&&x.d<245).length')==1,(name,'music restarted between scenes')
   assert not errors,errors
   # reload at saved chapter end; the correct music starts directly, and offline remains playable.
-  start('?v=102');title_continue();flag('c1_part1_complete');assert state()['scene']=='c1_kitchen';page.wait_for_function('window.__music.some(x=>x.d>230&&x.d<245&&x.ctx.state==="running")',timeout=20000);snap('resumed')
-  page.evaluate('navigator.serviceWorker.ready');page.wait_for_timeout(1200);ctx.set_offline(True);start('?v=102');title_continue();flag('c1_part1_complete');page.wait_for_function('window.__music.some(x=>x.d>230&&x.d<245&&x.ctx.state==="running")',timeout=20000);snap('offline-resumed');assert state()['scene']=='c1_kitchen'
+  start('?v=103');title_continue();flag('c1_part1_complete');assert state()['scene']=='c1_kitchen';page.wait_for_function('window.__music.some(x=>x.d>230&&x.d<245&&x.ctx.state==="running")',timeout=20000);snap('resumed')
+  page.evaluate('navigator.serviceWorker.ready');page.wait_for_timeout(1200);ctx.set_offline(True);start('?v=103');title_continue();flag('c1_part1_complete');page.wait_for_function('window.__music.some(x=>x.d>230&&x.d<245&&x.ctx.state==="running")',timeout=20000);snap('offline-resumed');assert state()['scene']=='c1_kitchen'
   print(name,'PASS 8 principal scenes + windmill interior, old checkpoint, backtracking, actual score, reload and offline resume',flush=True);browser.close()
 try:
  for args in [('phone',844,390,True),('desktop',1280,800,False),('wide',1536,559,True)]:

@@ -18,8 +18,6 @@ func _initialize():
 	check("rotation mechanism saves",s.restore(s.snapshot()) and s.act("frame_open").ok and s.has_item("moon_seal") and s.has_item("photo_left"))
 	check("no duplicate pickup",s.act("frame_open").ok and s.inventory.count("moon_seal")==1)
 	s.act("to_desk");s.act("portrait")
-	check("unobserved seal cannot be combined",not s.combine_pair("letter","moon_seal").ok)
-	s.inspect_item("letter","front");s.inspect_item("moon_seal","front")
 	check("physical wax comparison",s.combine_pair("moon_seal","letter").ok and s.flags.has("seal_matched"))
 	check("desk clue",s.act("desk_note").ok and s.act("to_album").ok)
 	check("album needs photo",not s.act("album").ok)
