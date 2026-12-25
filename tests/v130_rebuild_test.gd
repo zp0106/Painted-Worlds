@@ -18,7 +18,7 @@ func run():
   for a in s.data.scenes[scene_id].hotspots:
    if a.get("item","")=="glass" or a.get("item_variant",{}).get("item","")=="glass":blue_uses+=1
  check(blue_uses==2,"blue filter only for two genuine optical observations")
- check(e.size()==43 and g.failure.is_empty(),"all 43 authentic GM entries after rebuild "+g.failure)
+ check(e.size()==42 and g.failure.is_empty(),"all 42 authentic GM entries after rebuild "+g.failure)
  if e.has("c1_returnpath"):
   s.restore(e.c1_returnpath)
   s.flags.erase("c1_return_tracks");s.flags.erase("c1_return_landmark")
@@ -32,7 +32,7 @@ func run():
  if e.has("c1_hiddenroom"):
   s.restore(e.c1_hiddenroom);s.act("hidden_curtain")
   check(s.has_item("wet_notice") and s.has_item("blotter"),"actual wet letter and blotter carried to hidden room")
-  check(not s.act("to_truth").ok,"no letter shortcut")
+  check(not s.act("truth").ok,"no letter shortcut")
   check(s.combine_pair("wet_notice","blotter").ok and s.has_item("dry_notice"),"combine paper with physical blotter")
   check(s.act("hidden_matches").ok and s.has_item("matchbox"),"obtain a new matchbox late in chapter")
   s.select("matchbox");check(s.act("hidden_lamp").ok and s.flags.has("c1_lamp_lit"),"use matches on actual lamp")

@@ -25,7 +25,7 @@ func run():
  game._click("stage_done",Vector2(850,510));await wait_idle(game)
  check(game.state.scene=="c1_living" and game.state.flags.has("c1_part1_complete"),"legacy kitchen continues new scenes")
  var gm=GM.new();var fixtures=gm.build(game.state.data)
- check(gm.failure.is_empty() and fixtures.size()==43,"fixture route completes")
+ check(gm.failure.is_empty() and fixtures.size()==42,"fixture route completes")
  if not gm.failure.is_empty():game.free();quit(fails);return
  for scene in gm.solved:
   for action in game.state.data.scenes[scene].get("hotspots",[]):

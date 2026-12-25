@@ -13,8 +13,8 @@ func run():
  var original=state.snapshot();var generator=gm.new()
  var fixtures=generator.build(state.data)
  if not generator.failure.is_empty():print("GM replay failure: ",generator.failure)
- check(fixtures.size()==43 and fixtures.size()==state.data.scenes.size(),"all released scene fixtures")
- check(generator.solved.size()==43 and generator.solved.size()==state.data.scenes.size(),"all released solved fixtures")
+ check(fixtures.size()==42 and fixtures.size()==state.data.scenes.size(),"all released scene fixtures")
+ check(generator.solved.size()==42 and generator.solved.size()==state.data.scenes.size(),"all released solved fixtures")
  check(state.snapshot()==original,"generator does not alter source normal state")
  for scene in generator.solved:
   var completed=State.new();completed.setup("res://content/mvp.json")

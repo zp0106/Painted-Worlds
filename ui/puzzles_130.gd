@@ -38,7 +38,7 @@ func _render():
  _button(root,"返回场景",Vector2(824,10),Vector2(126,39),19,"return",func():closed.emit())
  var left=P.panel(root,Vector2(18,62),Vector2(365,390),Color("#40372f"),Color("#857256"))
  _label(left,"已知事实",Vector2(15,8),Vector2(330,34),23,P.GOLD)
- var img=load("res://art/cabinet.jpg" if puzzle_id=="deposit_deduction" else "res://art/c1_path.jpg")
+ var img=load("res://art/cabinet.jpg")
  P.texture(left,img,Vector2(15,46),Vector2(335,125))
  for i in 3:
   _label(left,cfg.facts[i],Vector2(15,174+i*68),Vector2(330,65),19)

@@ -263,6 +263,16 @@ func _render():
 		var rr:Array=prop.rect
 		var icon=P.texture(marks,tray.item_icon(prop.item),Vector2(rr[0],rr[1]),Vector2(rr[2],rr[3]))
 		icon.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	for object in s.get("hotspots",[]):
+		if object.get("gain",[]).is_empty():continue
+		if object.has("once") and state.flags.has(object.once):continue
+		var r:Array=object.rect
+		var rr=Rect2(r[0],r[1],r[2],r[3])
+		for prop in s.get("props",[]):
+			if prop.item==object.gain[0]:
+				var pr:Array=prop.rect;rr=Rect2(pr[0],pr[1],pr[2],pr[3]);break
+		var shimmer=load("res://ui/pickup_glint.gd").new()
+		shimmer.position=rr.get_center()+Vector2(minf(22.,rr.size.x*.24),-minf(18.,rr.size.y*.24));shimmer.mouse_filter=Control.MOUSE_FILTER_IGNORE;marks.add_child(shimmer)
 	var scene_hotspots:Array=s.get("hotspots",[]).duplicate()
 	scene_hotspots.sort_custom(func(a,b):return not str(a.id).begins_with("take_") and str(b.id).begins_with("take_"))
 	for object in scene_hotspots:
@@ -387,7 +397,7 @@ func _click(id:String,pos:Vector2):
 			audio.activate(state.chapter())
 			var route_preview:=""
 			if previous=="c1_realstudio" and state.scene=="c1_realinn" or previous=="c1_realinn" and state.scene=="c1_realstudio":route_preview="street.jpg"
-			elif previous=="c1_truth" and state.scene=="c1_farewell":route_preview="c1_clock_rain.jpg"
+			elif previous=="c1_hiddenroom" and state.scene=="c1_farewell":route_preview="c1_clock_rain.jpg"
 			elif previous=="c1_farewell" and state.scene=="c1_returnpath":route_preview="c1_porch_departed.jpg"
 			elif previous=="c1_returnpath" and state.scene=="c1_exitframe":route_preview="c1_mill_free.jpg"
 			await bridge.begin(size,narrative,route_preview)

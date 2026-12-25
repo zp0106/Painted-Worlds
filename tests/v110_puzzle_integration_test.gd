@@ -15,7 +15,7 @@ func run():
  check(not s.complete_puzzle("testimony",{}).ok,"cannot complete a puzzle from another scene")
  var registry=load("res://core/puzzle_registry.gd")
  var gm=load("res://core/gm_fixture.gd").new();var entrances=gm.build(s.data)
- check(gm.failure.is_empty() and entrances.size()==43 and gm.solved.size()==43,"all 43 entrance and solved snapshots by real API")
+ check(gm.failure.is_empty() and entrances.size()==42 and gm.solved.size()==42,"all 42 entrance and solved snapshots by real API")
  if not gm.failure.is_empty():print(gm.failure);quit(failures);return
  var count:=0
  for scene in entrances:

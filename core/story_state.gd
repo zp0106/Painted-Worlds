@@ -44,7 +44,7 @@ func current() -> Dictionary:
 			if flags.has(forbidden):matches=false
 		if not matches:continue
 		var view:Dictionary=base.duplicate()
-		for key in ["art","intro"]:
+		for key in ["art","intro","hint"]:
 			if variant.has(key):view[key]=variant[key]
 		var hidden:Array=variant.get("hide_hotspots",[])
 		view.hotspots=base.get("hotspots",[]).filter(func(h):return not hidden.has(h.id) and _visible(h))
@@ -137,6 +137,7 @@ func act(id: String) -> Dictionary:
 			break
 	if action.is_empty():
 		return _result(false,"这里没有可以进行的操作。","wrong_target")
+	if action.has("alias"):return act(str(action.alias))
 	if action.has("reusable_flag") and flags.has(action.reusable_flag):
 		_go(str(action.goto))
 		selected = ""
@@ -163,7 +164,7 @@ func act(id: String) -> Dictionary:
 		return _result(true,action.get("repeat","这件事已经完成。"))
 	for requirement in action.get("requires",[]):
 		if not flags.has(requirement):
-			return _result(false,action.get("blocked","还缺少关键线索。"),"missing_clue")
+			return _result(false,action.get("blocked_by",{}).get(requirement,action.get("blocked","还缺少关键线索。")),"missing_clue")
 	if action.has("item") and selected != action.item:
 		if action.has("item_hint"):return _result(false,action.item_hint,"missing_item")
 		return _result(false,"还没有选中道具。" if selected.is_empty() else "这件道具与目标不匹配。","missing_item" if selected.is_empty() else "wrong_item")
@@ -287,7 +288,9 @@ func _retire(id: String):
 func snapshot() -> Dictionary:
 	return {"schema":SCHEMA,"rules_version":data.get("rules_version","1.2"),"scene":scene,"inventory":inventory.duplicate(),"archived":archived.duplicate(),"flags":flags.duplicate(),"sequence":sequence.duplicate(),"journal":journal.duplicate(true),"mechanisms":mechanisms.duplicate(true),"puzzle_progress":puzzle_progress.duplicate(true)}
 func restore(saved: Dictionary) -> bool:
-	if saved.get("schema") != SCHEMA or not data.get("scenes",{}).has(saved.get("scene","")):
+	var destination:String=str(saved.get("scene",""))
+	if destination=="c1_truth" and not data.get("scenes",{}).has(destination):destination="c1_hiddenroom"
+	if saved.get("schema") != SCHEMA or not data.get("scenes",{}).has(destination):
 		return false
 	for field in ["inventory","flags","sequence"]:
 		if not saved.get(field) is Array:
@@ -297,7 +300,7 @@ func restore(saved: Dictionary) -> bool:
 			return false
 	if saved.sequence.size() > 2 or not Array(["blue","gold"]).slice(0,saved.sequence.size()) == saved.sequence:
 		return false
-	scene = saved.scene
+	scene = destination
 	inventory = saved.inventory.duplicate()
 	archived = saved.get("archived",[]).duplicate() if saved.get("archived",[]) is Array else []
 	archived = archived.filter(func(id):return data.get("items",{}).has(id))
@@ -381,7 +384,7 @@ func restore(saved: Dictionary) -> bool:
 				puzzle_progress[puzzle_id]=_normalize_puzzle_numbers(saved.puzzle_progress[puzzle_id])
 	# V1.3 changes the physical items used in later scenes. Credit only a
 	# stage the old save actually completed, not arbitrary new puzzle answers.
-	if str(saved.get("rules_version","")) not in ["1.3","1.3.1"] and data.get("rules_version","") in ["1.3","1.3.1"]:
+	if str(saved.get("rules_version","")) not in ["1.3","1.3.1","1.3.2"] and data.get("rules_version","") in ["1.3","1.3.1","1.3.2"]:
 		if flags.has("deposit"):
 			_migration_flag("puzzle_complete:deposit_deduction")
 			_migration_flag("ledger_seen")
@@ -408,7 +411,7 @@ func restore(saved: Dictionary) -> bool:
 		if flags.has("c1_truth_proven"):
 			_retire("dry_notice")
 			_migration_item("hospital_notice")
-	if str(saved.get("rules_version",""))!="1.3.1" and data.get("rules_version","")=="1.3.1":
+	if str(saved.get("rules_version","")) not in ["1.3.1","1.3.2"] and data.get("rules_version","") in ["1.3.1","1.3.2"]:
 		var pickups={"deposit_key_taken":"key","deposit_glass_taken":"glass","deposit_card_taken":"card","seal_taken":"moon_seal","photo_left_taken":"photo_left","album_photo_taken":"old_photo","repair_key_taken":"repair_key","lamp_lens_taken":"lamp_lens","brass_ring_taken":"brass_ring","blotter_taken":"blotter","window_latch_taken":"window_latch","hospital_notice_taken":"hospital_notice"}
 		for flag in pickups:
 			if inventory.has(pickups[flag]) or archived.has(pickups[flag]):_migration_flag(flag)
@@ -418,6 +421,14 @@ func restore(saved: Dictionary) -> bool:
 		if flags.has("photo_joined") and (inventory.has("old_photo") or archived.has("old_photo")):_migration_flag("album_photo_taken")
 		if (flags.has("deposit") or inventory.has("glass") or archived.has("glass")) and not flags.has("ring_found") and not flags.has("relief_revealed"):
 			archived.erase("glass");_migration_item("glass")
+	if str(saved.get("rules_version",""))!="1.3.2" and data.get("rules_version","")=="1.3.2":
+		if flags.has("c1_wind_free"):_retire("mill_note")
+		if not flags.has("c1_path_proven"):puzzle_progress.erase("trail_deduction")
+		if flags.has("c1_words_found"):
+			_migration_flag("c1_curtain_open")
+			_migration_flag("c1_lamp_lit")
+		for entry in journal:
+			if entry.id=="action:inside_note":entry.text="维修图：铁钩穿入刹杆铁眼，短绳固定钩柄后下拉。"
 	sequence = saved.sequence.duplicate()
 	selected = ""
 	notice = current().get("intro","")

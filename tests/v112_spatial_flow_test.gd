@@ -12,7 +12,7 @@ func find(s,id:String)->Dictionary:
 func run():
  var s=State.new();s.setup("res://content/mvp.json")
  var gm=load("res://core/gm_fixture.gd").new();var e=gm.build(s.data)
- check(gm.failure.is_empty() and e.size()==43,"all existing scene transitions")
+ check(gm.failure.is_empty() and e.size()==42,"all existing scene transitions")
  if not gm.failure.is_empty():print(gm.failure);quit(1);return
  s.restore(e.c1_living.duplicate(true))
  check(not s.act("living_window_link").ok and s.scene=="c1_living","physical window cannot bypass conversation")

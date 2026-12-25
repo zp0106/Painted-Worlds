@@ -1,0 +1,35 @@
+extends SceneTree
+const S=preload("res://core/story_state.gd")
+const R=preload("res://core/puzzle_registry.gd")
+const GM=preload("res://core/gm_fixture.gd")
+var fails=0
+func _initialize():call_deferred("run")
+func check(ok:bool, name:String):
+ print("PASS " if ok else "FAIL ",name)
+ if not ok:fails+=1
+func run():
+ var s=S.new();s.setup("res://content/mvp.json")
+ var g=GM.new();var e=g.build(s.data)
+ check(e.size()==42 and g.failure.is_empty(),"single room replaces duplicate scene, full route "+g.failure)
+ var legacy=e.c1_hiddenroom.duplicate(true);legacy.rules_version="1.3.1";legacy.scene="c1_truth";legacy.flags.append_array(["c1_curtain_open","c1_words_found","c1_lamp_lit"]);legacy.flags.erase("c1_rain_print")
+ legacy.inventory=["letter","old_photo","dry_notice","flat_driver"]
+ check(s.restore(legacy) and s.scene=="c1_hiddenroom","blocked old scene migrates to unified room")
+ var bad=s.act("truth")
+ check(not bad.ok and bad.text.contains("湿鞋印"),"missing exact clue explains what to collect")
+ check(s.act("back_rainhall").ok and s.scene=="c1_rainhall","return directly to missing evidence")
+ check(not s.act("to_hiddenroom").ok,"cannot silently pass missing shoes")
+ check(s.act("rain_footprint").ok and s.act("to_hiddenroom").ok and s.scene=="c1_hiddenroom","re-enter with needed clue")
+ check(s.act("truth").get("kind","")=="puzzle","open real same-room evidence puzzle")
+ var truth=R.model("truth")
+ check(s.complete_puzzle("truth",truth.solution("truth")).ok and s.scene=="c1_hiddenroom","solve without second map")
+ check(not s.has_item("hospital_notice") and not s.act("to_farewell").ok,"must explicitly collect revealed notice")
+ check(s.act("take_hospital_notice").ok and s.has_item("hospital_notice") and s.act("to_farewell").ok,"pickup then exit properly")
+ s.restore(e.c1_path)
+ for f in ["c1_inside_note","c1_entry_tracks","c1_fork_tracks","c1_bridge_tracks","c1_path_shadow"]:s.flags.erase(f)
+ s.inventory.erase("mill_note");s.archived.erase("mill_note")
+ check(s.act("real_track").get("kind","")=="puzzle","footprint evidence doesn't require windmill paper")
+ var trail=R.model("trail_deduction")
+ check(not trail.check("trail_deduction",{"choices":[1,2]}),"old two-choice shortcut rejected")
+ check(trail.solution("trail_deduction").get("order",[]).size()==4,"four evidence links reconstruct route")
+ check(s.complete_puzzle("trail_deduction",trail.solution("trail_deduction")).ok and s.act("to_house").ok,"credible evidence route succeeds")
+ quit(fails)

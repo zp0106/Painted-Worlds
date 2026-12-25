@@ -1,0 +1,52 @@
+name: Verify V1.3.2 browser candidate
+on:
+  push:
+    branches: [dev/v1.3.2]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  candidate-browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Godot 4.8 Web export template
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=https://github.com/godotengine/godot-builds/releases/download/4.8-stable
+          curl -fL --retry 3 "$base/Godot_v4.8-stable_linux.x86_64.zip" -o /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          chmod +x /tmp/godot/Godot_v4.8-stable_linux.x86_64
+          echo /tmp/godot >> "$GITHUB_PATH"
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.8.stable"
+          curl -fL --retry 3 -r 1123487494-1133176437 "$base/Godot_v4.8-stable_export_templates.tpz" -o /tmp/webmember
+          python - <<'PY'
+          import struct,zlib,zipfile,pathlib
+          p=pathlib.Path('/tmp/webmember').read_bytes()
+          h=struct.unpack_from('<4s5H3L2H',p);assert h[0]==b'PK\x03\x04'
+          n,e=h[-2:]
+          d=zlib.decompress(p[30+n+e:30+n+e+9688851],-15)
+          assert len(d)==9705503 and zlib.crc32(d)==0x1d5edb94
+          q=pathlib.Path.home()/'.local/share/godot/export_templates/4.8.stable/web_nothreads_release.zip'
+          q.write_bytes(d);assert zipfile.ZipFile(q).testzip() is None
+          PY
+      - name: Validate game and build isolated browser candidate
+        run: |
+          set -euo pipefail
+          GODOT=/tmp/godot/Godot_v4.8-stable_linux.x86_64
+          "$GODOT" --headless --editor --import --quit
+          "$GODOT" --headless --script tests/v132_feedback_test.gd
+          "$GODOT" --headless --script tests/v132_inventory_test.gd
+          node tests/v132_cache_test.js
+          mkdir -p dist
+          "$GODOT" --headless --export-release Web dist/painted-v132.html
+          python web/postprocess.py dist painted-v132 1.3.2
+      - name: Browser cold/warm and old stuck save test
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install playwright
+          export PW_WEB_DIR="$GITHUB_WORKSPACE/dist"
+          if command -v google-chrome; then export QA_CHROMIUM="$(command -v google-chrome)"; else python -m playwright install --with-deps chromium; fi
+          python -u tests/web_v132_cache_and_room.py

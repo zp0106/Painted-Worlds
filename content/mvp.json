@@ -166,9 +166,9 @@
     "mill_note": {
       "name": "风车维修页",
       "symbol": "风",
-      "description": "风车旧维修记录末页：雨停后沿木桥回家，晚饭别凉了。鞋底拓样：一双后跟缺角，另一双前掌朝内。",
+      "description": "旧维修记录：铁钩穿过刹杆的铁眼，短绳固定钩柄，向下拉回刹杆。",
       "back": "mill_note",
-      "back_description": "风车旧维修记录末页：雨停后沿木桥回家，晚饭别凉了。鞋底拓样：一双后跟缺角，另一双前掌朝内。",
+      "back_description": "旧维修记录：铁钩穿过刹杆的铁眼，短绳固定钩柄，向下拉回刹杆。",
       "archive_visible": true,
       "chapter": "chapter_1"
     },
@@ -2797,7 +2797,7 @@
             215,
             255
           ],
-          "text": "泥地留下两种鞋印：一双鞋底宽，后跟缺了一角；另一双鞋印浅，前端微微向内。",
+          "text": "画框入口：宽鞋印后跟缺角，浅鞋印的前端向内；两人一前一后走向麦田。",
           "flags": [
             "c1_entry_tracks"
           ],
@@ -2870,7 +2870,7 @@
             180,
             190
           ],
-          "text": "泥里有一深一浅两组鞋印，深鞋印后跟缺了一小角；两行痕迹一起延向坡上。",
+          "text": "风车前坡道：缺角宽鞋和内斜浅鞋并排绕过风车，脚尖顺坡向前。",
           "flags": [
             "c1_fork_tracks"
           ],
@@ -3096,7 +3096,7 @@
             148,
             55
           ],
-          "text": "对岸的两组脚印依然并行，朝屋子去。",
+          "text": "木桥对岸：湿泥里两种鞋印重新出现，宽鞋后跟缺角，浅鞋朝小屋的一侧。",
           "flags": [
             "c1_bridge_tracks"
           ],
@@ -3159,7 +3159,7 @@
       "title": "05  月光落在田埂上",
       "art": "c1_path.jpg",
       "intro": "月光洒在木围栏和麦田边的小径上。远处小屋仍亮着灯。",
-      "hint": "根据风车维修页和泥痕，判断哪些是真足迹、两人去了哪里。",
+      "hint": "在路线板上回看走过的四处泥痕，挑选鞋形一致的痕迹，调整脚尖方向，再拼出连续路线。不必回头逐个点脚印。",
       "chapter": "chapter_1",
       "location": "月光落在田埂上",
       "purpose": "想一想，哪一道痕迹会随着灯光的位置改变。",
@@ -3184,10 +3184,10 @@
           "id": "path_shadow",
           "label": "路边的旧围栏",
           "rect": [
-            267,
-            417,
-            110,
-            105
+            235,
+            405,
+            182,
+            132
           ],
           "text": "月光照在木围栏上，木柱与横木的斜影落向田埂。树叶被风吹动，影子的边缘也晃了一下。",
           "flags": [
@@ -3214,13 +3214,16 @@
           "id": "false_track",
           "label": "横过田埂的影子",
           "rect": [
-            300,
-            322,
-            136,
-            69
+            286,
+            314,
+            157,
+            85
           ],
           "text": "斜痕从围栏伸出，边缘随树叶轻晃；不可能是人的足印。",
-          "requires": []
+          "requires": [],
+          "flags": [
+            "c1_path_shadow"
+          ]
         },
         {
           "id": "real_track",
@@ -3231,23 +3234,15 @@
             235,
             235
           ],
-          "text": "深浅两组足印与入口、桥边一致；不是围栏投下的影子。它们属于沿同一条路回家的人。",
-          "requires": [
-            "c1_inside_note",
-            "c1_path_shadow"
-          ],
+          "text": "四段泥痕的鞋形和行走方向连成同一条路线，两个人从画框入口沿风车、木桥走到小屋。围栏影子并不是足迹。",
+          "requires": [],
           "flags": [
             "c1_path_proven"
           ],
           "remember": true,
-          "blocked": "先找到风车维修页，再拿着它比对鞋印。",
           "puzzle_id": "trail_deduction",
           "repeat": "已经辨清两组足迹所去的方向。",
-          "retire": [
-            "mill_note"
-          ],
-          "item": "mill_note",
-          "item_hint": "泥痕的形状很特殊。拿出风车维修页，比对两种鞋底的痕迹。"
+          "once": "c1_path_proven"
         },
         {
           "id": "back_bridge",
@@ -3650,7 +3645,7 @@
             180,
             63
           ],
-          "text": "维修图：钩尖穿入刹杆铁眼，绳结拉住钩柄。末页写着雨停后沿木桥回家，附有两双鞋底拓样：缺角后跟、内斜前掌。我取下这一页。",
+          "text": "维修图：钩尖穿入刹杆铁眼，短绳固定钩柄，再向下拉回刹杆。末页松了，我把维修页收好。",
           "flags": [
             "c1_inside_note"
           ],
@@ -3724,7 +3719,8 @@
               "c1_wind_free"
             ],
             "retire": [
-              "mill_pull"
+              "mill_pull",
+              "mill_note"
             ],
             "remember": true,
             "remember_id": "c1_mill_fixed",
@@ -4499,10 +4495,10 @@
           "id": "workshop_driver",
           "label": "短柄螺丝刀",
           "rect": [
-            645,
-            320,
-            87,
-            66
+            642,
+            306,
+            104,
+            92
           ],
           "text": "一把短柄一字螺丝刀。修窗扣和木框上的旧螺丝都能用它。",
           "gain": [
@@ -4818,9 +4814,16 @@
             350
           ],
           "text": "",
-          "requires": [],
+          "requires": [
+            "c1_rain_print",
+            "c1_rain_letter"
+          ],
           "goto": "c1_hiddenroom",
-          "blocked": "这里还不能通过。"
+          "blocked": "这里还不能通过。",
+          "blocked_by": {
+            "c1_rain_print": "先看门槛下面的湿鞋印，这是辨认雨夜来客的重要证据。",
+            "c1_rain_letter": "先拿起门旁小桌上的受潮公函。"
+          }
         },
         {
           "id": "back_clock",
@@ -4848,11 +4851,18 @@
             52
           ],
           "text": "",
-          "requires": [],
+          "requires": [
+            "c1_rain_print",
+            "c1_rain_letter"
+          ],
           "goto": "c1_hiddenroom",
           "nav": true,
           "nav_text": "走进帘后 ›",
-          "blocked": "还有关键的事情没有查清。"
+          "blocked": "还有关键的事情没有查清。",
+          "blocked_by": {
+            "c1_rain_print": "先看门槛下面的湿鞋印，这是辨认雨夜来客的重要证据。",
+            "c1_rain_letter": "先拿起门旁小桌上的受潮公函。"
+          }
         }
       ],
       "guide_points": [
@@ -4869,10 +4879,10 @@
       ]
     },
     "c1_hiddenroom": {
-      "title": "18  帘后的暗室",
+      "title": "18  帘后 · 雨夜来信",
       "art": "c1_hiddenroom.jpg",
-      "intro": "内门通往一间小小的储藏室。旧布帘遮着桌和未点亮的灯。",
-      "hint": "先用吸水纸处理受潮内页，再点亮桌灯斜照残字。不要把湿纸直接放到火上。",
+      "intro": "布帘遮住桌面，桌上的煤油灯还没有点亮。",
+      "hint": "点亮煤油灯，把吸干的公函放到灯光下。字迹显现后，就在原桌上核对证据；最后亲手取走病院讣告。",
       "chapter": "chapter_1",
       "location": "帘后的暗室",
       "purpose": "掀开布帘；用熟悉的蓝玻璃查看真正受潮的纸张。",
@@ -4942,6 +4952,9 @@
               "when": "c1_lamp_lit",
               "text": "煤油灯已经亮了。将吸干的公函放在光下，便能辨认残留墨痕。"
             }
+          ],
+          "visible_unless": [
+            "c1_words_found"
           ]
         },
         {
@@ -5030,24 +5043,6 @@
           "blocked": "还有关键的事情没有查清。"
         },
         {
-          "id": "to_truth",
-          "label": "核对旧记录 ›",
-          "rect": [
-            780,
-            478,
-            195,
-            52
-          ],
-          "text": "",
-          "requires": [
-            "c1_words_found"
-          ],
-          "goto": "c1_truth",
-          "nav": true,
-          "nav_text": "核对旧记录 ›",
-          "blocked": "还有关键的事情没有查清。"
-        },
-        {
           "id": "hidden_matches",
           "label": "柜上的火柴盒",
           "rect": [
@@ -5068,66 +5063,31 @@
           ],
           "once": "c1_matches_taken",
           "text": "小木柜上有一盒火柴，里面还有几根未用过的。"
-        }
-      ],
-      "guide_points": [],
-      "variants": [
-        {
-          "when": "c1_words_found",
-          "art": "c1_hiddenroom_revealed.jpg"
         },
-        {
-          "when": "c1_curtain_open",
-          "art": "c1_hiddenroom_open.jpg"
-        }
-      ],
-      "props": [
-        {
-          "item": "matchbox",
-          "rect": [
-            863,
-            275,
-            45,
-            23
-          ],
-          "when": "c1_curtain_open",
-          "unless": "c1_matches_taken"
-        }
-      ]
-    },
-    "c1_truth": {
-      "title": "19  雨夜的真相",
-      "art": "c1_truth.jpg",
-      "intro": "我把已见过的账簿记录、旧照片与雨夜来信放在同一张桌上。",
-      "hint": "不要只凭一句话猜测。找出独立证据，解释来信与其后的日子。",
-      "chapter": "chapter_1",
-      "location": "雨夜的真相",
-      "purpose": "不要只凭一句话猜测。找出独立证据，解释来信与其后的日子。",
-      "visual_anchors": "雨夜的真相",
-      "hotspots": [
         {
           "id": "truth_notes",
           "label": "账页与旧照片",
           "rect": [
-            199,
-            240,
-            270,
-            185
+            315,
+            339,
+            175,
+            55
           ],
           "text": "账簿、照片和信件都在桌上。需要从各自留下的实际事实作出判断，而不是选一段重复的答案。",
           "flags": [
             "c1_truth_notes"
           ],
-          "remember": true
+          "remember": true,
+          "visible_when": "c1_words_found"
         },
         {
           "id": "truth",
           "label": "核对两项判断",
           "rect": [
-            480,
-            248,
-            282,
-            189
+            544,
+            328,
+            189,
+            72
           ],
           "text": "两项事实互相印证。我把受潮公函慢慢展开：旧病院发来的确是一份讣告。丈夫已经去世，姓名依旧被雨迹掩住。",
           "flags": [
@@ -5149,23 +5109,54 @@
           ],
           "visible_unless": [
             "c1_truth_proven"
+          ],
+          "visible_when": "c1_words_found",
+          "blocked_by": {
+            "c1_rain_print": "还没调查雨夜走廊门槛下的湿鞋印；点左下角返回。",
+            "c1_rain_letter": "还没取得雨夜走廊小桌上的受潮公函。",
+            "c1_words_found": "先把吸干的公函放在亮着的煤油灯下辨认字迹。",
+            "c1_timetable_proven": "三日账簿的时间还未核对。",
+            "c1_photo_matched": "还没把旧照片与小屋桌面比对。"
+          }
+        },
+        {
+          "id": "truth_open_button",
+          "alias": "truth",
+          "label": "核对证据",
+          "rect": [
+            780,
+            478,
+            195,
+            52
+          ],
+          "nav": true,
+          "nav_text": "核对证据",
+          "visible_when": "c1_words_found",
+          "visible_unless": [
+            "c1_truth_proven"
           ]
         },
         {
-          "id": "back_hiddenroom",
-          "label": "‹ 返回",
+          "id": "take_hospital_notice",
+          "label": "旧病院讣告",
           "rect": [
-            25,
-            420,
-            160,
-            52
+            551,
+            333,
+            181,
+            74
           ],
-          "text": "",
-          "requires": [],
-          "goto": "c1_hiddenroom",
-          "nav": true,
-          "nav_text": "‹ 返回",
-          "blocked": "还有关键的事情没有查清。"
+          "text": "已拾取旧病院讣告。",
+          "gain": [
+            "hospital_notice"
+          ],
+          "flags": [
+            "hospital_notice_taken"
+          ],
+          "once": "hospital_notice_taken",
+          "visible_unless": [
+            "hospital_notice_taken"
+          ],
+          "visible_when": "c1_truth_proven"
         },
         {
           "id": "to_farewell",
@@ -5184,47 +5175,68 @@
           "goto": "c1_farewell",
           "nav": true,
           "nav_text": "回到炉火旁 ›",
-          "blocked": "还有关键的事情没有查清。"
-        },
-        {
-          "id": "take_hospital_notice",
-          "label": "旧病院讣告",
-          "rect": [
-            504,
-            290,
-            160,
-            70
-          ],
-          "text": "已拾取旧病院讣告。",
-          "gain": [
-            "hospital_notice"
-          ],
-          "flags": [
-            "hospital_notice_taken"
-          ],
-          "once": "hospital_notice_taken",
-          "visible_unless": [
-            "hospital_notice_taken"
-          ],
-          "visible_when": "c1_truth_proven"
+          "blocked": "还有关键的事情没有查清。",
+          "visible_when": "c1_truth_proven",
+          "blocked_by": {
+            "hospital_notice_taken": "先点右侧桌上展开的病院讣告，亲手收进背包。"
+          }
         }
       ],
       "guide_points": [],
       "variants": [
         {
+          "when": "hospital_notice_taken",
+          "art": "c1_hiddenroom_collected.jpg",
+          "intro": "我已经收好讣告，可以回炉火旁。",
+          "hint": "讣告已收好，点右下角回炉火旁。"
+        },
+        {
           "when": "c1_truth_proven",
-          "art": "c1_truth_solved.jpg",
-          "intro": "讣告已经展开。我终于知道她等的是谁，也知道他不可能再回来。"
+          "art": "c1_hiddenroom_solved.jpg",
+          "intro": "证据已核对，病院讣告就在右侧桌面上，亲手取走。",
+          "hint": "点桌面右侧展开的旧病院讣告，拾取后回炉火旁。"
+        },
+        {
+          "when": "c1_words_found",
+          "art": "c1_hiddenroom_evidence.jpg",
+          "intro": "残字显现，账页与照片摆在同一张桌上。核对旧记录。",
+          "hint": "公函已显字，点右侧雨夜来信或右下角核对证据。"
+        },
+        {
+          "when_all": [
+            "c1_curtain_open",
+            "c1_lamp_lit"
+          ],
+          "art": "c1_hiddenroom_open.jpg",
+          "intro": "灯芯已经亮了，正等着吸干的公函。",
+          "hint": "选择吸干的公函，点煤油灯或桌上纸痕。"
+        },
+        {
+          "when": "c1_curtain_open",
+          "art": "c1_hiddenroom_open.jpg",
+          "intro": "布帘拉开，柜上的火柴可以点亮煤油灯。",
+          "hint": "从右边小柜拾取火柴，再点亮煤油灯。"
         }
       ],
       "props": [
         {
+          "item": "matchbox",
+          "rect": [
+            863,
+            275,
+            45,
+            23
+          ],
+          "when": "c1_curtain_open",
+          "unless": "c1_matches_taken"
+        },
+        {
           "item": "hospital_notice",
           "rect": [
-            504,
-            290,
-            160,
-            70
+            551,
+            333,
+            181,
+            74
           ],
           "unless": "hospital_notice_taken",
           "when": "c1_truth_proven"
@@ -5287,7 +5299,7 @@
           ],
           "text": "",
           "requires": [],
-          "goto": "c1_truth",
+          "goto": "c1_hiddenroom",
           "nav": true,
           "nav_text": "‹ 返回",
           "blocked": "还有关键的事情没有查清。"
@@ -6014,8 +6026,6 @@
     "c1_clock>c1_bedroom": "我循着刚才走过的路返回。",
     "c1_clock>c1_rainhall": "停钟之后，门外的雨声沿同一条走廊传来。我走向旧钟旁半开的门。",
     "c1_rainhall>c1_hiddenroom": "我推开旧钟旁的内门，看到门后那幅布帘。",
-    "c1_hiddenroom>c1_truth": "我拉开帘子，在同一张桌上摆开已经记下的几份证据。",
-    "c1_truth>c1_farewell": "我带着讣告的真相，沿旧钟旁的走廊回到起居室。",
     "c1_farewell>c1_returnpath": "她选择留在空椅旁。我穿过两件雨衣所在的门廊，走出小屋。",
     "c1_returnpath>c1_exitframe": "我沿原田埂越过已经修好的旧桥，经过风车，回到麦田入口。",
     "c1_exitframe>c1_realstudio": "画框中的暖光逐渐清晰。跨过木框的一刻，夜风变成画室里的静默。",
@@ -6023,10 +6033,10 @@
     "c1_realinn>c1_realstudio": "我沿旧街返回十七号画室。画作仍在原来的木架上。",
     "c1_rainhall>c1_clock": "我沿刚才走过的路返回，已留下的线索仍然存在。",
     "c1_hiddenroom>c1_rainhall": "我沿刚才走过的路返回，已留下的线索仍然存在。",
-    "c1_truth>c1_hiddenroom": "我沿刚才走过的路返回，已留下的线索仍然存在。",
-    "c1_farewell>c1_truth": "我沿刚才走过的路返回，已留下的线索仍然存在。",
     "c1_returnpath>c1_farewell": "我沿刚才走过的路返回，已留下的线索仍然存在。",
-    "c1_exitframe>c1_returnpath": "我沿刚才走过的路返回，已留下的线索仍然存在。"
+    "c1_exitframe>c1_returnpath": "我沿刚才走过的路返回，已留下的线索仍然存在。",
+    "c1_hiddenroom>c1_farewell": "我带着讣告的真相，沿旧钟旁的走廊回到起居室。",
+    "c1_farewell>c1_hiddenroom": "我沿刚才走过的路回到帘后的桌旁。"
   },
-  "rules_version": "1.3.1"
+  "rules_version": "1.3.2"
 }

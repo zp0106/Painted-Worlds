@@ -1,8 +1,8 @@
 ; Godot 4.8
 config_version=5
 [application]
-config/name="绘境解谜 · V1.3.1"
-config/version="1.3.1"
+config/name="绘境解谜 · V1.3.2"
+config/version="1.3.2"
 config/icon="res://assets/app_icon.svg"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="绘境解谜 · V0.1"

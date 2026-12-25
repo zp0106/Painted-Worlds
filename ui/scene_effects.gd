@@ -72,9 +72,8 @@ func _draw():
 			var y=250.0-fposmod(t*5.0+i*6.0,26.)
 			draw_arc(Vector2(x,y),6.0,-2.0,1.0,8,Color(.95,.88,.72,.12),1.4,true)
 
-	if scene in ["c1_hiddenroom","c1_truth"] and flags.has("c1_lamp_lit"):
-		# The truth view is literally a 1.25x crop of the same illuminated desk.
-		if scene=="c1_truth":draw_set_transform(Vector2(-200,-140),0,Vector2.ONE*1.25)
+	if scene=="c1_hiddenroom" and flags.has("c1_lamp_lit"):
+		# One physical lamp at the same camera position for the whole sequence.
 		for i in range(9):
 			draw_circle(Vector2(397,290),12+i*11,Color(.99,.73,.33,(.025+.005*sin(t*2.1))*(9-i)/4.0))
 		var tip=Vector2(397+sin(t*3.4)*1.5,291.0)

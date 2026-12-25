@@ -2,6 +2,7 @@
 Versioned packs, stable official engine, bundled music, resilient startup."""
 from pathlib import Path
 import sys,json,shutil,re,hashlib
+from pack_chunks import create as create_chunks
 root=Path(sys.argv[1]);stem=sys.argv[2];version=sys.argv[3]
 src=root/(stem+'.html');html=src.read_text()
 # Same unmodified Godot 4.8 official engine bytes as V0.2. Retain existing
@@ -11,6 +12,16 @@ expected=hashlib.sha256((root/(stem+".wasm")).read_bytes()).hexdigest()
 for suffix in [".wasm",".js",".audio.worklet.js",".audio.position.worklet.js"]:
  old=root/(stem+suffix);new=root/(engine+suffix)
  if old!=new:shutil.move(old,new)
+manifest=create_chunks(root/(stem+".pck"),root/"chunks")
+cache_source=Path(__file__).with_name("resource_cache.js")
+cache_script="resource-cache-"+hashlib.sha256(cache_source.read_bytes()).hexdigest()[:12]+".js"
+shutil.copy(cache_source,root/cache_script)
+runtime="painted-worlds-engine-4.8-"+expected[:12]
+game="painted-worlds-game-"+version
+engine_files=[engine+x for x in [".wasm",".js",".audio.worklet.js",".audio.position.worklet.js"]]
+game_files=[p.name for p in root.iterdir() if p.name.startswith(stem+'.')]+["audio/prologue.ogg","apple-touch-icon.png",cache_script,"manifest.webmanifest","pack-manifest.json"]
+config=dict(runtime=runtime,game=game,engine=engine_files,assets=game_files,manifest=manifest,cacheScript=cache_script)
+(root/"pack-manifest.json").write_text(json.dumps(manifest,separators=(",",":")))
 html=html.replace('lang="en"','lang="zh-CN"').replace('width=device-width, user-scalable=no, initial-scale=1.0','width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no')
 html=html.replace('src="'+stem+'.js"','src="'+engine+'.js"')
 html=html.replace('"executable":"'+stem+'"','"executable":"'+engine+'","mainPack":"'+stem+'.pck"').replace('"'+stem+'.wasm"','"'+engine+'.wasm"')
@@ -114,8 +125,23 @@ window.pwFullscreen=function(){const el=document.documentElement;const fn=el.req
 const pwWorkerURL=new URL('./sw.js?v='+PW_SW_VERSION,document.baseURI).href;
 window.pwCurrentWorker=()=>('serviceWorker' in navigator)&&navigator.serviceWorker.controller?.scriptURL===pwWorkerURL;
 window.pwWarmRequested=false;
+window.pwCacheConfig=Object.assign(PW_CACHE_CONFIG,{root:new URL('./',document.baseURI).href});
+const pwNetwork=window.fetch.bind(window);
+// First-load controller races no longer bypass durable CacheStorage.
+window.fetch=(input,init)=>{
+ const cfg=window.pwCacheConfig;
+ if(!window.PWResourceCache||window.pwCurrentWorker())return pwNetwork(input,init);
+ const request=input instanceof Request?input:new Request(new URL(input,document.baseURI),init);
+ if(!PWResourceCache.target(request,cfg))return pwNetwork(input,init);
+ return PWResourceCache.get(request,cfg,arg=>pwNetwork(arg),{report:(loaded,total,wire)=>window.pwStartup?.cacheProgress(loaded,total,wire)});
+};
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{
+ if(e.data?.type==='PW_CACHE_PROGRESS')window.pwStartup?.cacheProgress(e.data.loaded,e.data.total,e.data.wire);
+});
 window.pwWarmCache=()=>{
- if(window.pwWarmRequested&&window.pwCurrentWorker())navigator.serviceWorker.controller.postMessage('CACHE_SHELL');
+ if(!window.pwWarmRequested)return;
+ if(window.pwCurrentWorker())navigator.serviceWorker.controller.postMessage('CACHE_SHELL');
+ else if(window.PWResourceCache)PWResourceCache.cleanup(window.pwCacheConfig).catch(()=>{});
 };
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('controllerchange',window.pwWarmCache);
 window.pwCacheReady=(async()=>{if(!('serviceWorker' in navigator))return;
@@ -123,13 +149,13 @@ window.pwCacheReady=(async()=>{if(!('serviceWorker' in navigator))return;
   await navigator.serviceWorker.register(pwWorkerURL,{updateViaCache:'none'});
   await navigator.serviceWorker.ready;
   if(!window.pwCurrentWorker())await new Promise(resolve=>{
-   navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true});setTimeout(resolve,650);
+   navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true});setTimeout(resolve,1800);
   });
   window.pwWarmCache();
  }catch(e){}
 })();
 </script>'''
-html=html.replace('</head>',head.replace('PW_SW_VERSION',json.dumps(version))+'\n</head>')
+html=html.replace('</head>',('<script src="'+cache_script+'"></script>'+head.replace('PW_SW_VERSION',json.dumps(version)).replace('PW_CACHE_CONFIG',json.dumps(config,separators=(",",":"))))+'\n</head>')
 html=html.replace('<body>','<body><div id="pw-viewport-recovery" role="status" aria-live="polite" hidden>系统横屏尺寸尚未恢复。请转为竖屏，再转回横屏；无需退出或清除存档。</div><div id="pw-install-guide" hidden><section role="dialog" aria-labelledby="pw-guide-title"><h1 id="pw-guide-title">让画面填满屏幕</h1><p>想体验更沉浸的横屏？在 iPhone 上可将游戏作为独立网页 App 打开。</p><ol><li>在 Safari 打开当前网址。</li><li>点分享，选择添加到主屏幕。</li><li>如有「作为网页 App 打开」选项，请打开；随后从桌面图标进入。</li></ol><p>这不是安装要求，也可以直接试玩。</p><button id="pw-guide-skip" type="button">直接试玩</button></section></div>')
 html=html.replace('<div id="status">','<div id="status"><div id="pw-loading">绘境解谜<small>正在准备游戏程序…</small></div><button id="pw-startup-retry" type="button" hidden>重新加载（保留存档）</button>')
 boot="""<script>
@@ -156,6 +182,7 @@ window.pwStartup=(()=>{
     this.phase(total>0&&current>=total?'资源下载完成，正在初始化引擎…':
        total>0&&current>0?'正在下载资源 '+Math.min(99,Math.floor(current*100/total))+'%…':'正在下载资源…');
   },
+  cacheProgress(loaded,total,wire){this.phase('正在准备游戏资源 '+Math.floor(loaded*100/total)+'%（本次已下载 '+(wire/1000000).toFixed(1)+' MB）');},
   fail(){clearInterval(timer);phase='启动失败，请重新加载。';render();showRetry();},
   done(){done=true;clearInterval(timer);window.pwWarmRequested=true;window.pwWarmCache();
     Promise.resolve(window.pwCacheReady).then(window.pwWarmCache).catch(()=>{});}
@@ -170,7 +197,7 @@ html=html.replace('console.error(err);','console.error(err);\n\t\twindow.pwStart
 html=html.replace("setStatusMode('hidden');","window.pwStartup.done();\n\t\t\tsetStatusMode('hidden');")
 html=html.replace("'onProgress': function (current, total) {","'onProgress': function (current, total) {\n\t\t\t\twindow.pwStartup.progress(current,total);")
 html=html.replace('(function () {','(async function () {',1)
-html=html.replace("setStatusMode('progress');\n\t\tengine.startGame({","setStatusMode('progress');\n\t\twindow.pwStartup.phase('正在下载资源…');\n\t\tif(!window.pwCurrentWorker())await Promise.race([window.pwCacheReady,new Promise(resolve=>setTimeout(resolve,850))]);\n\t\tengine.startGame({")
+html=html.replace("setStatusMode('progress');\n\t\tengine.startGame({","setStatusMode('progress');\n\t\twindow.pwStartup.phase('正在下载资源…');\n\t\tif(!window.pwCurrentWorker())await Promise.race([window.pwCacheReady,new Promise(resolve=>setTimeout(resolve,2000))]);\n\t\tengine.startGame({")
 (root/'index.html').write_text(html)
 if src.name!='index.html':src.unlink()
 (root/'audio').mkdir(exist_ok=True)
@@ -181,67 +208,49 @@ html=html.replace(stem+'.apple-touch-icon.png','apple-touch-icon.png')
 (root/'index.html').write_text(html)
 icons=[{"src":"apple-touch-icon.png","sizes":"180x180","type":"image/png"},{"src":stem+".icon.png","sizes":"256x256","type":"image/png"}]
 (root/'manifest.webmanifest').write_text(json.dumps(dict(id='./',name='绘境解谜',short_name='绘境解谜',start_url='./',scope='./',display='standalone',orientation='landscape',background_color='#182535',theme_color='#182535',icons=icons),ensure_ascii=False))
-engine_files=[engine+x for x in [".wasm",".js",".audio.worklet.js",".audio.position.worklet.js"]]
-game_files=[p.name for p in root.iterdir() if p.name.startswith(stem+'.')]+["audio/prologue.ogg","apple-touch-icon.png"]
-sw=r'''const RUNTIME="painted-worlds-engine-4.8-"+ENGINE_HASH;
-const GAME="painted-worlds-game-"+VERSION;
-const ENGINE=ENGINE_FILES;
-const ASSETS=GAME_FILES;
-const root=new URL("./",self.location.href);
-const absolute=name=>new URL(name,root).href;
-const inflight=new Map();
-const pendingStores=new Map();
+sw=r'''importScripts("./"+SW_SCRIPT);
+const cfg=Object.assign(SW_CONFIG,{root:new URL("./",self.location.href).href});
+const absolute=name=>new URL(name,cfg.root).href;
+const network=request=>fetch(request);
 self.addEventListener("install",e=>e.waitUntil(self.skipWaiting()));
 self.addEventListener("activate",e=>e.waitUntil(self.clients.claim()));
-// Cache the small shell after the page obtains a controller; do not hold
-// engine startup hostage to additional network requests or copying old WASM.
 self.addEventListener("message",e=>{
  if(e.data!=="CACHE_SHELL")return;
  e.waitUntil((async()=>{
-  const cache=await caches.open(GAME);
-  const runtime=await caches.open(RUNTIME);
-  const script=ENGINE.find(f=>f.endsWith(".js")&&!f.includes(".audio."));
-  const pack=ASSETS.find(f=>f.endsWith(".pck"));
-  const warm=async(name,bucket,allowOld)=>{
-    if(!name)return;
-    const key=absolute(name);
-    if(pendingStores.has(key))await pendingStores.get(key);
-    if(await bucket.match(key))return;
-    if(allowOld){const hit=await caches.match(key);if(hit){await bucket.put(key,hit);return;}}
-    // The asset already downloaded before the controller changed may have
-    // populated HTTP cache. Only backfill missing entries, never redownload a hit.
-    const r=await fetch(key,{cache:"force-cache"});
-    if(r.ok)await bucket.put(key,r);
-  };
-  await Promise.allSettled([
-    ...["index.html","manifest.webmanifest"].map(async f=>{let r=await fetch(absolute(f),{cache:"reload"});if(r.ok)await cache.put(absolute(f),r);}),
-    warm(script,runtime,true),warm(pack,cache,false)
-  ]);
+  // Successful page-side or worker-side downloads are already in the same
+  // buckets. Backfill only the small shell; never re-fetch the large pack.
+  const cache=await caches.open(cfg.game);
+  await Promise.allSettled(["index.html","manifest.webmanifest",cfg.cacheScript].map(async f=>{
+   if(await cache.match(absolute(f)))return;
+   const r=await fetch(absolute(f),{cache:"force-cache"});if(r.ok)await cache.put(absolute(f),r);
+  }));
+  await PWResourceCache.cleanup(cfg);
  })());
 });
-async function immutable(request,bucket,event){
- const c=await caches.open(bucket);const key=new URL(request.url);key.search="";
- if(pendingStores.has(key.href))await pendingStores.get(key.href);
- const hit=await c.match(key.href);if(hit)return hit;
- function store(response){
-  const saved=c.put(key.href,response.clone()).catch(()=>{}).finally(()=>pendingStores.delete(key.href));
-  pendingStores.set(key.href,saved);event.waitUntil(saved);
- }
- const old=await caches.match(key.href);if(old&&bucket===RUNTIME){store(old);return old;}
- // Deduplicate simultaneous cold requests; track actual pending cache writes
- // so the post-start backfill does not compete with the same streaming download.
- if(!inflight.has(key.href))inflight.set(key.href,(async()=>{let r=await fetch(request);if(r.ok)store(r);return r;})().finally(()=>inflight.delete(key.href)));
- return (await inflight.get(key.href)).clone();
-}
 self.addEventListener("fetch",e=>{
- const u=new URL(e.request.url);if(e.request.method!=="GET"||u.origin!==root.origin||!u.href.startsWith(root.href))return;
- const name=u.pathname.slice(root.pathname.length);
+ const u=new URL(e.request.url);if(e.request.method!=="GET"||u.origin!==new URL(cfg.root).origin||!u.pathname.startsWith(new URL(cfg.root).pathname))return;
  if(e.request.mode==="navigate"){
- e.respondWith((async()=>{const c=await caches.open(GAME);try{const r=await fetch(e.request,{cache:"no-cache"});if(r.ok)await c.put(absolute("index.html"),r.clone());return r;}catch(err){const hit=await c.match(absolute("index.html"));if(hit)return hit;throw err;}})());return;}
- if(ENGINE.includes(name))e.respondWith(immutable(e.request,RUNTIME,e));
- else if(ASSETS.includes(name))e.respondWith(immutable(e.request,GAME,e));
+  e.respondWith((async()=>{
+   const bucket=await caches.open(cfg.game),key=absolute("index.html"),cached=await bucket.match(key);
+   const refresh=fetch(e.request,{cache:"no-cache"}).then(async r=>{
+    if(r.ok){const html=await r.clone().text();if(html.includes(cfg.manifest.name))await bucket.put(key,r.clone());}
+    return r;
+   }).catch(()=>null);
+   e.waitUntil(refresh);
+   const live=await Promise.race([refresh,new Promise(resolve=>setTimeout(()=>resolve(null),2500))]);
+   if(live?.ok)return live;if(cached)return cached;
+   const later=await refresh;if(later)return later;
+   return new Response("网络暂不可用，且没有已保存的游戏。",{status:503});
+  })());return;
+ }
+ if(PWResourceCache.target(e.request,cfg)){
+  e.respondWith(PWResourceCache.get(e.request,cfg,network,{
+   keepAlive:p=>e.waitUntil(p),
+   report:(loaded,total,wire)=>{if(e.clientId)self.clients.get(e.clientId).then(c=>c?.postMessage({type:"PW_CACHE_PROGRESS",loaded,total,wire})).catch(()=>{})}
+  }));
+ }
 });
 '''
-sw=sw.replace("ENGINE_HASH",json.dumps(expected[:12])).replace("VERSION",json.dumps(version)).replace("ENGINE_FILES",json.dumps(engine_files)).replace("GAME_FILES",json.dumps(game_files))
-(root/'sw.js').write_text(sw)
-(root/'version.json').write_text(json.dumps({'version':version,'engine_sha256':expected},ensure_ascii=False))
+sw=sw.replace("SW_SCRIPT",json.dumps(cache_script)).replace("SW_CONFIG",json.dumps(config,separators=(",",":")))
+(root/"sw.js").write_text(sw)
+(root/"version.json").write_text(json.dumps({'version':version,'engine_sha256':expected,'pack_sha256':manifest['hash'],'pack_chunks':len(manifest['chunks'])},ensure_ascii=False))

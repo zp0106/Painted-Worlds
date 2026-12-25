@@ -6,7 +6,7 @@ func check(n:String,ok:bool):
 func _initialize():call_deferred("run")
 func run():
  var s=load("res://core/story_state.gd").new();s.setup("res://content/mvp.json")
- check("42 principal scenes plus one windmill interior",s.data.scenes.size()==43)
+ check("41 principal scenes plus one windmill interior",s.data.scenes.size()==42)
  if not s.data.scenes.has("c1_entry"):quit(1);return
  s.scene="crossing";s.inventory=["letter","glass","old_photo"];s.flags=["cross_voice_seen","cross_mark_seen"]
  check("natural prologue to chapter one",s.act("cross").ok and s.scene=="c1_entry" and s.flags.has("prologue_complete"))
@@ -26,7 +26,7 @@ func run():
  s.act("bridge_board");s.act("bridge_wedge");check("wedge acquired once",s.has_item("wood_wedge"));s.act("bridge_wedge");check("one wedge",s.inventory.count("wood_wedge")==1)
  s.select("wood_wedge");s.act("bridge_board");check("bridge fixed and temporary wedge retired",s.flags.has("c1_bridge_fixed") and not s.has_item("wood_wedge"))
  s.act("bridge_tracks");check("path reached",s.act("to_path").ok and s.scene=="c1_path")
- s.act("path_shadow");s.act("path_warm");s.select("mill_note")
+ s.act("path_shadow");s.act("path_warm")
  check("track choice opens an evidence puzzle",s.act("real_track").get("kind")=="puzzle")
  var t=load("res://core/puzzle_registry.gd").model("trail_deduction")
  check("unsupported track choice rejected",not s.complete_puzzle("trail_deduction",t.initial("trail_deduction")).ok and not s.act("to_house").ok)

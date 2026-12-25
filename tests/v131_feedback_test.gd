@@ -10,7 +10,7 @@ func check(ok:bool, msg:String):
 func run():
  var s=S.new();s.setup("res://content/mvp.json")
  var g=GM.new();var e=g.build(s.data)
- check(e.size()==43 and g.failure.is_empty(),"full route "+g.failure)
+ check(e.size()==42 and g.failure.is_empty(),"full route "+g.failure)
  for i in 4:
   var perms=[[0,1,2,3],[2,0,3,1],[3,2,1,0],[1,3,0,2]]
   check(M.check("postmark",{"pieces":perms[i],"turns":[i,i,i,i]}),"complete postmark rotation "+str(i))
@@ -31,10 +31,10 @@ func run():
   s.restore(e.c1_hiddenroom);s.act("hidden_curtain");s.combine_pair("wet_notice","blotter");s.act("hidden_matches");s.select("matchbox");s.act("hidden_lamp")
   check(not s.act("hidden_lamp").text.contains("没有燃烧"),"lit lamp observation reflects status")
   s.select("dry_notice");check(s.act("hidden_lamp").ok and s.flags.has("c1_words_found"),"user screenshot route: selected dry letter on lit lamp")
-  check(s.act("to_truth").ok,"blocked route now continues")
+  check(s.act("truth").get("kind","")=="puzzle","blocked route now continues")
  var old=s.snapshot();old.rules_version="1.3";old.scene="c1_hiddenroom";old.inventory=["letter","old_photo","dry_notice"];old.archived=["glass","blotter","wet_notice","matchbox"];old.flags=["c1_curtain_open","c1_lamp_lit","c1_notice_dried","c1_rain_letter","c1_rain_print","c1_timetable_proven","c1_photo_matched","ring_found"]
  check(s.restore(old),"existing blocked V1.3 save survives migration")
- s.select("dry_notice");check(s.act("hidden_lamp").ok and s.flags.has("c1_words_found") and s.act("to_truth").ok,"old stuck checkpoint immediately resumes to evidence")
+ s.select("dry_notice");check(s.act("hidden_lamp").ok and s.flags.has("c1_words_found") and s.act("truth").get("kind","")=="puzzle","old stuck checkpoint immediately resumes to evidence")
  var physical_count=0
  for sid in s.data.scenes:
   for h in s.data.scenes[sid].hotspots:
