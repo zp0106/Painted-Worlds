@@ -31,5 +31,5 @@ func _initialize():
 			if a.has("goto"):
 				edges+=1
 				check("transition "+scene_id+">"+str(a.goto),not s.transition_text(scene_id,a.goto).is_empty())
-	check("12 scenes include the original six",s.data.scenes.size()==12 and edges>=22)
+	check("12 scenes include the original six",s.data.scenes.size()>=12 and edges>=22)
 	print("V07 failures ",fails);quit(1 if fails else 0)

@@ -5,8 +5,8 @@ func check(n:String,ok:bool):
 	if not ok:failures+=1
 func _initialize():
 	var s=load("res://core/story_state.gd").new();s.setup("res://content/mvp.json")
-	check("12 scenes present",s.data.scenes.size()==12)
-	if s.data.scenes.size()!=12:quit(1);return
+	check("12 scenes present",s.data.scenes.size()>=12)
+	if s.data.scenes.size()<12:quit(1);return
 	var old={"schema":1,"scene":"painting","flags":["complete","painting_ready","studio_open","pigment_seen","deposit","studies_seen"],"inventory":["letter","glass"],"archived":["key","card"],"sequence":[]}
 	check("old completed MVP can resume",s.restore(old) and s.act("window").ok and s.scene=="threshold")
 	check("threshold cannot skip observations",not s.act("return_frame").ok)

@@ -2,7 +2,7 @@ from pathlib import Path
 import os,http.server,threading
 from functools import partial
 from playwright.sync_api import sync_playwright
-ROOT=Path(__file__).resolve().parents[2];WEB=ROOT/'painted-worlds-v08-web'
+ROOT=Path(__file__).resolve().parents[2];WEB=ROOT/'painted-worlds-v09-web'
 class Handler(http.server.SimpleHTTPRequestHandler):
  def log_message(self,*a):pass
 server=http.server.ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(WEB)))
@@ -15,7 +15,7 @@ try:
   ctx=b.new_context(user_agent=ua,viewport={'width':844,'height':390},has_touch=True,is_mobile=True)
   page=ctx.new_page();page.goto(url,wait_until='domcontentloaded')
   assert page.locator('#pw-install-guide').is_visible()
-  out=Path(os.environ.get('QA_OUT','/tmp'));out.mkdir(parents=True,exist_ok=True);page.screenshot(path=str(out/'pw08-ios-guide.png'))
+  out=Path(os.environ.get('QA_OUT','/tmp'));out.mkdir(parents=True,exist_ok=True);page.screenshot(path=str(out/'pw09-ios-guide.png'))
   page.locator('#pw-guide-skip').click()
   assert not page.locator('#pw-install-guide').is_visible()
   page.reload(wait_until='domcontentloaded')

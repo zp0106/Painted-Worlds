@@ -24,11 +24,12 @@ func _render():
 	P.label(root_panel,"自行选择两件物品",Vector2(250,10),Vector2(445,35),22)
 	var strip=ScrollContainer.new();strip.position=Vector2(20,60);strip.size=Vector2(680,82);strip.vertical_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;root_panel.add_child(strip)
 	var row=HBoxContainer.new();row.add_theme_constant_override("separation",12);strip.add_child(row)
+	var compact:bool=model.inventory.size()==5
 	for obj in model.inventory:
 		var id:String=obj
-		var b=Button.new();b.custom_minimum_size=Vector2(152,68);b.add_theme_stylebox_override("normal",P.style(Color("#4c4b3be9") if picked.has(id) else Color("#192835ed"),P.GOLD if picked.has(id) else Color("#9e8052"),8,2 if picked.has(id) else 1));row.add_child(b)
-		P.texture(b,_tex(id),Vector2(5,5),Vector2(62,56))
-		var label=P.label(b,model.data.items[id].name,Vector2(72,3),Vector2(77,60),19);label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		var b=Button.new();b.custom_minimum_size=Vector2(124 if compact else 152,68);b.add_theme_stylebox_override("normal",P.style(Color("#4c4b3be9") if picked.has(id) else Color("#192835ed"),P.GOLD if picked.has(id) else Color("#9e8052"),8,2 if picked.has(id) else 1));row.add_child(b)
+		P.texture(b,_tex(id),Vector2(5,5),Vector2(48 if compact else 62,56))
+		var label=P.label(b,model.data.items[id].name,Vector2(53 if compact else 72,3),Vector2(69 if compact else 77,60),19);label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 		b.pressed.connect(_pick.bind(id))
 	if outcome.get("ok",false):
 		var reveal:String=outcome.get("reveal_item","")

@@ -154,7 +154,9 @@ func act(id: String) -> Dictionary:
 		selected = ""
 	var msg: String = action.get("text",current().get("intro",""))
 	if action.get("remember",false):_remember("action:"+id,action.label,msg)
-	return _result(true,msg)
+	var result=_result(true,msg)
+	if action.has("feedback"):result["feedback"]=action.feedback
+	return result
 func _dialogue(action: Dictionary) -> Dictionary:
 	var item_lines: Dictionary = action.get("item_dialogue", {})
 	if item_lines.has(selected):

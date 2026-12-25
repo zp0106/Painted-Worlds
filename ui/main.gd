@@ -13,6 +13,7 @@ const Mechanisms=preload("res://ui/mechanism_view.gd")
 const Notes=preload("res://ui/notebook.gd")
 const Inspector=preload("res://ui/item_inspector.gd")
 const SafeView=preload("res://ui/safe_view.gd")
+const TitleScreen=preload("res://ui/title_screen.gd")
 const BASE=Vector2(1000,560)
 var state=State.new()
 var scene_layer:Control
@@ -36,10 +37,12 @@ var current_notice:=""
 var notice_seq:=0
 var scene_origin:=Vector2.ZERO
 var scene_scale:=1.0
+var title_screen:Control
+var has_save:=false
 func _ready():
 	var t=Theme.new();t.default_font=load("res://font/NotoSerifSC_subset.otf");t.default_font_size=23;theme=t
 	state.setup("res://content/mvp.json")
-	SaveStore.load_into(state)
+	has_save=SaveStore.load_into(state)
 	audio=Audio.new();add_child(audio);audio.setup(state.data.get("audio",{}))
 	# The expanded canvas preserves the original art geometry. Reflected outer art
 	# fills additional aspect-ratio space while all puzzle objects remain in frame.
@@ -63,6 +66,44 @@ func _ready():
 	_render()
 	if state.flags.has("complete") and state.scene=="painting": _say("画中的声音仍在等待。",false)
 	else: _say(state.notice,false)
+	_show_title()
+func _show_title():
+	_close_modal();notice_panel.hide();npc.stop()
+	if is_instance_valid(title_screen):title_screen.queue_free()
+	title_screen=TitleScreen.new();add_child(title_screen);title_screen.setup(size,has_save,SafeView.read(size))
+	title_screen.begin_new.connect(_new_game)
+	title_screen.resume.connect(_resume_game)
+	title_screen.options.connect(_title_settings)
+func _new_game():
+	if has_save:
+		var d=ConfirmationDialog.new();d.title="开始新游戏";d.dialog_text="覆盖现有存档，从车站重新开始？";d.ok_button_text="开始新游戏";d.cancel_button_text="取消";add_child(d)
+		d.confirmed.connect(func():d.queue_free();_start_game())
+		d.canceled.connect(d.queue_free);d.popup_centered()
+	else:_start_game()
+func _start_game():
+	state.reset();has_save=SaveStore.save(state);_enter_game(true)
+func _resume_game():
+	if has_save:_enter_game(false)
+func _enter_game(fresh:bool):
+	if busy:return
+	busy=true;audio.activate();_close_modal();_render()
+	var cover=title_screen;title_screen=null
+	if is_instance_valid(cover):
+		var tw=create_tween();tw.tween_property(cover,"modulate:a",0.0,.85);await tw.finished;cover.queue_free()
+	if fresh:
+		var bridge=Transition.new();add_child(bridge)
+		await bridge.begin(size,"深秋，列车驶入无人迎接的站台。我手里只有一封委托信。")
+		await bridge.finish()
+	_say(state.current().get("intro",state.notice),false);busy=false
+	if state.scene=="crossing" and state.flags.has("prologue_complete"):_checkpoint()
+func _title_settings():
+	_close_modal();_open_modal();var at=(size-Vector2(540,305))/2
+	P.panel(modal,at,Vector2(540,305),Color("#1b2934"),P.GOLD)
+	var l=P.label(modal,"设置",at+Vector2(15,10),Vector2(510,44),27,P.GOLD);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	P.button(modal,"音乐："+("开" if audio.music_on else "关"),at+Vector2(25,75),Vector2(235,48)).pressed.connect(func():audio.toggle_music();_title_settings())
+	P.button(modal,"音效："+("开" if audio.effects_on else "关"),at+Vector2(280,75),Vector2(235,48)).pressed.connect(func():audio.toggle_effects();_title_settings())
+	P.button(modal,"全屏",at+Vector2(150,140),Vector2(240,48)).pressed.connect(func():SafeView.fullscreen())
+	P.button(modal,"返回主菜单",at+Vector2(150,229),Vector2(240,48)).pressed.connect(_close_modal)
 func clear(parent:Node):
 	for child in parent.get_children(): parent.remove_child(child);child.queue_free()
 func _layout():
@@ -110,9 +151,11 @@ func _layout():
 	var notice_y=maxf(10.0,float(safe.t)+7.0) if state.scene!="painting" else size.y-92-float(safe.b)
 	var notice_width=520.0 if state.scene=="painting" else 690.0
 	notice_panel.size.x=notice_width;notice_label.size.x=notice_width-34
+	notice_panel.size.y=100 if current_notice.contains("\n") else 75;notice_label.size.y=notice_panel.size.y-9
 	notice_panel.position=Vector2((size.x-notice_width)/2,notice_y)
 	if is_instance_valid(modal):
 		modal.position=Vector2.ZERO;modal.size=size
+	if is_instance_valid(title_screen):title_screen.setup(size,has_save,safe)
 func _mark_text(value:String,pos:Vector2,dim:Vector2,fs:=24):
 	var p=P.panel(marks,pos,dim,Color("#77624b"),Color("#d2ab73"),3)
 	var l=P.label(p,value,Vector2.ZERO,dim,fs,P.PALE);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
@@ -151,6 +194,7 @@ func _render():
 		else:
 			P.panel(marks,Vector2(797,394),Vector2(39,13),Color("#765f3e"),P.GOLD,4)
 	for object in s.get("hotspots",[]):
+		if object.has("visible_when") and not state.flags.has(object.visible_when):continue
 		var id:String=object.id
 		var r:Array=object.rect
 		var b=P.button(hotspots,"",Vector2(r[0],r[1]),Vector2(r[2],r[3]))
@@ -161,7 +205,7 @@ func _render():
 		b.add_theme_stylebox_override("focus",P.style(Color(0,0,0,0),Color(P.GOLD,.6),5,1))
 		if object.get("nav",false):
 			b.text=object.get("nav_text","‹ 返回" if id.begins_with("back") else "旧街 ›")
-			b.add_theme_stylebox_override("normal",P.style(Color("#302c27dc"),Color("#b89665")))
+			b.add_theme_stylebox_override("normal",P.style(Color("#405346ed") if state.flags.has(object.get("unlocked_flag","")) else Color("#302c27dc"),Color("#e3c17e") if state.flags.has(object.get("unlocked_flag","")) else Color("#b89665")))
 		elif hints:
 			b.text=object.label;b.add_theme_stylebox_override("normal",P.style(Color("#182839aa"),P.GOLD))
 		b.pressed.connect(_click.bind(id,Vector2(r[0]+r[2]/2.0,r[1]+r[3]/2.0)))
@@ -173,6 +217,7 @@ func _say(value:String,temporary:=true,person:=""):
 	notice_seq+=1
 	var stamp=notice_seq
 	notice_label.text=value
+	notice_panel.size.y=100 if value.contains("\n") else 75;notice_label.size.y=notice_panel.size.y-9
 	notice_panel.visible=not value.is_empty()
 	if temporary:
 		await get_tree().create_timer(clampf(value.length()*.11,3.5,8.5)).timeout
@@ -194,7 +239,7 @@ func _click(id:String,pos:Vector2):
 	hints=false
 	var previous=state.scene;var item=state.selected;var old_inv=state.inventory.duplicate()
 	var result:Dictionary=state.act(id)
-	SaveStore.save(state)
+	has_save=SaveStore.save(state) or has_save
 	if result.ok:
 		audio.action(id)
 		if not item.is_empty() and item!=state.selected:
@@ -251,10 +296,13 @@ func _click(id:String,pos:Vector2):
 			result.text=state.current().get("intro",result.text)
 
 	_render()
+	var feedback:String=result.get("feedback","")
+	if result.ok and not item.is_empty() and item!=state.selected and previous==state.scene and feedback.is_empty():
+		feedback="道具已使用 · "+str(state.data.items[item].name)+("仍保留" if state.has_item(item) else "已安放")
 	var prefix={"missing_clue":"线索不足","missing_item":"未选道具","wrong_item":"道具不匹配","wrong_order":"顺序不符","wrong_target":"目标不符"}.get(result.get("kind",""),"")
-	_say((str(prefix)+" · " if not str(prefix).is_empty() else "")+result.text,true,id if state.current().get("npc_profiles",{}).has(id) else "")
+	_say((str(prefix)+" · " if not str(prefix).is_empty() else "")+result.text+("\n"+feedback if not feedback.is_empty() and not result.text.contains(feedback) else ""),true,id if state.current().get("npc_profiles",{}).has(id) else "")
 	busy=false
-	if state.scene=="lamp_repair" and state.flags.has("prologue_12_complete") and id=="lamp_test":
+	if state.scene=="crossing" and state.flags.has("prologue_complete") and id=="cross":
 		_checkpoint()
 func _open_modal():
 	if is_instance_valid(modal):modal.queue_free()
@@ -291,7 +339,7 @@ func _menu():
 	_open_modal()
 	var at=(size-Vector2(540,370))/2
 	P.panel(modal,at,Vector2(540,370),Color("#1b2934"),P.GOLD)
-	var l=P.label(modal,"绘境解谜 · V0.8",at+Vector2(15,10),Vector2(510,44),27,P.GOLD);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	var l=P.label(modal,"绘境解谜 · V0.9",at+Vector2(15,10),Vector2(510,44),27,P.GOLD);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	P.button(modal,"查看提示",at+Vector2(25,65),Vector2(235,48)).pressed.connect(func():
 		_close_modal();hints=true;_render();_say(state.current().hint,false))
 	P.button(modal,"操作说明",at+Vector2(280,65),Vector2(235,48)).pressed.connect(func():
@@ -304,7 +352,8 @@ func _menu():
 		elif bool(safe.ios):_say("已进入独立网页 App，横屏可使用全部游戏区域。",true)
 		else:SafeView.fullscreen())
 	P.button(modal,"重新开始",at+Vector2(280,182),Vector2(235,48)).pressed.connect(_confirm_reset)
-	P.button(modal,"继续探索",at+Vector2(150,300),Vector2(240,48)).pressed.connect(_close_modal)
+	P.button(modal,"返回主菜单",at+Vector2(25,248),Vector2(235,44)).pressed.connect(_show_title)
+	P.button(modal,"继续探索",at+Vector2(280,248),Vector2(235,44)).pressed.connect(_close_modal)
 func _confirm_reset():
 	_close_modal()
 	var d=ConfirmationDialog.new();d.title="重新开始";d.dialog_text="清除当前试玩进度，返回车站？";d.ok_button_text="重新开始";d.cancel_button_text="取消";add_child(d)
@@ -313,9 +362,10 @@ func _confirm_reset():
 func _checkpoint():
 	notice_panel.hide()
 	_open_modal()
-	var at=(size-Vector2(630,250))/2
-	P.panel(modal,at,Vector2(630,250),Color("#12202dee"),P.GOLD)
-	var l=P.label(modal,"「这盏灯，还记得什么？」",at+Vector2(20,24),Vector2(590,55),32,P.GOLD);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
-	l=P.label(modal,"巷口的缺角月牙在灯光下显现。",at+Vector2(20,89),Vector2(590,44),24);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
-	l=P.label(modal,"序章 · 待续",at+Vector2(20,147),Vector2(590,36),22,P.GOLD);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
-	P.button(modal,"继续调查",at+Vector2(215,192),Vector2(200,42)).pressed.connect(_close_modal)
+	var at=(size-Vector2(660,280))/2
+	P.panel(modal,at,Vector2(660,280),Color("#12202dee"),P.GOLD)
+	var l=P.label(modal,"序章 · 完",at+Vector2(20,22),Vector2(620,54),34,P.GOLD);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	l=P.label(modal,"我握紧来信，跨过那道门槛。",at+Vector2(20,88),Vector2(620,42),24);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	l=P.label(modal,"第一章《麦田尽头的月光》待续",at+Vector2(20,143),Vector2(620,42),22,P.GOLD);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	P.button(modal,"返回主菜单",at+Vector2(122,211),Vector2(190,45)).pressed.connect(_show_title)
+	P.button(modal,"回看线索",at+Vector2(348,211),Vector2(190,45)).pressed.connect(_close_modal)

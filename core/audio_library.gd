@@ -18,7 +18,10 @@ func setup(data:Dictionary):
 		music_on=prefs.get_value("audio","music",true)
 		effects_on=prefs.get_value("audio","effects",true)
 func activate(chapter:="prologue"):
-	if not music_on or loading or (started and chapter==requested_chapter):return
+	if not music_on or loading:return
+	if started and chapter==requested_chapter:
+		if music.stream and not music.playing:music.play()
+		return
 	requested_chapter=chapter
 	var filename:String=config.get("music",{}).get(chapter,"")
 	if filename.is_empty():return

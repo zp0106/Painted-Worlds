@@ -32,20 +32,26 @@ func _rebuild():
 func _row(parent:Control,list:Array,y:float,archived:bool):
 	if list.is_empty():
 		P.label(parent,"暂无",Vector2(24,y+17),Vector2(650,36),22);return
-	# The pilot owns at most four items. Future chapters can page this group.
+	# Reuse the same cards within a horizontal scroller when more than four items.
+	if list.size()>5:
+		var scroll=ScrollContainer.new();scroll.position=Vector2(22,y);scroll.size=Vector2(676,108 if not archived else 78);scroll.vertical_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;parent.add_child(scroll)
+		var content=Control.new();content.custom_minimum_size=Vector2(list.size()*170,102 if not archived else 65);scroll.add_child(content)
+		parent=content;y=0
 	for i in list.size():
 		var id:String=list[i]
-		var x=22+i*170
-		var b=P.button(parent,"",Vector2(x,y),Vector2(150,65))
+		var compact:=list.size()==5
+		var width:=130.0 if compact else 150.0
+		var x=(0 if parent.get_parent() is ScrollContainer else 22)+i*(135 if compact else 170)
+		var b=P.button(parent,"",Vector2(x,y),Vector2(width,65))
 		if id==selected:b.add_theme_stylebox_override("normal",P.style(Color("#4c4b3be9"),P.GOLD,7,2))
-		P.texture(b,item_icon(id),Vector2(6,5),Vector2(63,53))
-		var label=P.label(b,data[id].name,Vector2(69,0),Vector2(79,63),19)
+		P.texture(b,item_icon(id),Vector2(6,5),Vector2(48 if compact else 63,53))
+		var label=P.label(b,data[id].name,Vector2(54 if compact else 69,0),Vector2(width-(57 if compact else 71),63),19)
 		label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 		b.pressed.connect(func():
 			if archived:inspect.emit(id)
 			else:choose.emit(id))
 		if not archived:
-			P.button(parent,"查看",Vector2(x,y+70),Vector2(150,32),19).pressed.connect(func():inspect.emit(id))
+			P.button(parent,"查看",Vector2(x,y+70),Vector2(width,32),19).pressed.connect(func():inspect.emit(id))
 func populate(parent:Control,viewport:Vector2):
 	var at=(viewport-DRAWER)/2
 	var panel=P.panel(parent,at,DRAWER,Color("#1b2934"),P.GOLD)

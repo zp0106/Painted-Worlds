@@ -95,6 +95,30 @@
       "back": "lamp_lens",
       "back_description": "背面沾着细灰，边缘仍可用。",
       "archive_visible": false
+    },
+    "brass_ring": {
+      "name": "缺角铜环",
+      "symbol": "环",
+      "description": "环边有一处缺口，像是用来卡住薄片。",
+      "back": "brass_ring",
+      "back_description": "环边有一处缺口，像是用来卡住薄片。",
+      "archive_visible": false
+    },
+    "mirror_plate": {
+      "name": "反光片",
+      "symbol": "片",
+      "description": "薄反光片侧边有凹槽，与某个固定件相合。",
+      "back": "mirror_plate",
+      "back_description": "薄反光片侧边有凹槽，与某个固定件相合。",
+      "archive_visible": false
+    },
+    "optical_reflector": {
+      "name": "反光装置",
+      "symbol": "镜",
+      "description": "铜环稳稳扣住反光片，可以把灯光引到暗处。",
+      "back": "optical_reflector",
+      "back_description": "铜环稳稳扣住反光片，可以把灯光引到暗处。",
+      "archive_visible": false
     }
   },
   "scenes": {
@@ -1093,24 +1117,24 @@
       ]
     },
     "desk": {
-      "title": "09  画室案桌 · 无名自画像",
+      "title": "09  画室案桌 · 无名习作",
       "art": "desk.jpg",
-      "intro": "桌上压着一幅没有签名的自画像。",
-      "hint": "看看铜印和来信的细节，再调查自画像与便笺。",
+      "intro": "桌上压着一幅没有署名的习作。",
+      "hint": "看看铜印和来信的细节，再调查习作与便笺。",
       "location": "十七号画室案桌",
       "purpose": "寻找旧照片和印章之间的关系",
-      "visual_anchors": "倒扣画像、空签名、旧墨水、便笺",
+      "visual_anchors": "空椅画、旧帽、绷带、蒙尘镜面、空签名、便笺",
       "hotspots": [
         {
           "id": "portrait",
-          "label": "无名自画像",
+          "label": "无名习作",
           "rect": [
             85,
             82,
             310,
             321
           ],
-          "text": "耳侧的绷带、眼下的暗影……画家的名字被擦掉了。为什么我觉得熟悉？",
+          "text": "一把空椅，扶手上搭着旧绷带，帽子仍在椅背。画作者的名字被擦掉了。为什么我觉得熟悉？",
           "flags": [
             "portrait_seen"
           ],
@@ -1221,12 +1245,13 @@
             250,
             220
           ],
-          "text": "玛拉在门旁看了很久：「这张桌子我认得……但坐在另一边的人是谁？」她垂下眼睛。",
+          "text": "玛拉在门旁看了很久：「这张桌子我认得……但坐在另一边的人是谁？」她垂下眼睛。照片已收回，可以继续调查。",
           "item": "old_photo",
           "flags": [
             "photo_shown"
           ],
-          "remember": true
+          "remember": true,
+          "feedback": "玛拉已看过照片 · 照片仍保留"
         },
         {
           "id": "to_florist",
@@ -1244,7 +1269,8 @@
           "requires": [
             "photo_shown"
           ],
-          "blocked": "还需要调查这里的线索。"
+          "blocked": "还需要调查这里的线索。",
+          "unlocked_flag": "photo_shown"
         },
         {
           "id": "back_desk",
@@ -1610,6 +1636,26 @@
           "goto": "florist",
           "nav": true,
           "nav_text": "‹ 回花店"
+        },
+        {
+          "id": "to_lane",
+          "label": "巷口 ›",
+          "rect": [
+            782,
+            478,
+            178,
+            52
+          ],
+          "text": "",
+          "goto": "lane",
+          "nav": true,
+          "nav_text": "巷口 ›",
+          "requires": [
+            "prologue_12_complete"
+          ],
+          "blocked": "还需要调查这里的线索。",
+          "unlocked_flag": "prologue_12_complete",
+          "visible_when": "prologue_12_complete"
         }
       ],
       "guide_points": [
@@ -1672,6 +1718,801 @@
         }
       ],
       "continuation": "prologue_13"
+    },
+    "lane": {
+      "title": "13  窄巷 · 光中的刻痕",
+      "art": "lane.jpg",
+      "intro": "路灯在石墙上拉出一道暖光。潮湿的石板反复向同一扇门延伸。",
+      "hint": "看看墙上的浮雕；褪色深处也许需要另一种光。",
+      "location": "旧街路灯照亮的窄巷",
+      "purpose": "辨认画室后门标记，取得铜环",
+      "visual_anchors": "路灯光束、三枚风化印记、石墙暗格",
+      "hotspots": [
+        {
+          "id": "relief",
+          "label": "风化浮雕",
+          "rect": [
+            64,
+            85,
+            325,
+            57
+          ],
+          "text": "浮雕上有三枚印记。最浅的刻痕被风雨吞没。",
+          "flags": [
+            "relief_seen"
+          ],
+          "remember": true
+        },
+        {
+          "id": "relief_light",
+          "label": "褪色石墙",
+          "rect": [
+            70,
+            145,
+            305,
+            190
+          ],
+          "text": "蓝玻璃在灯下显出左缘缺了一角的月牙。",
+          "item": "glass",
+          "requires": [
+            "relief_seen"
+          ],
+          "flags": [
+            "relief_revealed"
+          ],
+          "remember": true,
+          "feedback": "石墙刻痕已显现 · 蓝玻璃仍保留"
+        },
+        {
+          "id": "relief_star",
+          "label": "星形石扣",
+          "rect": [
+            468,
+            220,
+            110,
+            115
+          ],
+          "text": "石扣没有反应。",
+          "requires": [
+            "relief_revealed"
+          ],
+          "wrong": true
+        },
+        {
+          "id": "relief_moon",
+          "label": "缺角月牙石扣",
+          "rect": [
+            624,
+            220,
+            110,
+            115
+          ],
+          "text": "石扣松动，里面是一只带缺口的黄铜环。",
+          "requires": [
+            "relief_revealed"
+          ],
+          "flags": [
+            "ring_found"
+          ],
+          "gain": [
+            "brass_ring"
+          ],
+          "once": "ring_found",
+          "repeat": "暗格已经查看。",
+          "remember": true
+        },
+        {
+          "id": "relief_iris",
+          "label": "鸢尾石扣",
+          "rect": [
+            780,
+            220,
+            110,
+            115
+          ],
+          "text": "石扣没有反应。",
+          "requires": [
+            "relief_revealed"
+          ],
+          "wrong": true
+        },
+        {
+          "id": "to_tools",
+          "label": "画室后门 ›",
+          "rect": [
+            782,
+            478,
+            178,
+            52
+          ],
+          "text": "",
+          "goto": "tools",
+          "nav": true,
+          "nav_text": "画室后门 ›",
+          "requires": [
+            "ring_found"
+          ],
+          "blocked": "还需要调查这里的线索。"
+        },
+        {
+          "id": "back_lamp_repair",
+          "label": "‹ 回路灯",
+          "rect": [
+            25,
+            420,
+            155,
+            54
+          ],
+          "text": "",
+          "goto": "lamp_repair",
+          "nav": true,
+          "nav_text": "‹ 回路灯",
+          "requires": [],
+          "blocked": "还需要调查这里的线索。"
+        }
+      ],
+      "guide_points": [
+        [
+          215,
+          215,
+          10
+        ],
+        [
+          680,
+          277,
+          9
+        ]
+      ],
+      "state_overlays": [
+        {
+          "flag": "relief_revealed",
+          "icon": "moon_mark",
+          "rect": [
+            146,
+            133,
+            150,
+            150
+          ]
+        },
+        {
+          "flag": "ring_found",
+          "rect": [
+            638,
+            246,
+            83,
+            63
+          ],
+          "fill": "#212b2d",
+          "border": "#ab9164"
+        }
+      ]
+    },
+    "tools": {
+      "title": "14  工具间 · 迟到的修复",
+      "art": "tools.jpg",
+      "intro": "后门没有锁。雨从屋檐滴落，一张维修记录压在工作台上。",
+      "hint": "看工作记录和抽屉边缘，再想想手上的铜环。",
+      "location": "十七号画室后方工具间",
+      "purpose": "获得反光片，理解旧装置",
+      "visual_anchors": "旧记录、卡口轮廓、薄抽屉、空挂架",
+      "hotspots": [
+        {
+          "id": "tool_record",
+          "label": "维修记录",
+          "rect": [
+            85,
+            100,
+            325,
+            228
+          ],
+          "text": "维修记录：铜环缺口与反光片凹槽大小相合。工具已经很久没有主人。",
+          "flags": [
+            "tool_record_seen"
+          ],
+          "remember": true
+        },
+        {
+          "id": "tool_drawer",
+          "label": "浅抽屉",
+          "rect": [
+            540,
+            260,
+            350,
+            115
+          ],
+          "text": "抽屉里还躺着一片反光片。",
+          "requires": [
+            "tool_record_seen"
+          ],
+          "flags": [
+            "plate_found"
+          ],
+          "gain": [
+            "mirror_plate"
+          ],
+          "once": "plate_found",
+          "repeat": "抽屉已经空了。",
+          "remember": true
+        },
+        {
+          "id": "to_optics",
+          "label": "试灯工作台 ›",
+          "rect": [
+            782,
+            478,
+            178,
+            52
+          ],
+          "text": "",
+          "goto": "optics",
+          "nav": true,
+          "nav_text": "试灯工作台 ›",
+          "requires": [
+            "plate_found",
+            "combined:reflector_build"
+          ],
+          "blocked": "还需要调查这里的线索。"
+        },
+        {
+          "id": "back_lane",
+          "label": "‹ 回窄巷",
+          "rect": [
+            25,
+            420,
+            155,
+            54
+          ],
+          "text": "",
+          "goto": "lane",
+          "nav": true,
+          "nav_text": "‹ 回窄巷",
+          "requires": [],
+          "blocked": "还需要调查这里的线索。"
+        }
+      ],
+      "guide_points": [
+        [
+          248,
+          212,
+          9
+        ],
+        [
+          713,
+          316,
+          9
+        ]
+      ],
+      "state_overlays": [
+        {
+          "flag": "plate_found",
+          "rect": [
+            552,
+            274,
+            326,
+            85
+          ],
+          "fill": "#2a2f31",
+          "border": "#977954"
+        }
+      ]
+    },
+    "optics": {
+      "title": "15  灯台 · 被藏起来的光",
+      "art": "optics.jpg",
+      "intro": "桌上的灯还能亮。有人曾把一束光偏折到画布的背面。",
+      "hint": "观察灯台图示，装上能反光的组件，调整光束方向。",
+      "location": "画室后方光学工作台",
+      "purpose": "用组合后的反光装置找到被遮去的光迹",
+      "visual_anchors": "灯罩、反射槽、旋转刻线、东侧纸面",
+      "hotspots": [
+        {
+          "id": "optics_diagram",
+          "label": "光路草图",
+          "rect": [
+            77,
+            104,
+            230,
+            221
+          ],
+          "text": "草图中光从左侧射来，反射光向右。旧主人似乎研究过一扇不会亮的窗。",
+          "flags": [
+            "optics_diagram"
+          ],
+          "remember": true
+        },
+        {
+          "id": "optics_mount",
+          "label": "反光支座",
+          "rect": [
+            360,
+            142,
+            185,
+            200
+          ],
+          "text": "反光装置卡进支座，还可以取走。",
+          "item": "optical_reflector",
+          "requires": [
+            "optics_diagram"
+          ],
+          "flags": [
+            "reflector_mounted"
+          ],
+          "feedback": "反光装置安装成功 · 仍可使用",
+          "remember": true
+        },
+        {
+          "id": "optics_rotate",
+          "label": "方向转盘",
+          "rect": [
+            580,
+            180,
+            140,
+            140
+          ],
+          "text": "",
+          "requires": [
+            "reflector_mounted"
+          ],
+          "mechanism": {
+            "group": "optics_angle",
+            "slot": "axis",
+            "states": 4
+          }
+        },
+        {
+          "id": "optics_test",
+          "label": "试光",
+          "rect": [
+            766,
+            354,
+            170,
+            80
+          ],
+          "text": "一束光投向右侧纸面，显出一扇暗窗的轮廓。反光装置已收回。",
+          "requires": [
+            "reflector_mounted",
+            "optics_diagram"
+          ],
+          "check_mechanism": {
+            "group": "optics_angle",
+            "target": {
+              "axis": 1
+            }
+          },
+          "flags": [
+            "optics_aligned"
+          ],
+          "once": "optics_aligned",
+          "repeat": "光迹仍指向右侧的暗窗。",
+          "remember": true
+        },
+        {
+          "id": "to_studies",
+          "label": "旧习作 ›",
+          "rect": [
+            782,
+            478,
+            178,
+            52
+          ],
+          "text": "",
+          "goto": "studies",
+          "nav": true,
+          "nav_text": "旧习作 ›",
+          "requires": [
+            "optics_aligned"
+          ],
+          "blocked": "还需要调查这里的线索。"
+        },
+        {
+          "id": "back_tools",
+          "label": "‹ 回工具间",
+          "rect": [
+            25,
+            420,
+            155,
+            54
+          ],
+          "text": "",
+          "goto": "tools",
+          "nav": true,
+          "nav_text": "‹ 回工具间",
+          "requires": [],
+          "blocked": "还需要调查这里的线索。"
+        }
+      ],
+      "guide_points": [
+        [
+          185,
+          211,
+          8
+        ],
+        [
+          450,
+          241,
+          9
+        ],
+        [
+          650,
+          250,
+          8
+        ]
+      ],
+      "mechanism_visuals": [
+        {
+          "group": "optics_angle",
+          "slot": "axis",
+          "center": [
+            650,
+            250
+          ],
+          "radius": 49
+        }
+      ],
+      "state_overlays": [
+        {
+          "flag": "reflector_mounted",
+          "icon": "optical_reflector",
+          "rect": [
+            376,
+            160,
+            154,
+            160
+          ]
+        },
+        {
+          "flag": "optics_aligned",
+          "glow": [
+            852,
+            240,
+            85
+          ]
+        }
+      ]
+    },
+    "studies": {
+      "title": "16  旧习作 · 两扇窗口",
+      "art": "studies.jpg",
+      "intro": "两张画稿是同一间屋子。一扇窗仿佛从来没有亮过。",
+      "hint": "观察两幅习作，把试灯留下的光迹与其中一幅对照。",
+      "location": "十七号画室旧习作墙",
+      "purpose": "辨别正确窗户，找到画框的真实入口",
+      "visual_anchors": "两幅同构窗户习作、不同光影、画架",
+      "hotspots": [
+        {
+          "id": "study_left",
+          "label": "左幅习作",
+          "rect": [
+            90,
+            83,
+            365,
+            310
+          ],
+          "text": "左幅画的左窗是暗的，右窗透着光。",
+          "flags": [
+            "study_left_seen"
+          ],
+          "remember": true
+        },
+        {
+          "id": "study_right",
+          "label": "右幅习作",
+          "rect": [
+            545,
+            83,
+            365,
+            310
+          ],
+          "text": "右幅画里，左窗亮着，右窗却是一团深色。",
+          "flags": [
+            "study_right_seen"
+          ],
+          "remember": true
+        },
+        {
+          "id": "study_match_left",
+          "label": "选择左幅",
+          "rect": [
+            190,
+            402,
+            165,
+            60
+          ],
+          "text": "这幅与刚才灯光留下的暗窗轮廓并不一致。",
+          "requires": [
+            "study_left_seen",
+            "study_right_seen"
+          ],
+          "wrong": true
+        },
+        {
+          "id": "study_match_right",
+          "label": "选择右幅",
+          "rect": [
+            644,
+            402,
+            165,
+            60
+          ],
+          "text": "右幅暗窗的位置与投影吻合。真正的通道不是先前亮着的窗。",
+          "requires": [
+            "study_left_seen",
+            "study_right_seen",
+            "optics_aligned"
+          ],
+          "flags": [
+            "study_match"
+          ],
+          "remember": true
+        },
+        {
+          "id": "to_portal",
+          "label": "回到画框 ›",
+          "rect": [
+            782,
+            478,
+            178,
+            52
+          ],
+          "text": "",
+          "goto": "portal",
+          "nav": true,
+          "nav_text": "回到画框 ›",
+          "requires": [
+            "study_match"
+          ],
+          "blocked": "还需要调查这里的线索。"
+        },
+        {
+          "id": "back_optics",
+          "label": "‹ 回灯台",
+          "rect": [
+            25,
+            420,
+            155,
+            54
+          ],
+          "text": "",
+          "goto": "optics",
+          "nav": true,
+          "nav_text": "‹ 回灯台",
+          "requires": [],
+          "blocked": "还需要调查这里的线索。"
+        }
+      ],
+      "guide_points": [
+        [
+          274,
+          243,
+          9
+        ],
+        [
+          732,
+          243,
+          9
+        ]
+      ],
+      "state_overlays": [
+        {
+          "flag": "study_match",
+          "rect": [
+            651,
+            415,
+            153,
+            30
+          ],
+          "fill": "#546151",
+          "border": "#d0ab70"
+        }
+      ]
+    },
+    "portal": {
+      "title": "17  画框 · 不曾亮过的窗",
+      "art": "portal.jpg",
+      "intro": "画框里的麦浪在轻轻颤动。左边的窗亮着，右边始终无光。",
+      "hint": "带着从灯台取得的反光装置，对照习作中的暗窗。",
+      "location": "十七号画室真正的画框",
+      "purpose": "点亮暗窗，使画中入口现形",
+      "visual_anchors": "空画框、双窗、灯光、麦浪",
+      "hotspots": [
+        {
+          "id": "bright_window",
+          "label": "亮窗",
+          "rect": [
+            290,
+            170,
+            170,
+            190
+          ],
+          "text": "那是最初听见声音的窗，光只是投影。",
+          "remember": true
+        },
+        {
+          "id": "dark_window",
+          "label": "暗窗",
+          "rect": [
+            565,
+            170,
+            170,
+            190
+          ],
+          "text": "反光装置的光束落在暗窗里。画布第一次像水一样泛起波纹。",
+          "item": "optical_reflector",
+          "requires": [
+            "study_match",
+            "optics_aligned"
+          ],
+          "flags": [
+            "portal_open"
+          ],
+          "retire": [
+            "optical_reflector"
+          ],
+          "once": "portal_open",
+          "repeat": "暗窗已经点亮。",
+          "remember": true,
+          "feedback": "暗窗已开启 · 反光装置已安放"
+        },
+        {
+          "id": "to_crossing",
+          "label": "走向窗后的光 ›",
+          "rect": [
+            782,
+            478,
+            178,
+            52
+          ],
+          "text": "",
+          "goto": "crossing",
+          "nav": true,
+          "nav_text": "走向窗后的光 ›",
+          "requires": [
+            "portal_open"
+          ],
+          "blocked": "还需要调查这里的线索。"
+        },
+        {
+          "id": "back_studies",
+          "label": "‹ 回习作",
+          "rect": [
+            25,
+            420,
+            155,
+            54
+          ],
+          "text": "",
+          "goto": "studies",
+          "nav": true,
+          "nav_text": "‹ 回习作",
+          "requires": [],
+          "blocked": "还需要调查这里的线索。"
+        }
+      ],
+      "guide_points": [
+        [
+          378,
+          265,
+          10
+        ],
+        [
+          648,
+          265,
+          10
+        ]
+      ],
+      "state_overlays": [
+        {
+          "flag": "portal_open",
+          "glow": [
+            650,
+            265,
+            124
+          ]
+        }
+      ]
+    },
+    "crossing": {
+      "title": "18  门槛 · 麦田尽头",
+      "art": "crossing.jpg",
+      "intro": "这一次，我听见风穿过木板。空气里有潮湿的麦草味。",
+      "hint": "先听声音，再查看门槛上的痕迹。",
+      "location": "画框与画中世界之间门槛",
+      "purpose": "完成序章，开始真实的画中旅程",
+      "visual_anchors": "空门、暖光、缺角月牙、遥远麦田",
+      "hotspots": [
+        {
+          "id": "cross_voice",
+          "label": "门中的声音",
+          "rect": [
+            382,
+            108,
+            250,
+            260
+          ],
+          "text": "「你终于回来了。」她还是没有解释怎么认得我。",
+          "flags": [
+            "cross_voice_seen"
+          ],
+          "remember": true
+        },
+        {
+          "id": "cross_mark",
+          "label": "门槛的月牙",
+          "rect": [
+            395,
+            401,
+            210,
+            78
+          ],
+          "text": "门槛下的月牙与信封印记一样缺了一角。风从画中吹来。",
+          "flags": [
+            "cross_mark_seen"
+          ],
+          "remember": true
+        },
+        {
+          "id": "cross",
+          "label": "走进画中",
+          "rect": [
+            773,
+            478,
+            190,
+            52
+          ],
+          "text": "我握紧来信，跨过那道门槛。序章结束，第一章《麦田尽头的月光》将从这里开始。",
+          "flags": [
+            "prologue_complete"
+          ],
+          "requires": [
+            "cross_voice_seen",
+            "cross_mark_seen"
+          ],
+          "nav": true,
+          "nav_text": "跨入画中 ›",
+          "once": "prologue_complete",
+          "repeat": "序章已经结束。",
+          "remember": true
+        },
+        {
+          "id": "back_portal",
+          "label": "‹ 回画框",
+          "rect": [
+            25,
+            420,
+            155,
+            54
+          ],
+          "text": "",
+          "goto": "portal",
+          "nav": true,
+          "nav_text": "‹ 回画框",
+          "requires": [],
+          "blocked": "还需要调查这里的线索。"
+        }
+      ],
+      "guide_points": [
+        [
+          503,
+          228,
+          10
+        ],
+        [
+          500,
+          436,
+          8
+        ]
+      ],
+      "continuation": "chapter_1",
+      "state_overlays": [
+        {
+          "flag": "prologue_complete",
+          "glow": [
+            505,
+            233,
+            145
+          ]
+        }
+      ]
     }
   },
   "audio": {
@@ -1688,7 +2529,10 @@
       "photo_right": "paper",
       "old_photo": "paper",
       "repair_key": "key",
-      "lamp_lens": "glass"
+      "lamp_lens": "glass",
+      "brass_ring": "key",
+      "mirror_plate": "glass",
+      "optical_reflector": "glass"
     },
     "actions": {
       "box_left": "wood",
@@ -1703,7 +2547,14 @@
       "flower_iris": "key",
       "box_lock": "wood",
       "lens_mount": "glass",
-      "lamp_test": "wood"
+      "lamp_test": "wood",
+      "relief_light": "glass",
+      "relief_moon": "wood",
+      "tool_drawer": "wood",
+      "optics_mount": "glass",
+      "optics_test": "glass",
+      "dark_window": "glass",
+      "cross": "wood"
     }
   },
   "combinations": [
@@ -1772,6 +2623,29 @@
       ],
       "text": "纸边吻合。一片光遮住了照片里另一人的脸。",
       "journal": "旧照片中，两个座位曾有人坐过。背面有旧街花店的鸢尾标记。"
+    },
+    {
+      "id": "reflector_build",
+      "items": [
+        "brass_ring",
+        "mirror_plate"
+      ],
+      "requires": [
+        "tool_record_seen"
+      ],
+      "flags": [
+        "reflector_built"
+      ],
+      "once": true,
+      "consume": [
+        "brass_ring",
+        "mirror_plate"
+      ],
+      "gain": [
+        "optical_reflector"
+      ],
+      "text": "铜环与反光片严丝合缝，成为便携反光装置。",
+      "journal": "维修记录与反光装置的缺角相符。"
     }
   ],
   "transitions": {
@@ -1796,6 +2670,18 @@
     "album>florist": "旧照片背面的鸢尾花标志在街角重现。花店门口坐着一位老人。",
     "florist>album": "我沿街回到鸢尾旅店，壁炉的火依旧很小。",
     "florist>lamp_repair": "赫尔曼望向街尽头那盏熄灭的灯。我带着钥匙走过去。",
-    "lamp_repair>florist": "我回到檐下，老人还在望着那条街。"
+    "lamp_repair>florist": "我回到檐下，老人还在望着那条街。",
+    "lamp_repair>lane": "灯光越过街角，把一枚缺角月牙投在湿漉漉的墙上。我沿着它走去。",
+    "lane>lamp_repair": "我沿着湿石板返回灯下，赫尔曼还站在远处。",
+    "lane>tools": "石扣移开后，一道旧门缝显露出来。我推门走进工具间。",
+    "tools>lane": "我回到窄巷，石墙还留有那道光。",
+    "tools>optics": "铜环和反光片重新合在一起。我走向工作台，灯还在等着。",
+    "optics>tools": "我回到工具间，工作记录仍压在桌边。",
+    "optics>studies": "反光把一道暗窗轮廓投在纸面。我循着那道线，来到两张习作前。",
+    "studies>optics": "我返回灯台，确认光束的来处。",
+    "studies>portal": "两张习作终于有了区别。我拿着反光装置，回到最初的画框。",
+    "portal>studies": "我又查看两张习作，没有认错窗户。",
+    "portal>crossing": "暗窗缓慢点亮，画框不再像一块木板。风和麦草的气息从另一侧传来。",
+    "crossing>portal": "我暂时退回画框外，窗仍亮着。"
   }
 }
