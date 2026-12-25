@@ -30,7 +30,11 @@ def run(name,w,h,mobile):
    v=page.evaluate(READ);return v['data'] if v else {}
   def expect_scene(id):
    assert state().get('scene')==id,(name,'scene',id,state().get('scene'));snap(id);print(name,id,flush=True)
-  def flag(v):assert v in state().get('flags',[]),(name,'missing flag',v,state().get('scene'))
+  def flag(v):
+   for _ in range(20):
+    if v in state().get('flags',[]):return
+    page.wait_for_timeout(250)
+   raise AssertionError((name,'missing flag',v,state().get('scene'),state().get('puzzle_progress',{})))
   def go(x,y,scene):tap(x,y,4200);expect_scene(scene)
   tx=min(max(W*.67,16),W-360);ty=max(12,(H-328)/2)
   def title_continue():tap(tx+170,ty+219,1600,False)
