@@ -34,7 +34,8 @@ func run():
     s.restore(saved)
    # Recreate the legitimate observed prerequisites from solved run, but remove
    # the solved flags/token and puzzle data. Check launch itself cannot award flags.
-   s.restore(gm.solved[scene].duplicate(true));s.scene=scene
+   s.restore((entrances[scene] if action.has("item") else gm.solved[scene]).duplicate(true));s.scene=scene
+   if action.has("item"):s.select(action.item)
    for flag in action.get("flags",[]):s.flags.erase(flag)
    s.flags.erase("puzzle_complete:"+id);s.puzzle_progress.erase(id)
    var before=s.flags.duplicate()
@@ -45,10 +46,11 @@ func run():
    check(s.update_puzzle(id,partial),"partial state accepted "+id)
    var roundtrip=s.snapshot()
    check(s.restore(roundtrip) and s.puzzle_progress.get(id)==partial,"partial save roundtrip "+id)
+   if action.has("item"):s.select(action.item)
    check(not s.complete_puzzle(id,partial).ok and not s.flags.has("puzzle_complete:"+id),"incorrect solution rejected "+id)
    check(s.complete_puzzle(id,model.solution(id)).ok and s.flags.has("puzzle_complete:"+id),"correct solution validated "+id)
    for flag in action.get("flags",[]):check(s.flags.has(flag),"awards real flag "+str(flag))
- check(count==6,"six principal puzzles across both released batches")
+ check(count==9,"nine principal puzzles across the released scenes")
  for id in ["testimony","sight","rainflow","shadow"]:check(not Registry.known(id),"reserve mechanism not active "+id)
  s.reset();check(s.puzzle_progress.is_empty(),"new game resets puzzle state")
  quit(failures)

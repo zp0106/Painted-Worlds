@@ -254,6 +254,14 @@ func _render():
 			P.panel(marks,Vector2(748,386),Vector2(49,23),Color("#765f3e"),P.GOLD,4)
 		else:
 			P.panel(marks,Vector2(797,394),Vector2(39,13),Color("#765f3e"),P.GOLD,4)
+	# Small collectible props placed on genuine scene surfaces. The background
+	# painting is untouched; only the acquired prop disappears.
+	for prop in s.get("props",[]):
+		if prop.has("when") and not state.flags.has(prop.when):continue
+		if prop.has("unless") and state.flags.has(prop.unless):continue
+		var rr:Array=prop.rect
+		var icon=P.texture(marks,tray.item_icon(prop.item),Vector2(rr[0],rr[1]),Vector2(rr[2],rr[3]))
+		icon.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	for object in s.get("hotspots",[]):
 		if object.has("visible_when") and not state.flags.has(object.visible_when):continue
 		var id:String=object.id

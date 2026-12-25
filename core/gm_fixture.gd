@@ -15,17 +15,17 @@ func build(data:Dictionary)->Dictionary:
  var route=[
   ["station",["use:letter:lamp","map_iris"]],
   ["inn",["mara","cabinet"]],
-  ["cabinet",["ledger","box_left","street"]],
-  ["street",["use:glass:lamp_post","use:key:door17"]],
+  ["cabinet",["puzzle:deposit_deduction","street"]],
+  ["street",["lamp_post","use:key:door17"]],
   ["studio",["studies","pair:pigment_card","blue","gold","green","canvas"]],
   ["painting",["window"]],
   ["threshold",["window_voice","empty_chair","return_frame"]],
   ["frame_back",["wear_marks","latch_a","latch_b","latch_b","latch_b","latch_c","latch_c","frame_open","to_desk"]],
   ["desk",["portrait","pair:seal_letter","desk_note","to_album"]],
-  ["album",["use:photo_left:album","pair:photo_join","use:old_photo:show_mara","to_florist"]],
+  ["album",["puzzleuse:photo_fragment:photo_left","use:old_photo:show_mara","to_florist"]],
   ["florist",["herman","use:old_photo:herman","flower_receipt","inspect:old_photo:back","flower_iris","to_lamp"]],
   ["lamp_repair",["use:repair_key:box_lock","use:lamp_lens:lens_mount","reflector_mark","reflector","reflector","lamp_test","to_lane"]],
-  ["lane",["relief","use:glass:relief","relief_moon","to_tools"]],
+  ["lane",["relief","relief_moon","to_tools"]],
   ["tools",["tool_record","tool_drawer","pair:reflector_build","to_optics"]],
   ["optics",["optics_diagram","use:optical_reflector:optics_mount","optics_rotate","optics_test","to_studies"]],
   ["studies",["study_left","study_right","study_match_right"]],
@@ -37,7 +37,7 @@ func build(data:Dictionary)->Dictionary:
   ["c1_mill_inside",["inside_note","inside_rope","inside_hook","inside_brake","pair:mill_pull_build","use:mill_pull:inside_brake","inside_exit"]],
   ["c1_mill",["to_bridge"]],
   ["c1_bridge",["bridge_board","bridge_wedge","inspect:wood_wedge:front","use:wood_wedge:bridge_board","bridge_tracks","to_path"]],
-  ["c1_path",["path_moon","path_shadow","path_warm","real_track"]],
+  ["c1_path",["path_moon","path_shadow","path_warm","puzzle:trail_deduction","to_house"]],
   ["c1_house",["house_shoes","house_window","house_knock"]],
   ["c1_porch",["porch_coats","porch_mara","to_kitchen"]],
   ["c1_kitchen",["kitchen_table","kitchen_cups","kitchen_chair","inspect:old_photo:front","use:old_photo:kitchen_table","stage_done"]],
@@ -46,15 +46,15 @@ func build(data:Dictionary)->Dictionary:
   ["c1_pantry",["pantry_pages","puzzle:postmark","to_desk"]],
   ["c1_desk",["desk_ledger","puzzle:ledger","to_yard"]],
   ["c1_yard",["yard_well","yard_barrel","yard_cloth","to_workshop"]],
-  ["c1_workshop",["workshop_record","puzzle:workbench","to_bedroom"]],
-  ["c1_bedroom",["bedroom_window","to_clock"]],
+  ["c1_workshop",["workshop_record","workshop_driver","puzzle:workbench","to_bedroom"]],
+  ["c1_bedroom",["use:window_latch:bedroom_window","to_clock"]],
   ["c1_clock",["clock_note","puzzle:rainmemory","stage2_done"]],
   ["c1_rainhall",["rain_footprint","rain_envelope","to_hiddenroom"]],
-  ["c1_hiddenroom",["hidden_curtain","use:glass:hidden_paper","to_truth"]],
+  ["c1_hiddenroom",["hidden_curtain","pair:blot_notice","hidden_matches","use:matchbox:hidden_lamp","use:dry_notice:hidden_paper","to_truth"]],
   ["c1_truth",["truth_notes","puzzle:truth","to_farewell"]],
   ["c1_farewell",["farewell_mara","farewell_chair","to_returnpath"]],
-  ["c1_returnpath",["return_tracks","return_landmark","to_exitframe"]],
-  ["c1_exitframe",["use:glass:exit_glass","puzzle:exitlight","to_realstudio"]],
+  ["c1_returnpath",["to_exitframe"]],
+  ["c1_exitframe",["use:flat_driver:exit_glass","puzzle:exitlight","to_realstudio"]],
   ["c1_realstudio",["real_canvas","use:old_photo:real_compare","to_realinn"]],
   ["c1_realinn",["real_cups","use:old_photo:real_mara","chapter1_done"]]
  ]
@@ -77,7 +77,10 @@ func _step(op:String)->bool:
  if fields[0]=="optional":
   action=fields[1]
   if not work.current().hotspots.any(func(h):return h.id==action):return true
- elif fields[0]=="puzzle":
+ elif fields[0]=="puzzle" or fields[0]=="puzzleuse":
+  if fields[0]=="puzzleuse":
+   if not work.has_item(fields[2]):return false
+   work.selected=fields[2]
   var model=PuzzleRegistry.model(fields[1])
   if model==null:return false
   for hotspot in work.current().get("hotspots",[]):

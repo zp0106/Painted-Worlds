@@ -31,7 +31,8 @@ func run():
   for action in game.state.data.scenes[scene].get("hotspots",[]):
    if not action.has("puzzle_id"):continue
    var id:String=action.puzzle_id
-   game.state.restore(gm.solved[scene].duplicate(true));game.state.scene=scene
+   game.state.restore((fixtures[scene] if action.has("item") else gm.solved[scene]).duplicate(true));game.state.scene=scene
+   if action.has("item"):game.state.select(action.item)
    for flag in action.get("flags",[]):game.state.flags.erase(flag)
    game.state.flags.erase("puzzle_complete:"+id);game.state.puzzle_progress.erase(id)
    game._render();game._click(action.id,Vector2(500,280));await process_frame

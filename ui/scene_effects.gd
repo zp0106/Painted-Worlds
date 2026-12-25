@@ -25,7 +25,7 @@ func _draw():
 			draw_line(Vector2(x,y+17),Vector2(x+sway,y),Color(0.86,.69,.32,.44),1.8,true)
 		draw_circle(Vector2(616,336),16,Color(1,.79,.36,.035+.025*sin(t*2)))
 	if scene=="street" and flags.has("signs"):
-		draw_circle(Vector2(187,173),48,Color(.27,.64,.83,.12))
+		draw_circle(Vector2(187,173),48,Color(.98,.77,.36,.09))
 	if scene=="studio":
 		var positions={"blue":Vector2(180,447),"gold":Vector2(330,447),"green":Vector2(474,447)}
 		for id in positions:
@@ -72,6 +72,10 @@ func _draw():
 			var y=250.0-fposmod(t*5.0+i*6.0,26.)
 			draw_arc(Vector2(x,y),6.0,-2.0,1.0,8,Color(.95,.88,.72,.12),1.4,true)
 
+	if scene=="c1_hiddenroom" and flags.has("c1_lamp_lit"):
+		for i in range(9):
+			draw_circle(Vector2(397,290),12+i*11,Color(.99,.73,.33,(.025+.005*sin(t*2.1))*(9-i)/4.0))
+		draw_circle(Vector2(397,308),3.6,Color(.99,.87,.57,.8))
 	# Identical subtle light rhythm across interactable alternatives; not a solution hint.
 	for i in guide_points.size():
 		var g:Array=guide_points[i]

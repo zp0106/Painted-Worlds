@@ -24,7 +24,7 @@ func run():
   for h in sc.hotspots:
    var r:Array=h.rect
    check("inside canvas "+scene_id+"/"+h.id,r[0]>=0 and r[1]>=0 and r[0]+r[2]<=1000 and r[1]+r[3]<=560)
-  check("not auto revealing clues "+scene_id,sc.get("guide_points",[]).is_empty())
+  check("guides restricted to actual ground evidence "+scene_id,sc.get("guide_points",[]).is_empty() or scene_id in ["c1_path","c1_rainhall"])
  print("V092 design failures ",fail)
  quit(1 if fail else 0)
 func _initialize():call_deferred("run")

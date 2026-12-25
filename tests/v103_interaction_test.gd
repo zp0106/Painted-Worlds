@@ -15,12 +15,11 @@ func run():
  s.reset();s.scene="c1_bridge";s.inventory=["wood_wedge"];s.act("bridge_board");s.select("wood_wedge")
  check("wood wedge fits without inspection",s.act("bridge_board").ok and s.flags.has("c1_bridge_fixed") and not s.has_item("wood_wedge"))
  s.reset();s.inventory=["card","glass"]
- check("hidden pigment still needs actual back-side evidence",not s.combine_pair("card","glass").ok)
- s.inspect_item("card","back");check("pigment works after turning card",s.combine_pair("card","glass").ok)
+ check("pigment filter works directly",s.combine_pair("card","glass").ok)
+ check("pigment cannot be repeated",not s.combine_pair("card","glass").ok)
  s.reset();s.scene="c1_fork";s.flags=["c1_entry_tracks"]
  check("no false branch actions",not s.current().hotspots.any(func(h):return h.id in ["fork_left","fork_right","fork_left_route","fork_right_route"]))
- check("single road still requires actual footprint observation",not s.act("fork_center").ok)
- s.act("fork_tracks");check("matching actual tracks allows the route",s.act("fork_center").ok and s.scene=="c1_mill")
+ check("single road does not require repetitive footprint observation",s.act("fork_center").ok and s.scene=="c1_mill")
  s.scene="c1_fork";var old=s.snapshot();old.journal=[{"id":"action:fork_left","title":"旧路","text":"左路弯向疏林。"}]
  check("previously completed route stays traversable",s.restore(old) and s.act("fork_center").ok)
  check("obsolete branch note is removed",not s.journal.any(func(j):return j.id=="action:fork_left"))

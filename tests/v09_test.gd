@@ -12,14 +12,12 @@ func _initialize():
  check("old complete save usable",s.restore(old))
  check("old checkpoint leads onward",s.act("to_lane").ok and s.scene=="lane")
  if s.scene!="lane":quit(1);return
- check("moon gate needs clue",not s.act("relief_moon").ok)
- s.act("relief");s.select("glass");check("glass reveals relief",s.act("relief").ok)
+ check("existing light reveals relief",s.act("relief").ok and s.flags.has("relief_revealed"))
  check("wrong relief does not grant ring",not s.act("relief_star").ok and not s.has_item("brass_ring"))
  check("matching relief grants ring",s.act("relief_moon").ok and s.has_item("brass_ring"));s.act("relief_moon")
  check("no duplicate ring",s.inventory.count("brass_ring")==1)
  check("lane leads tools",s.act("to_tools").ok and s.scene=="tools")
- check("toolbox requires observation",not s.act("tool_drawer").ok)
- s.act("tool_record");check("mirror plate acquired",s.act("tool_drawer").ok and s.has_item("mirror_plate"))
+ s.act("tool_record");check("mirror plate acquired without compulsory reading",s.act("tool_drawer").ok and s.has_item("mirror_plate"))
  check("reflection combined",s.combine_pair("brass_ring","mirror_plate").ok and s.has_item("optical_reflector") and not s.has_item("brass_ring"))
  check("tool room exit",s.act("to_optics").ok and s.scene=="optics")
  s.act("optics_diagram");s.select("optical_reflector");check("reflector mounted",s.act("optics_mount").ok and s.has_item("optical_reflector"))
@@ -31,8 +29,7 @@ func _initialize():
  check("painting frame accessible",s.scene=="portal")
  s.select("optical_reflector");check("correct dark window lights",s.act("dark_window").ok and not s.has_item("optical_reflector"))
  check("natural threshold",s.act("to_crossing").ok and s.scene=="crossing")
- check("must listen before stepping through",not s.act("cross").ok)
- s.act("cross_voice");s.act("cross_mark");check("prologue complete",s.act("cross").ok and s.flags.has("prologue_complete"))
+ check("prologue complete without redundant gate",s.act("cross").ok and s.flags.has("prologue_complete"))
  check("complete save preserves progress",s.restore(s.snapshot()) and s.scene=="c1_entry" and s.flags.has("prologue_complete") and s.has_item("old_photo"))
  for scene_id in s.data.scenes:
   for a in s.data.scenes[scene_id].hotspots:

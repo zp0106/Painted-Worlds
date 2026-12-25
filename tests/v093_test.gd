@@ -27,9 +27,7 @@ func run():
  check("departed state persists after save restore",s.restore(s.snapshot()) and s.flags.has("mara_album_departed"))
  s.flags.erase("mara_album_departed");check("migrate previously completed photo dialogue",s.restore(s.snapshot()) and s.flags.has("mara_album_departed"))
  s.scene="studies";s.flags=["optics_aligned"]
- check("cannot blindly select right",not s.act("study_match_right").ok and s.scene=="studies")
- s.act("study_left");check("one observation still insufficient",not s.act("study_match_right").ok)
- s.act("study_right");check("wrong left remains blocked",not s.act("study_match_left").ok)
+ check("wrong left remains blocked without arbitrary observation gate",not s.act("study_match_left").ok and s.scene=="studies")
  check("correct right selects and advances",s.act("study_match_right").ok and s.flags.has("study_match") and s.scene=="portal")
  s.scene="studies";check("prior solved study save can continue",s.restore(s.snapshot()) and s.act("to_portal").ok and s.scene=="portal")
  s.scene="desk";s.flags=["portrait_seen"];s.journal=[{"id":"action:portrait","title":"无名习作","text":"旧的空椅描述"}]

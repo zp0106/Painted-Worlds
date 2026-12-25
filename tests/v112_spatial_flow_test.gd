@@ -22,6 +22,6 @@ func run():
  check(s.act("pantry_return_door").ok and s.scene=="c1_window" and s.current().art=="c1_window_clear.jpg","physical return doorway retains wiped glass")
  check(s.act("window_pantry_door").ok and s.scene=="c1_pantry","door supports return without repeating puzzle")
  s.restore(e.c1_bedroom.duplicate(true));check(find(s,"bedroom_window").rect[0]==570,"window hotspot follows model projection")
- check(s.act("bedroom_window").ok and s.current().art=="c1_bedroom_fixed.jpg","bedroom lighting and open window variant")
+ s.select("window_latch");check(s.act("bedroom_window").ok and s.current().art=="c1_bedroom_fixed.jpg","bedroom lighting and open window variant")
  s.restore(e.c1_living.duplicate(true));s.flags.append("c1_window_clear");check(s.current().art=="c1_living_clear.jpg","return living room displays same cleared state")
  quit(failures)

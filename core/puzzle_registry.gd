@@ -3,7 +3,8 @@ extends RefCounted
 const MODULES={
  "postmark":"1112","ledger":"1112",
  "workbench":"1314","rainmemory":"1516",
- "truth":"1922","exitlight":"1922"
+ "truth":"1922","exitlight":"1922",
+ "deposit_deduction":"130","trail_deduction":"130","photo_fragment":"photo130"
 }
 static func known(id:String)->bool:
  return MODULES.has(id)

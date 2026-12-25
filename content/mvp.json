@@ -30,10 +30,11 @@
     "glass": {
       "name": "蓝玻璃",
       "symbol": "镜",
-      "description": "一片深蓝的旧玻璃。边缘的缺口似曾相识。",
-      "persistent": true,
+      "description": "一片普通的深蓝滤色玻璃，只适合辨认寄存卡上褪色的颜料。",
+      "persistent": false,
       "back": "glass",
-      "back_description": "逆着光，玻璃的纹理像一轮缺角的月亮。"
+      "back_description": "薄玻璃有一角缺口，不具备其他特殊能力。",
+      "archive_visible": true
     },
     "card": {
       "name": "寄存卡",
@@ -47,7 +48,7 @@
         "flag": "pigment_seen",
         "side": "back",
         "art": "card_revealed",
-        "description": "隔着蓝玻璃，褪色的三笔重新显现。"
+        "description": "滤去杂色后，三层残留笔触终于可辨：麦色覆盖夜空边缘，柏树又压住麦色。"
       }
     },
     "moon_seal": {
@@ -161,6 +162,78 @@
       "back_description": "绳尾上已经固定了铁钩。",
       "archive_visible": false,
       "chapter": "chapter_1"
+    },
+    "mill_note": {
+      "name": "风车维修页",
+      "symbol": "风",
+      "description": "风车旧维修记录末页：雨停后沿木桥回家，晚饭别凉了。两种鞋底印并列画在旁边。",
+      "back": "mill_note",
+      "back_description": "风车旧维修记录末页：雨停后沿木桥回家，晚饭别凉了。两种鞋底印并列画在旁边。",
+      "archive_visible": true,
+      "chapter": "chapter_1"
+    },
+    "blotter": {
+      "name": "干吸水纸",
+      "symbol": "干",
+      "description": "储物间账页下的一张洁净吸水纸，能吸去受潮文件的水分，而不刮掉墨迹。",
+      "back": "blotter",
+      "back_description": "储物间账页下的一张洁净吸水纸，能吸去受潮文件的水分，而不刮掉墨迹。",
+      "archive_visible": true,
+      "chapter": "chapter_1"
+    },
+    "window_latch": {
+      "name": "修好的窗扣",
+      "symbol": "修",
+      "description": "夹具里释放的旧窗扣，尺寸和卧室窗扇上的缺口正好相合。",
+      "back": "window_latch",
+      "back_description": "夹具里释放的旧窗扣，尺寸和卧室窗扇上的缺口正好相合。",
+      "archive_visible": false,
+      "chapter": "chapter_1"
+    },
+    "flat_driver": {
+      "name": "短柄螺丝刀",
+      "symbol": "短",
+      "description": "木工台上的一字螺丝刀，能拧紧松脱的木框和卡槽螺钉。",
+      "back": "flat_driver",
+      "back_description": "木工台上的一字螺丝刀，能拧紧松脱的木框和卡槽螺钉。",
+      "archive_visible": true,
+      "chapter": "chapter_1"
+    },
+    "wet_notice": {
+      "name": "受潮公函",
+      "symbol": "受",
+      "description": "旧病院的公函，封口印章和日期清楚，内页潮湿。直接用火烤会损伤墨迹。",
+      "back": "wet_notice",
+      "back_description": "旧病院的公函，封口印章和日期清楚，内页潮湿。直接用火烤会损伤墨迹。",
+      "archive_visible": true,
+      "chapter": "chapter_1"
+    },
+    "dry_notice": {
+      "name": "吸干的公函",
+      "symbol": "吸",
+      "description": "吸去纸面水分后，残墨仍很浅。把它放在灯旁斜照，或许能看清楚。",
+      "back": "dry_notice",
+      "back_description": "吸去纸面水分后，残墨仍很浅。把它放在灯旁斜照，或许能看清楚。",
+      "archive_visible": true,
+      "chapter": "chapter_1"
+    },
+    "matchbox": {
+      "name": "火柴盒",
+      "symbol": "火",
+      "description": "暗室柜上的小盒火柴，可以点亮煤油灯。",
+      "back": "matchbox",
+      "back_description": "暗室柜上的小盒火柴，可以点亮煤油灯。",
+      "archive_visible": false,
+      "chapter": "chapter_1"
+    },
+    "hospital_notice": {
+      "name": "旧病院讣告",
+      "symbol": "旧",
+      "description": "通过雨夜证据核验后的讣告：丈夫去世，姓名被水迹掩住。院方印章可辨。",
+      "back": "hospital_notice",
+      "back_description": "通过雨夜证据核验后的讣告：丈夫去世，姓名被水迹掩住。院方印章可辨。",
+      "archive_visible": true,
+      "chapter": "chapter_1"
     }
   },
   "scenes": {
@@ -168,7 +241,7 @@
       "title": "01  车站 · 深秋",
       "art": "station.jpg",
       "intro": "深秋的车站空无一人，窗外只剩静默的铁轨。一封无署名的委托信将我引到这里。",
-      "hint": "背包里的信可以拿到灯下。观察光照后的标记。",
+      "hint": "把委托信交给灯光，辨认目的地。",
       "hotspots": [
         {
           "id": "lamp",
@@ -254,7 +327,7 @@
       "title": "02  鸢尾旅店 · 两个人的晚餐",
       "art": "inn.jpg",
       "intro": "鸢尾旅店的灯终于出现在夜色里。柜台后，一位老妇人抬起头。",
-      "hint": "和柜台后的玛拉说话，检查她指向的老柜子。",
+      "hint": "与柜台后的玛拉交谈，她可能知道寄存人的东西。",
       "hotspots": [
         {
           "id": "mara",
@@ -382,22 +455,31 @@
       "title": "03  寄存柜 · 缺角的月牙",
       "art": "cabinet.jpg",
       "intro": "玛拉指给我看柜台旁的寄存柜，三枚印记旁留着一册登记簿。",
-      "hint": "阅读登记簿，再在背包查看委托信的蜡印；左右缺角不同。",
+      "hint": "登记簿里有不止一位匿名寄存人，用委托信和谈话里的事实辨认。",
       "hotspots": [
         {
           "id": "ledger",
-          "label": "登记簿",
+          "label": "核对登记簿",
           "rect": [
             89,
             122,
             269,
             182
           ],
-          "text": "登记簿：「只凭寄存人亲手盖过的印记取物。」图案的缺角方向也是核验的一部分。",
+          "text": "登记簿与来信吻合。左缺月牙柜打开，里面有铜钥匙、蓝玻璃和寄存卡。",
           "flags": [
-            "ledger_seen"
+            "ledger_seen",
+            "deposit"
           ],
-          "remember": true
+          "remember": true,
+          "puzzle_id": "deposit_deduction",
+          "gain": [
+            "key",
+            "glass",
+            "card"
+          ],
+          "prompt": "哪条登记能同时解释信封和玛拉的话？",
+          "repeat": "归属已核实，寄存柜已经打开。"
         },
         {
           "id": "box_left",
@@ -408,20 +490,10 @@
             174,
             243
           ],
-          "text": "锁扣松开。三件物品被放在一起，那张卡的背面似乎还有什么。",
-          "requires": [
-            "ledger_seen"
-          ],
+          "text": "柜门是左缘缺角的月牙，须与登记簿核验。",
+          "requires": [],
           "blocked": "先确认登记簿上的核验规则。",
-          "flags": [
-            "deposit"
-          ],
-          "gain": [
-            "key",
-            "glass",
-            "card"
-          ],
-          "once": "deposit",
+          "flags": [],
           "repeat": "这个柜子已经打开了。",
           "remember": true
         },
@@ -434,8 +506,9 @@
             174,
             243
           ],
-          "text": "缺口方向与委托信不符。",
-          "wrong": true
+          "text": "柜门是右缘缺角的月牙，须与登记簿核验。",
+          "requires": [],
+          "flags": []
         },
         {
           "id": "box_star",
@@ -446,8 +519,9 @@
             174,
             243
           ],
-          "text": "这个印记不属于你的委托信。",
-          "wrong": true
+          "text": "这个柜门刻着六芒星。",
+          "requires": [],
+          "flags": []
         },
         {
           "id": "street",
@@ -464,7 +538,10 @@
           ],
           "blocked": "还没有找到寄存物。",
           "goto": "street",
-          "nav": true
+          "nav": true,
+          "flags": [
+            "signs"
+          ]
         },
         {
           "id": "back_inn",
@@ -482,14 +559,14 @@
       ],
       "guide_points": [],
       "location": "鸢尾旅店寄存柜特写",
-      "purpose": "根据蜡印取出寄存物",
+      "purpose": "从信封缺角及登记方式共同推断寄存格。",
       "visual_anchors": "登记簿、三种印记、寄存物；下部离开入口"
     },
     "street": {
       "title": "04  旧街 · 不存在的十七号",
       "art": "street.jpg",
       "intro": "寄存物的地址就在旧街。三栋老屋的门牌褪色，最后一盏路灯仍亮着。",
-      "hint": "蓝玻璃可以改变光线。读出门牌，再对照钥匙与寄存卡。",
+      "hint": "钥匙上的号码是实际门牌，街灯本来就亮着。",
       "hotspots": [
         {
           "id": "lamp_post",
@@ -500,8 +577,7 @@
             140,
             261
           ],
-          "text": "蓝色光晕中，消失的门牌逐渐显现。",
-          "item": "glass",
+          "text": "路灯照在旧门牌上，左为十一号，中为十七号，右为二十一号。",
           "flags": [
             "signs"
           ],
@@ -530,9 +606,7 @@
             330
           ],
           "text": "铜钥匙吻合。门内传来一阵风，但窗户明明是关着的。",
-          "requires": [
-            "signs"
-          ],
+          "requires": [],
           "item": "key",
           "blocked": "先看清门牌，再选择铜钥匙。",
           "goto": "studio",
@@ -580,7 +654,7 @@
       "title": "05  荒废画室 · 被遗忘的画家",
       "art": "studio.jpg",
       "intro": "十七号房内，是一间被遗弃的画室。三幅习作和落灰的色盘仍在原位。",
-      "hint": "先仔细观察习作与寄存物的细节，必要时尝试道具之间的组合。",
+      "hint": "习作的覆盖关系与寄存卡残留的颜料相互印证。",
       "hotspots": [
         {
           "id": "studies",
@@ -591,7 +665,7 @@
             390,
             232
           ],
-          "text": "习作留下三种颜色，却没有注明先后。笔触和寄存卡上的残痕似乎有关。",
+          "text": "三幅习作依次留下夜空、麦田、柏树。麦色压着夜空下缘，柏树的绿压在麦穗上；要按画家落笔的先后复原。",
           "flags": [
             "studies_seen"
           ],
@@ -608,7 +682,6 @@
           ],
           "text": "",
           "requires": [
-            "studies_seen",
             "pigment_seen"
           ],
           "blocked": "还缺少颜色先后的线索。",
@@ -631,7 +704,6 @@
           ],
           "text": "",
           "requires": [
-            "studies_seen",
             "pigment_seen"
           ],
           "blocked": "还缺少颜色先后的线索。",
@@ -654,7 +726,6 @@
           ],
           "text": "色盘亮起，画框前的锁扣松开。你在画布背面看见一句话：「不要把灯熄灭。」",
           "requires": [
-            "studies_seen",
             "pigment_seen"
           ],
           "blocked": "还缺少颜色先后的线索。",
@@ -669,7 +740,8 @@
           "once": "painting_ready",
           "repeat": "锁扣已经松开。",
           "retire": [
-            "card"
+            "card",
+            "glass"
           ],
           "remember": true
         },
@@ -816,10 +888,7 @@
           "goto": "frame_back",
           "nav": true,
           "nav_text": "回望画框 ›",
-          "requires": [
-            "threshold_voice",
-            "chair_seen"
-          ],
+          "requires": [],
           "blocked": "还需要调查这里的线索。"
         },
         {
@@ -843,7 +912,7 @@
       "title": "08  画框背面 · 磨损的方向",
       "art": "frame_back.jpg",
       "intro": "我翻过画框，三个扣件被反复转动过。",
-      "hint": "看清木板上磨损的刻线，再逐个归位三个扣件。",
+      "hint": "扣件旁的旧刻线是方向依据；直接转动扣件试合，不必先点击刻线。",
       "location": "十七号画室的画框背面",
       "purpose": "检查画框暗格",
       "visual_anchors": "旧木纹、三个扣件、旁侧磨痕及暗格",
@@ -873,9 +942,7 @@
             120
           ],
           "text": "",
-          "requires": [
-            "frame_wear"
-          ],
+          "requires": [],
           "blocked": "先看看木板上的磨痕。",
           "mechanism": {
             "group": "frame_latches",
@@ -893,9 +960,7 @@
             120
           ],
           "text": "",
-          "requires": [
-            "frame_wear"
-          ],
+          "requires": [],
           "blocked": "先看看木板上的磨痕。",
           "mechanism": {
             "group": "frame_latches",
@@ -913,9 +978,7 @@
             120
           ],
           "text": "",
-          "requires": [
-            "frame_wear"
-          ],
+          "requires": [],
           "blocked": "先看看木板上的磨痕。",
           "mechanism": {
             "group": "frame_latches",
@@ -933,9 +996,7 @@
             85
           ],
           "text": "背板松动。暗格里有一枚月牙铜印和半张旧照片。",
-          "requires": [
-            "frame_wear"
-          ],
+          "requires": [],
           "check_mechanism": {
             "group": "frame_latches",
             "target": {
@@ -1067,7 +1128,6 @@
           ],
           "text": "便笺上写着「鸢尾旅店，相册。」字迹和委托信一样模糊。",
           "requires": [
-            "portrait_seen",
             "seal_matched"
           ],
           "blocked": "还有些证据没有弄清。",
@@ -1115,31 +1175,39 @@
       "title": "10  鸢尾旅店 · 两个人的照片",
       "art": "album.jpg",
       "intro": "玛拉从柜台来到这里，让我查看壁炉旁的旧相册。她在门口安静地等着。",
-      "hint": "留意照片边缘，找到相合的另一半。",
+      "hint": "用手中的照片残片调查相册，挑出并转正能够拼合的另一半。",
       "location": "鸢尾旅店壁炉旁的相册",
       "purpose": "拼合旧照片并读出花店线索",
       "visual_anchors": "壁炉、近处木桌上的旧相册与茶杯、门旁等待的玛拉",
       "hotspots": [
         {
           "id": "album",
-          "label": "旧相册",
+          "label": "相册夹页 · 对照残片",
           "rect": [
             174,
             260,
             298,
             141
           ],
-          "text": "这半片照片的撕痕和手中的正好相合。",
+          "text": "纸边、窗格和桌面终于对齐。我把两半残片拼成一张完整旧照片。",
           "item": "photo_left",
           "flags": [
-            "album_half"
+            "album_half",
+            "photo_joined",
+            "combined:photo_join"
           ],
           "gain": [
-            "photo_right"
+            "photo_right",
+            "old_photo"
           ],
           "once": "album_half",
-          "repeat": "另一半照片已经取出。",
-          "remember": true
+          "repeat": "相册里的照片已经拼好。",
+          "remember": true,
+          "puzzle_id": "photo_fragment",
+          "retire": [
+            "photo_left",
+            "photo_right"
+          ]
         },
         {
           "id": "show_mara",
@@ -1305,9 +1373,7 @@
             120
           ],
           "text": "旧账簿：十月廿二，三枝红绳；十月廿三，三枝麻绳；十月廿四，两枝麻绳。要找出那一天的花束，还得知道照片是什么时候留下的。",
-          "requires": [
-            "herman_photo"
-          ],
+          "requires": [],
           "blocked": "老人似乎还缺少一段记忆。",
           "flags": [
             "flower_receipt"
@@ -1508,9 +1574,7 @@
             69
           ],
           "text": "",
-          "requires": [
-            "reflector_mark"
-          ],
+          "requires": [],
           "blocked": "还没看清灯柱附近的结构。",
           "mechanism": {
             "group": "lamp_reflector",
@@ -1529,8 +1593,7 @@
           ],
           "text": "灯重新亮了。窄巷深处的墙上出现一枚缺角月牙。赫尔曼轻声说：「灯亮了……但我还是想不起为谁。」",
           "requires": [
-            "lens_fitted",
-            "reflector_mark"
+            "lens_fitted"
           ],
           "check_mechanism": {
             "group": "lamp_reflector",
@@ -1630,7 +1693,7 @@
       "title": "13  窄巷 · 光中的刻痕",
       "art": "lane.jpg",
       "intro": "路灯在石墙上拉出一道暖光。潮湿的石板反复向同一扇门延伸。",
-      "hint": "看看墙上的浮雕；褪色深处也许需要另一种光。",
+      "hint": "利用刚修好的路灯和石墙实际磨损，判断哪枚石扣曾被经常按动。",
       "location": "旧街路灯照亮的窄巷",
       "purpose": "辨认画室后门标记，取得铜环",
       "visual_anchors": "同一修好的路灯、沿墙的光、墙面磨损浮雕与石扣、画室后门",
@@ -1644,25 +1707,12 @@
             325,
             250
           ],
-          "text": "浮雕上有三枚印记。最浅的刻痕被风雨吞没。",
+          "text": "刚修好的路灯斜照石壁，缺角月牙的凹刻清晰可见。星形和鸢尾的刻口却没有相同磨损。",
           "flags": [
-            "relief_seen"
+            "relief_seen",
+            "relief_revealed"
           ],
-          "remember": true,
-          "item_variant": {
-            "label": "褪色石墙",
-            "text": "蓝玻璃在灯下显出左缘缺了一角的月牙。",
-            "item": "glass",
-            "requires": [
-              "relief_seen"
-            ],
-            "flags": [
-              "relief_revealed"
-            ],
-            "remember": true,
-            "feedback": "石墙刻痕已显现 · 蓝玻璃仍保留",
-            "remember_id": "relief_light"
-          }
+          "remember": true
         },
         {
           "id": "relief_star",
@@ -1674,9 +1724,7 @@
             115
           ],
           "text": "石扣没有反应。",
-          "requires": [
-            "relief_revealed"
-          ],
+          "requires": [],
           "wrong": true
         },
         {
@@ -1689,9 +1737,7 @@
             115
           ],
           "text": "石扣松动，里面是一只带缺口的黄铜环。",
-          "requires": [
-            "relief_revealed"
-          ],
+          "requires": [],
           "flags": [
             "ring_found"
           ],
@@ -1712,9 +1758,7 @@
             115
           ],
           "text": "石扣没有反应。",
-          "requires": [
-            "relief_revealed"
-          ],
+          "requires": [],
           "wrong": true
         },
         {
@@ -1810,9 +1854,7 @@
             88
           ],
           "text": "抽屉里还躺着一片反光片。",
-          "requires": [
-            "tool_record_seen"
-          ],
+          "requires": [],
           "flags": [
             "plate_found"
           ],
@@ -1908,9 +1950,7 @@
           ],
           "text": "反光装置卡进支座，还可以取走。",
           "item": "optical_reflector",
-          "requires": [
-            "optics_diagram"
-          ],
+          "requires": [],
           "flags": [
             "reflector_mounted"
           ],
@@ -1947,8 +1987,7 @@
           ],
           "text": "一束光投向右侧纸面，显出一扇暗窗的轮廓。反光装置已收回。",
           "requires": [
-            "reflector_mounted",
-            "optics_diagram"
+            "reflector_mounted"
           ],
           "check_mechanism": {
             "group": "optics_angle",
@@ -2083,8 +2122,7 @@
           ],
           "text": "这幅与刚才灯光留下的暗窗轮廓并不一致。",
           "requires": [
-            "study_left_seen",
-            "study_right_seen"
+            "optics_aligned"
           ],
           "wrong": true
         },
@@ -2099,8 +2137,6 @@
           ],
           "text": "右幅暗窗的位置与投影吻合。我确认了真正的画框。",
           "requires": [
-            "study_left_seen",
-            "study_right_seen",
             "optics_aligned"
           ],
           "flags": [
@@ -2307,10 +2343,7 @@
           "flags": [
             "prologue_complete"
           ],
-          "requires": [
-            "cross_voice_seen",
-            "cross_mark_seen"
-          ],
+          "requires": [],
           "nav": true,
           "nav_text": "跨入画中 ›",
           "repeat": "我再次望向画里的麦田。",
@@ -2352,7 +2385,7 @@
       "title": "01  画框的另一侧",
       "art": "c1_entry.jpg",
       "intro": "麦浪在风里微微起伏。一条泥径通向远处，那棵老树似曾相识。",
-      "hint": "这里的痕迹，和我方才看见的原画有所不同。",
+      "hint": "沿实际田埂前行；鞋印值得观察，但不必重复验证才能走。",
       "chapter": "chapter_1",
       "location": "画框的另一侧",
       "purpose": "这里的痕迹，和我方才看见的原画有所不同。",
@@ -2430,10 +2463,7 @@
           "goto": "c1_fork",
           "nav": true,
           "nav_text": "沿田径前行 ›",
-          "requires": [
-            "c1_entry_frame",
-            "c1_entry_tracks"
-          ],
+          "requires": [],
           "blocked": "这里还有没有核对的线索。"
         }
       ],
@@ -2443,7 +2473,7 @@
       "title": "02  麦田泥径",
       "art": "c1_fork.jpg",
       "intro": "一条湿润的泥径穿过连绵的麦田，缓缓爬向远处的风车。",
-      "hint": "泥地里两组鞋印的间距与入口的痕迹是否吻合？",
+      "hint": "沿实际田埂前行；鞋印值得观察，但不必重复验证才能走。",
       "chapter": "chapter_1",
       "location": "麦田泥径",
       "purpose": "脚印不只是一种形状，还记录走过的方向。",
@@ -2473,12 +2503,9 @@
             110,
             200
           ],
-          "text": "两组鞋印与入口处相符。我循着它们沿田径走上风车坡。",
+          "text": "唯一的泥径沿麦田走向风车。深浅两列鞋印是留给日后判断的线索。",
           "goto": "c1_mill",
-          "requires": [
-            "c1_entry_tracks",
-            "c1_fork_tracks"
-          ],
+          "requires": [],
           "flags": [
             "c1_fork_proven"
           ],
@@ -2646,9 +2673,7 @@
             "label": "桥板支座",
             "text": "木楔的磨损端与支座吻合。桥板稳稳落回原位。",
             "item": "wood_wedge",
-            "requires": [
-              "c1_bridge_seen"
-            ],
+            "requires": [],
             "flags": [
               "c1_bridge_fixed"
             ],
@@ -2657,20 +2682,19 @@
             ],
             "remember": true,
             "remember_id": "bridge_fixed",
-            "feedback": "木楔已固定桥板",
-            "observe_flag": "c1_bridge_seen"
+            "feedback": "木楔已固定桥板"
           }
         },
         {
           "id": "bridge_wedge",
           "label": "河岸短木楔",
           "rect": [
-            285,
-            425,
-            75,
-            42
+            260,
+            400,
+            116,
+            73
           ],
-          "text": "一截原本用来卡住桥板的木楔。",
+          "text": "桥边落着原来的楔子，宽端有敲击痕，尖端磨得发亮。",
           "gain": [
             "wood_wedge"
           ],
@@ -2726,8 +2750,7 @@
           "nav": true,
           "nav_text": "走过栈桥 ›",
           "requires": [
-            "c1_bridge_fixed",
-            "c1_bridge_tracks"
+            "c1_bridge_fixed"
           ],
           "blocked": "这里还有没有核对的线索。"
         }
@@ -2754,7 +2777,7 @@
       "title": "05  月光落在田埂上",
       "art": "c1_path.jpg",
       "intro": "月光洒在木围栏和麦田边的小径上。远处小屋仍亮着灯。",
-      "hint": "光影会跟着投影的物件变化，泥地上真正留下的痕迹不会。",
+      "hint": "根据风车维修页和泥痕，判断哪些是真足迹、两人去了哪里。",
       "chapter": "chapter_1",
       "location": "月光落在田埂上",
       "purpose": "想一想，哪一道痕迹会随着灯光的位置改变。",
@@ -2814,35 +2837,32 @@
             136,
             69
           ],
-          "text": "这道斜痕与围栏的影子相接，边缘随着枝叶摇动，不是脚印。",
-          "wrong": true,
-          "requires": [
-            "c1_path_moon",
-            "c1_path_shadow",
-            "c1_path_warm"
-          ]
+          "text": "斜痕从围栏伸出，边缘随树叶轻晃；不可能是人的足印。",
+          "requires": []
         },
         {
           "id": "real_track",
-          "label": "田埂深处的泥痕",
+          "label": "比较田埂泥痕",
           "rect": [
-            460,
-            328,
-            180,
-            216
+            450,
+            312,
+            235,
+            235
           ],
-          "text": "泥痕没有移动，沿着它，我终于走向那座小屋。",
+          "text": "深浅两组足印与入口、桥边一致；不是围栏投下的影子。它们属于沿同一条路回家的人。",
           "requires": [
-            "c1_path_moon",
-            "c1_path_shadow",
-            "c1_path_warm"
+            "c1_inside_note"
           ],
           "flags": [
             "c1_path_proven"
           ],
-          "goto": "c1_house",
           "remember": true,
-          "blocked": "还需要比较月光和泥痕。"
+          "blocked": "风车里的维修页记有沿桥回家的路线。先去辨认那页记录。",
+          "puzzle_id": "trail_deduction",
+          "repeat": "已经辨清两组足迹所去的方向。",
+          "retire": [
+            "mill_note"
+          ]
         },
         {
           "id": "back_bridge",
@@ -2859,9 +2879,39 @@
           "nav_text": "‹ 返回",
           "requires": [],
           "blocked": "这里还有没有核对的线索。"
+        },
+        {
+          "id": "to_house",
+          "label": "前往小屋 ›",
+          "nav": true,
+          "nav_text": "前往小屋 ›",
+          "rect": [
+            780,
+            478,
+            195,
+            52
+          ],
+          "goto": "c1_house",
+          "requires": [
+            "c1_path_proven"
+          ],
+          "flags": [],
+          "text": "",
+          "blocked": "先确认当前线索。"
         }
       ],
-      "guide_points": []
+      "guide_points": [
+        [
+          530,
+          375,
+          13
+        ],
+        [
+          366,
+          350,
+          13
+        ]
+      ]
     },
     "c1_house": {
       "title": "06  麦田尽头的小屋",
@@ -2913,10 +2963,7 @@
             191
           ],
           "text": "老妇人应了一声，门缓缓打开。",
-          "requires": [
-            "c1_house_shoes",
-            "c1_house_window"
-          ],
+          "requires": [],
           "flags": [
             "c1_house_found"
           ],
@@ -3025,7 +3072,6 @@
           "nav": true,
           "nav_text": "走进屋里 ›",
           "requires": [
-            "c1_porch_coats",
             "c1_porch_entered"
           ],
           "blocked": "这里还有没有核对的线索。",
@@ -3101,19 +3147,13 @@
             "label": "餐桌与旧照片",
             "text": "照片中的桌角裂纹、四格窗和两套餐具与这里吻合。一只空杯上仿佛出现淡淡的热气。",
             "item": "old_photo",
-            "requires": [
-              "c1_table_seen",
-              "c1_kitchen_cups",
-              "c1_kitchen_chairs",
-              "inspected:old_photo:front"
-            ],
+            "requires": [],
             "flags": [
               "c1_photo_matched"
             ],
             "remember": true,
             "remember_id": "c1_photo_match",
-            "feedback": "照片仍保留 · 屋里的摆设与照片吻合",
-            "observe_flag": "c1_table_seen"
+            "feedback": "照片仍保留 · 屋里的摆设与照片吻合"
           }
         },
         {
@@ -3225,11 +3265,14 @@
             180,
             63
           ],
-          "text": "记录写着：刹杆上的铁眼磨得发亮，旧绳的结已经松了。末页还有两行字：雨停后，沿木桥回去，晚饭别凉了。",
+          "text": "维修记录图示：钩尖穿入刹杆铁眼，绳结拉住钩柄。末页写着雨停后沿桥回家，我取下松落的这一页作记录。",
           "flags": [
             "c1_inside_note"
           ],
-          "remember": true
+          "remember": true,
+          "gain": [
+            "mill_note"
+          ]
         },
         {
           "id": "inside_rope",
@@ -3287,13 +3330,9 @@
           "remember": true,
           "item_variant": {
             "label": "木轮刹杆",
-            "text": "铁钩扣进磨亮的铁眼。我拉住绳子，刹杆回到原位，木轮缓慢转动。",
+            "text": "铁钩穿入铁眼，短绳固定刹杆回位。木轮慢慢转起来。",
             "item": "mill_pull",
-            "observe_flag": "c1_inside_brake_seen",
-            "requires": [
-              "c1_inside_note",
-              "c1_inside_brake_seen"
-            ],
+            "requires": [],
             "flags": [
               "c1_wind_free"
             ],
@@ -3687,11 +3726,14 @@
             105,
             60
           ],
-          "text": "面粉账和零碎便条之间是习惯性收信的地方。",
+          "text": "账页旁压着一张干净的吸水纸。我取了一张留作整理旧纸用。",
           "flags": [
             "c1_pantry_evidence"
           ],
-          "remember": true
+          "remember": true,
+          "gain": [
+            "blotter"
+          ]
         },
         {
           "id": "postmark",
@@ -3710,7 +3752,10 @@
             "c1_postmark_proven"
           ],
           "remember": true,
-          "feedback": "完整邮戳已记入线索"
+          "feedback": "完整邮戳已记入线索",
+          "gain": [
+            "blotter"
+          ]
         },
         {
           "id": "back_window",
@@ -3887,7 +3932,7 @@
             240,
             248
           ],
-          "text": "井沿和石阶已经干透，花布却湿着。我收下它，后面的工作间门露了出来。这个地方似乎记得不止一个时刻。",
+          "text": "我把花布移进洗衣筐。井沿与石阶已经干透，花布却依旧湿着；这地方似乎保存了不止一个时刻。",
           "flags": [
             "c1_laundry_moved"
           ],
@@ -3976,12 +4021,10 @@
             199,
             77
           ],
-          "text": "相互咬合的滑轨回到正确位置，缺口对齐，卡住的窗扣释放出来。我带着修好的窗扣走回卧室。",
+          "text": "滑轨对齐，旧窗扣释放出来。我把修好的窗扣收好。",
           "puzzle_id": "workbench",
           "requires": [
-            "c1_work_record_seen",
-            "c1_window_view",
-            "c1_dates_linked"
+            "c1_work_record_seen"
           ],
           "flags": [
             "c1_work_interrupted",
@@ -3989,7 +4032,10 @@
           ],
           "remember": true,
           "feedback": "窗扣已经从夹具释放",
-          "repeat": "夹具已经松开，窗扣已取出。"
+          "repeat": "夹具已经松开，窗扣已取出。",
+          "gain": [
+            "window_latch"
+          ]
         },
         {
           "id": "back_yard",
@@ -4024,6 +4070,28 @@
             "c1_latch_repaired"
           ],
           "blocked": "还有关键的事情没有查清。"
+        },
+        {
+          "id": "workshop_driver",
+          "label": "短柄螺丝刀",
+          "rect": [
+            645,
+            320,
+            87,
+            66
+          ],
+          "text": "一把短柄一字螺丝刀。修窗扣和木框上的旧螺丝都能用它。",
+          "gain": [
+            "flat_driver"
+          ],
+          "flags": [
+            "c1_driver_taken"
+          ],
+          "visible_unless": [
+            "c1_driver_taken"
+          ],
+          "once": "c1_driver_taken",
+          "remember": true
         }
       ],
       "guide_points": [],
@@ -4033,13 +4101,25 @@
           "art": "c1_workshop_released.jpg",
           "intro": "滑轨已经对齐，窗扣已从夹具取出，木工台安静了下来。"
         }
+      ],
+      "props": [
+        {
+          "item": "flat_driver",
+          "rect": [
+            646,
+            331,
+            64,
+            33
+          ],
+          "unless": "c1_driver_taken"
+        }
       ]
     },
     "c1_bedroom": {
       "title": "15  一张始终未收起的床",
       "art": "c1_bedroom.jpg",
       "intro": "我安放好窗扣，窗扇不再自行合上。床边一只枕头平整得仿佛从未被人使用。",
-      "hint": "打开修好的窗扇，看看月光会落到哪里。",
+      "hint": "把工作间取出的窗扣安装在缺口，不用重复检查窗扇。",
       "chapter": "chapter_1",
       "location": "一张始终未收起的床",
       "purpose": "调整实际遮挡，让月光的影形与墙上留下的痕迹吻合。",
@@ -4054,14 +4134,22 @@
             205,
             185
           ],
-          "text": "修好的窗扣落在真实卡位，我把窗扇推开。月光越过床边，落向走廊里那座旧钟。",
+          "text": "我把新取出的窗扣卡入缺口，用螺丝刀拧紧两枚旧螺丝。窗扇终于能稳稳打开，月光照向走廊。",
           "flags": [
             "c1_window_fixed"
           ],
           "remember": true,
           "once": "c1_window_fixed",
-          "repeat": "窗扇已固定，月光仍指向旧钟。",
-          "feedback": "窗扇已打开"
+          "repeat": "修好的窗扣仍稳稳卡在原位，窗扇开着。",
+          "feedback": "窗扇已打开",
+          "item": "window_latch",
+          "retire": [
+            "window_latch"
+          ],
+          "requires": [
+            "c1_driver_taken"
+          ],
+          "blocked": "窗扣需要固定。工作间有实际的木工工具。"
         },
         {
           "id": "bedroom_pillows",
@@ -4227,12 +4315,12 @@
           "id": "rain_footprint",
           "label": "门口的湿鞋印",
           "rect": [
-            505,
-            438,
-            162,
-            98
+            540,
+            440,
+            205,
+            106
           ],
-          "text": "门槛只留下一个陌生湿鞋印，鞋跟完整；和田埂那双缺角的宽鞋不相同。",
+          "text": "门槛只留一个陌生湿鞋印，鞋跟完整；与田埂上缺角宽鞋不是同一双。",
           "flags": [
             "c1_rain_print"
           ],
@@ -4247,11 +4335,14 @@
             162,
             97
           ],
-          "text": "公函封口盖着旧病院的印章，十月二十四日送达。收件人是住在这里的夫人，正文被水迹遮住。",
+          "text": "旧病院院印，十月二十四日送达。我抽出潮湿内页，封套还留在小桌上，正文被水迹遮住。",
           "flags": [
             "c1_rain_letter"
           ],
-          "remember": true
+          "remember": true,
+          "gain": [
+            "wet_notice"
+          ]
         },
         {
           "id": "rain_inner_door",
@@ -4263,10 +4354,7 @@
             350
           ],
           "text": "",
-          "requires": [
-            "c1_rain_print",
-            "c1_rain_letter"
-          ],
+          "requires": [],
           "goto": "c1_hiddenroom",
           "blocked": "这里还不能通过。"
         },
@@ -4296,23 +4384,31 @@
             52
           ],
           "text": "",
-          "requires": [
-            "c1_rain_print",
-            "c1_rain_letter"
-          ],
+          "requires": [],
           "goto": "c1_hiddenroom",
           "nav": true,
           "nav_text": "走进帘后 ›",
           "blocked": "还有关键的事情没有查清。"
         }
       ],
-      "guide_points": []
+      "guide_points": [
+        [
+          623,
+          490,
+          12
+        ],
+        [
+          688,
+          387,
+          12
+        ]
+      ]
     },
     "c1_hiddenroom": {
       "title": "18  帘后的暗室",
       "art": "c1_hiddenroom.jpg",
       "intro": "内门通往一间小小的储藏室。旧布帘遮着桌和未点亮的灯。",
-      "hint": "掀开布帘；用熟悉的蓝玻璃查看真正受潮的纸张。",
+      "hint": "先用吸水纸处理受潮内页，再点亮桌灯斜照残字。不要把湿纸直接放到火上。",
       "chapter": "chapter_1",
       "location": "帘后的暗室",
       "purpose": "掀开布帘；用熟悉的蓝玻璃查看真正受潮的纸张。",
@@ -4346,7 +4442,7 @@
             195,
             100
           ],
-          "text": "水渍遮住了公函中段，逆光时细小墨痕忽明忽暗。",
+          "text": "桌上的旧纸痕很浅；灯没有亮，湿纸也不能直接靠近火焰。",
           "flags": [
             "c1_trace_seen"
           ],
@@ -4358,17 +4454,17 @@
           "item_variant": {
             "label": "受潮的纸痕",
             "observe_flag": "c1_curtain_open",
-            "item": "glass",
+            "item": "dry_notice",
             "flags": [
               "c1_words_found"
             ],
             "requires": [
               "c1_curtain_open",
-              "c1_rain_letter"
+              "c1_lamp_lit"
             ],
-            "text": "蓝玻璃下恢复出几段残字：送别、已确认、勿待。完整姓名与正文仍模糊。",
+            "text": "温暖的灯光斜照吸干的公函，几段残字显露：送别、已确认、勿待。姓名仍然模糊。",
             "remember": true,
-            "feedback": "纸上的旧字显现",
+            "feedback": "公函残字已可辨",
             "once": "c1_words_found",
             "repeat": "旧字仍清晰可见。"
           }
@@ -4382,13 +4478,31 @@
             94,
             113
           ],
-          "text": "灯芯已经冷了。灯脚稳稳压在桌面上。",
+          "text": "灯芯没有燃烧，但灯油尚在；柜上的火柴可以点亮它。",
           "flags": [],
           "requires": [
             "c1_curtain_open"
           ],
           "remember": true,
-          "visible_when": "c1_curtain_open"
+          "visible_when": "c1_curtain_open",
+          "item_variant": {
+            "label": "煤油灯",
+            "item": "matchbox",
+            "observe_flag": "c1_curtain_open",
+            "requires": [
+              "c1_curtain_open"
+            ],
+            "flags": [
+              "c1_lamp_lit"
+            ],
+            "retire": [
+              "matchbox"
+            ],
+            "text": "我点亮煤油灯。灯芯稳稳燃起，桌上的纸面被侧光照亮。",
+            "feedback": "煤油灯已点亮",
+            "once": "c1_lamp_lit",
+            "repeat": "煤油灯已经亮着。"
+          }
         },
         {
           "id": "back_rainhall",
@@ -4423,6 +4537,28 @@
           "nav": true,
           "nav_text": "核对旧记录 ›",
           "blocked": "还有关键的事情没有查清。"
+        },
+        {
+          "id": "hidden_matches",
+          "label": "柜上的火柴盒",
+          "rect": [
+            828,
+            256,
+            100,
+            70
+          ],
+          "gain": [
+            "matchbox"
+          ],
+          "flags": [
+            "c1_matches_taken"
+          ],
+          "visible_when": "c1_curtain_open",
+          "visible_unless": [
+            "c1_matches_taken"
+          ],
+          "once": "c1_matches_taken",
+          "text": "小木柜上有一盒火柴，里面还有几根未用过的。"
         }
       ],
       "guide_points": [],
@@ -4434,6 +4570,19 @@
         {
           "when": "c1_curtain_open",
           "art": "c1_hiddenroom_open.jpg"
+        }
+      ],
+      "props": [
+        {
+          "item": "matchbox",
+          "rect": [
+            863,
+            275,
+            45,
+            23
+          ],
+          "when": "c1_curtain_open",
+          "unless": "c1_matches_taken"
         }
       ]
     },
@@ -4456,7 +4605,7 @@
             270,
             185
           ],
-          "text": "十月二十三日的旧照片记录两人生活。二十四日院方来信后，二十五日晨只购一份粮；另一只茶杯没有新水痕，大雨衣积了灰。",
+          "text": "账簿、照片和信件都在桌上。需要从各自留下的实际事实作出判断，而不是选一段重复的答案。",
           "flags": [
             "c1_truth_notes"
           ],
@@ -4476,7 +4625,6 @@
             "c1_truth_proven"
           ],
           "requires": [
-            "c1_truth_notes",
             "c1_rain_print",
             "c1_rain_letter",
             "c1_words_found",
@@ -4486,7 +4634,13 @@
           "remember": true,
           "puzzle_id": "truth",
           "feedback": "证据相互印证；讣告已展开",
-          "repeat": "讣告已经展开，院方确认丈夫去世。"
+          "repeat": "讣告已经展开，院方确认丈夫去世。",
+          "gain": [
+            "hospital_notice"
+          ],
+          "retire": [
+            "dry_notice"
+          ]
         },
         {
           "id": "back_hiddenroom",
@@ -4642,7 +4796,7 @@
       "title": "21  麦浪没有变",
       "art": "c1_returnpath.jpg",
       "intro": "走出小屋，湿润的夜风渐渐平静。我转身回望来过的旧桥和风车。",
-      "hint": "沿已经走过的田埂，认出桥和风车。不需要再次维修。",
+      "hint": "来时走过的路仍然通畅，直接回画框；地标与鞋印可自由观察。",
       "chapter": "chapter_1",
       "location": "麦浪没有变",
       "purpose": "沿已经走过的田埂，认出桥和风车。不需要再次维修。",
@@ -4679,26 +4833,6 @@
           "remember": true
         },
         {
-          "id": "return_walk",
-          "label": "沿田埂返回画框",
-          "rect": [
-            675,
-            330,
-            100,
-            90
-          ],
-          "text": "",
-          "flags": [
-            "c1_return_route"
-          ],
-          "requires": [
-            "c1_return_tracks",
-            "c1_return_landmark"
-          ],
-          "goto": "c1_exitframe",
-          "blocked": "这里还不能通过。"
-        },
-        {
           "id": "back_farewell",
           "label": "‹ 返回",
           "rect": [
@@ -4727,10 +4861,7 @@
           "flags": [
             "c1_return_route"
           ],
-          "requires": [
-            "c1_return_tracks",
-            "c1_return_landmark"
-          ],
+          "requires": [],
           "goto": "c1_exitframe",
           "nav": true,
           "nav_text": "回到画框 ›",
@@ -4743,7 +4874,7 @@
       "title": "22  画里的出口",
       "art": "c1_exitframe.jpg",
       "intro": "这就是进来时站在麦田里的画框。框中的画室已经变得很淡，原来的月牙缺口还在。",
-      "hint": "蓝玻璃可以显出框上的旧痕。光线要与两处痕迹同时吻合。",
+      "hint": "框角的卡槽被旧螺钉锁住。木工台那把一字螺丝刀能松开它；随后调整框上原有的玻璃片。",
       "chapter": "chapter_1",
       "location": "画里的出口",
       "purpose": "蓝玻璃可以显出框上的旧痕。光线要与两处痕迹同时吻合。",
@@ -4751,14 +4882,14 @@
       "hotspots": [
         {
           "id": "exit_glass",
-          "label": "画框左侧磨痕",
+          "label": "画框左侧卡槽",
           "rect": [
             126,
             150,
             117,
             231
           ],
-          "text": "木框左边有一个缺角凹槽；像刚进入时见到的月牙。",
+          "text": "框角嵌着原来的玻璃片，木轨上的旧一字螺钉把它锁住。",
           "flags": [
             "c1_exit_notch"
           ],
@@ -4768,9 +4899,9 @@
           ],
           "remember": true,
           "item_variant": {
-            "label": "画框左侧磨痕",
+            "label": "画框卡槽",
             "observe_flag": "c1_return_route",
-            "item": "glass",
+            "item": "flat_driver",
             "flags": [
               "c1_exit_mark_seen"
             ],
@@ -4778,9 +4909,9 @@
               "c1_farewell",
               "c1_return_route"
             ],
-            "text": "透过蓝玻璃，在旧框下缘看见两道原本模糊的磨痕。玻璃卡槽可滑动与转动，试着让光痕落回木框两处刻痕。",
+            "text": "短柄螺丝刀松开一字螺钉。画框本身嵌着的玻璃片现在能沿木轨移动，不需要随身蓝玻璃。",
             "remember": true,
-            "feedback": "蓝玻璃显出旧刻痕",
+            "feedback": "木框卡槽已松开",
             "once": "c1_exit_mark_seen"
           }
         },
@@ -4897,7 +5028,6 @@
             "c1_reality_inference"
           ],
           "requires": [
-            "c1_real_canvas_seen",
             "c1_photo_matched",
             "c1_truth_proven"
           ],
@@ -5021,6 +5151,22 @@
           "nav_text": "完成第一章",
           "blocked": "先把旧照片交给玛拉本人。",
           "repeat": "旧病院的路线已经记下。"
+        },
+        {
+          "id": "real_notice",
+          "label": "柜台上的旧事",
+          "rect": [
+            318,
+            350,
+            122,
+            47
+          ],
+          "item": "hospital_notice",
+          "requires": [
+            "c1_reality_inference"
+          ],
+          "text": "玛拉看见旧病院的院印，沉默了一会儿。她确实曾去过那里。",
+          "remember": true
         }
       ],
       "guide_points": [],
@@ -5135,17 +5281,15 @@
         "card",
         "glass"
       ],
-      "requires": [
-        "inspected:card:back"
-      ],
+      "requires": [],
       "flags": [
         "pigment_seen"
       ],
       "once": true,
       "reveal_item": "card",
       "reveal_side": "back",
-      "text": "隔着蓝玻璃，褪色的三笔重新显现。",
-      "journal": "蓝、金、绿三笔按顺序出现。",
+      "text": "滤去环境杂色，残留的颜料层次变得可辨。",
+      "journal": "麦色压在夜空下缘，柏树的绿色覆盖在麦田上。",
       "consume": [],
       "gain": []
     },
@@ -5230,6 +5374,26 @@
       "reveal_item": "mill_pull",
       "text": "铁钩穿过绳结并固定。短绳可以拉住有铁眼的物件。",
       "journal": "短绳与铁钩已接合。"
+    },
+    {
+      "id": "blot_notice",
+      "items": [
+        "wet_notice",
+        "blotter"
+      ],
+      "requires": [],
+      "consume": [
+        "wet_notice",
+        "blotter"
+      ],
+      "gain": [
+        "dry_notice"
+      ],
+      "flags": [
+        "c1_notice_dried"
+      ],
+      "text": "我把吸水纸压在湿纸上，水迹慢慢散开；墨痕仍需斜光来辨认。",
+      "journal": "受潮公函已经吸干，不能用火直接烘纸。"
     }
   ],
   "transitions": {
@@ -5316,5 +5480,6 @@
     "c1_farewell>c1_truth": "我沿刚才走过的路返回，已留下的线索仍然存在。",
     "c1_returnpath>c1_farewell": "我沿刚才走过的路返回，已留下的线索仍然存在。",
     "c1_exitframe>c1_returnpath": "我沿刚才走过的路返回，已留下的线索仍然存在。"
-  }
+  },
+  "rules_version": "1.3"
 }

@@ -143,7 +143,8 @@ func act(id: String) -> Dictionary:
 		return _result(true, action.get("text","通路已经打开。"))
 	# One physical object supports both observation and item use.
 	if action.has("item_variant") and selected==action.item_variant.get("item",""):
-		if flags.has(action.item_variant.get("observe_flag","relief_seen")):
+		var observed_flag:String=str(action.item_variant.get("observe_flag",""))
+		if observed_flag.is_empty() or flags.has(observed_flag):
 			action=action.item_variant.duplicate(true)
 		else:
 			selected=""
@@ -276,7 +277,7 @@ func _retire(id: String):
 		if not archived.has(id): archived.append(id)
 	if selected == id: selected=""
 func snapshot() -> Dictionary:
-	return {"schema":SCHEMA,"scene":scene,"inventory":inventory.duplicate(),"archived":archived.duplicate(),"flags":flags.duplicate(),"sequence":sequence.duplicate(),"journal":journal.duplicate(true),"mechanisms":mechanisms.duplicate(true),"puzzle_progress":puzzle_progress.duplicate(true)}
+	return {"schema":SCHEMA,"rules_version":data.get("rules_version","1.2"),"scene":scene,"inventory":inventory.duplicate(),"archived":archived.duplicate(),"flags":flags.duplicate(),"sequence":sequence.duplicate(),"journal":journal.duplicate(true),"mechanisms":mechanisms.duplicate(true),"puzzle_progress":puzzle_progress.duplicate(true)}
 func restore(saved: Dictionary) -> bool:
 	if saved.get("schema") != SCHEMA or not data.get("scenes",{}).has(saved.get("scene","")):
 		return false
@@ -370,10 +371,44 @@ func restore(saved: Dictionary) -> bool:
 		for puzzle_id in saved.get("puzzle_progress",{}):
 			if puzzle_id is String and PuzzleRegistry.known(puzzle_id) and PuzzleRegistry.valid_progress(saved.puzzle_progress[puzzle_id]):
 				puzzle_progress[puzzle_id]=_normalize_puzzle_numbers(saved.puzzle_progress[puzzle_id])
+	# V1.3 changes the physical items used in later scenes. Credit only a
+	# stage the old save actually completed, not arbitrary new puzzle answers.
+	if str(saved.get("rules_version",""))!="1.3" and data.get("rules_version","")=="1.3":
+		if flags.has("deposit"):
+			_migration_flag("puzzle_complete:deposit_deduction")
+			_migration_flag("ledger_seen")
+			_migration_flag("signs")
+		if flags.has("photo_joined"):_migration_flag("puzzle_complete:photo_fragment")
+		if flags.has("painting_ready"):_retire("glass")
+		if flags.has("c1_wind_free"):
+			_migration_flag("c1_inside_note")
+			_migration_item("mill_note")
+		if flags.has("c1_path_proven"):
+			_migration_flag("puzzle_complete:trail_deduction")
+			_retire("mill_note")
+		if flags.has("c1_postmark_proven") and not flags.has("c1_words_found") and not flags.has("c1_notice_dried"):_migration_item("blotter")
+		if flags.has("c1_latch_repaired"):
+			_migration_flag("c1_driver_taken")
+			_migration_item("flat_driver")
+			if not flags.has("c1_window_fixed"):_migration_item("window_latch")
+		if flags.has("c1_rain_letter") and not flags.has("c1_words_found") and not flags.has("c1_notice_dried"):_migration_item("wet_notice")
+		if flags.has("c1_words_found"):
+			_migration_flag("c1_lamp_lit")
+			_migration_flag("c1_matches_taken")
+			_migration_flag("c1_notice_dried")
+			_migration_item("dry_notice")
+		if flags.has("c1_truth_proven"):
+			_retire("dry_notice")
+			_migration_item("hospital_notice")
 	sequence = saved.sequence.duplicate()
 	selected = ""
 	notice = current().get("intro","")
 	return true
+
+func _migration_flag(id:String):
+	if not flags.has(id):flags.append(id)
+func _migration_item(id:String):
+	if data.items.has(id) and not inventory.has(id) and not archived.has(id):inventory.append(id)
 
 # Godot JSON decodes all numbers as floats. Puzzle inputs are discrete steps;
 # restore whole numbers losslessly so reopened states compare and render exactly.

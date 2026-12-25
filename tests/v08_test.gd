@@ -9,8 +9,7 @@ func _initialize():
 	if s.data.scenes.size()<12:quit(1);return
 	var old={"schema":1,"scene":"painting","flags":["complete","painting_ready","studio_open","pigment_seen","deposit","studies_seen"],"inventory":["letter","glass"],"archived":["key","card"],"sequence":[]}
 	check("old completed MVP can resume",s.restore(old) and s.act("window").ok and s.scene=="threshold")
-	check("threshold cannot skip observations",not s.act("return_frame").ok)
-	s.act("window_voice");s.act("empty_chair");check("return to frame",s.act("return_frame").ok and s.scene=="frame_back")
+	check("threshold does not force optional observations",s.act("return_frame").ok and s.scene=="frame_back")
 	check("frame cannot be guessed before wear observation",not s.act("frame_open").ok)
 	s.act("wear_marks");s.act("latch_a");s.act("latch_b")
 	check("wrong latch orientation rejected",not s.act("frame_open").ok)
@@ -21,8 +20,9 @@ func _initialize():
 	check("physical wax comparison",s.combine_pair("moon_seal","letter").ok and s.flags.has("seal_matched"))
 	check("desk clue",s.act("desk_note").ok and s.act("to_album").ok)
 	check("album needs photo",not s.act("album").ok)
-	s.select("photo_left");check("second fragment acquired",s.act("album").ok and s.has_item("photo_right"))
-	check("photo fragments create new item",s.combine_pair("photo_right","photo_left").ok and s.has_item("old_photo") and not s.has_item("photo_left"))
+	s.select("photo_left");check("actual fragment puzzle opens",s.act("album").get("kind")=="puzzle")
+	var photo_model=load("res://core/puzzle_registry.gd").model("photo_fragment")
+	check("photo fragments create new item",s.complete_puzzle("photo_fragment",photo_model.solution("photo_fragment")).ok and s.has_item("old_photo") and not s.has_item("photo_left"))
 	s.select("old_photo");check("Mara response",s.act("show_mara").ok and s.act("to_florist").ok)
 	s.act("herman");s.select("old_photo");check("Herman recognizes evidence",s.act("herman").ok and s.flags.has("herman_photo"))
 	s.act("flower_receipt");s.inspect_item("old_photo","back");check("wrong tag rejected",not s.act("flower_star").ok)

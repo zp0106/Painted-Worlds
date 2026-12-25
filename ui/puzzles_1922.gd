@@ -118,10 +118,10 @@ class BeamView extends Control:
    draw_arc(target,12,0,TAU,25,Color("#d0af73"),1.4,true)
   draw_line(M.TARGET_POINTS[0],M.TARGET_POINTS[1],Color("#75583d"),1.25,true)
 func _light():
- _label(root,"旧框的两处磨痕曾接住月光。移动并转动蓝玻璃，使两道投影分别落进磨痕。",Vector2(22,47),Vector2(925,37),19,SUB)
+ _label(root,"旧框的两处磨痕曾接住月光。移动并转动框上玻璃，使两道投影分别落进磨痕。",Vector2(22,47),Vector2(925,37),19,SUB)
  var model=BeamView.new();model.position=Vector2(18,88);model.size=Vector2(596,390);model.setup(progress);root.add_child(model)
  var side=P.panel(root,Vector2(628,92),Vector2(321,353),Color("#373b36"),Color("#8b7554"))
- _label(side,"蓝玻璃的卡槽",Vector2(12,13),Vector2(297,36),24,P.GOLD)
+ _label(side,"框上玻璃的卡槽",Vector2(12,13),Vector2(297,36),24,P.GOLD)
  _label(side,"沿木轨平移玻璃",Vector2(12,67),Vector2(297,32),21)
  _btn(side,"左移",Vector2(17,108),Vector2(136,49),22,"slide_left",_move.bind("slide",-1))
  _btn(side,"右移",Vector2(169,108),Vector2(136,49),22,"slide_right",_move.bind("slide",1))

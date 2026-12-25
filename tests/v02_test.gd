@@ -11,7 +11,7 @@ func _initialize():
 	var second=s.act("mara").text
 	check("Mara has contextual dialogue", first!=second)
 	check("return to station",s.act("back_station").ok and s.scene=="station")
-	s.act("map_iris");s.act("cabinet");s.act("ledger");s.act("box_left")
+	s.act("map_iris");s.act("cabinet");s.act("ledger");s.complete_puzzle("deposit_deduction",load("res://core/puzzle_registry.gd").model("deposit_deduction").solution("deposit_deduction"));s.act("box_left")
 	check("return from cabinet",s.act("back_inn").ok)
 	s.select("card")
 	check("card prompts contextual clue",s.act("mara").text.contains("日期"))

@@ -9,9 +9,7 @@ func run():
  check("windmill interior exists",s.data.scenes.has("c1_mill_inside"))
  if not s.data.scenes.has("c1_mill_inside"):quit(1);return
  s.scene="c1_fork";s.inventory=["letter","glass","old_photo"];s.flags=["c1_entry_tracks"]
- check("one route requires footprint evidence",not s.act("fork_center").ok and s.scene=="c1_fork")
- s.act("fork_tracks")
- check("observations support correct physical path",s.act("fork_center").ok and s.scene=="c1_mill")
+ check("one real route directly traversable",s.act("fork_center").ok and s.scene=="c1_mill")
  s.act("mill_wings");s.act("mill_rope");s.act("mill_brake")
  check("exterior cannot unlock bridge with a single click",not s.flags.has("c1_wind_free") and not s.act("to_bridge").ok)
  check("mill door enters real interior",s.act("mill_enter").ok and s.scene=="c1_mill_inside")
@@ -29,7 +27,7 @@ func run():
  check("old V1.0 solved save can continue without new puzzle",s.restore(s.snapshot()) and s.act("to_bridge").ok)
  s.scene="c1_kitchen";s.flags=[];s.inventory=["old_photo"];s.archived=[]
  s.act("kitchen_table");s.inspect_item("old_photo","front");s.select("old_photo");s.act("kitchen_table")
- check("photo alone cannot solve without independent evidence",not s.flags.has("c1_photo_matched"))
+ check("photo can match directly at the actual table",s.flags.has("c1_photo_matched"))
  if not s.selected.is_empty():s.select(s.selected)
  s.act("kitchen_cups");s.act("kitchen_chair");s.select("old_photo")
  check("cups chairs table and photo support match",s.act("kitchen_table").ok and s.flags.has("c1_photo_matched") and s.has_item("old_photo"))
