@@ -191,8 +191,6 @@ func _render():
 	effects.configure(state.scene,state.flags,state.sequence,s.get("guide_points",[]))
 	npc.configure(s.get("npc_profiles",{}))
 	mechanism_layer.configure(s,state)
-	if state.scene=="station" and state.flags.has("letter_seen"):
-		P.texture(marks,load("res://assets/items/iris.svg"),Vector2(165,205),Vector2(60,73))
 	if state.scene=="cabinet" and state.flags.has("deposit"):_mark_items()
 	if state.scene=="street" and state.flags.has("signs"):
 		for pair in [[365,249,"11"],[580,231,"17"],[814,249,"21"]]:
@@ -254,7 +252,9 @@ func _click(id:String,pos:Vector2):
 		if not item.is_empty() and item!=state.selected:
 			var target=pos
 			if id=="lamp_post":target=Vector2(187,173)
-			elif id=="lamp":target=Vector2(194,253)
+			elif id=="lamp":
+				var use_target:Array=state.data.scenes.station.get("letter_target",[194,253])
+				target=Vector2(use_target[0],use_target[1])
 			elif id=="door17":target=Vector2(645,362)
 			var sprite=P.texture(scene_layer,tray.item_icon(item),(tray.position-scene_origin+Vector2(30,0))/scene_scale,Vector2(110,88))
 			sprite.pivot_offset=Vector2(55,44)
@@ -348,7 +348,7 @@ func _menu():
 	_open_modal()
 	var at=(size-Vector2(540,370))/2
 	P.panel(modal,at,Vector2(540,370),Color("#1b2934"),P.GOLD)
-	var l=P.label(modal,"绘境解谜 · V0.9.2",at+Vector2(15,10),Vector2(510,44),27,P.GOLD);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	var l=P.label(modal,"绘境解谜 · V0.9.3",at+Vector2(15,10),Vector2(510,44),27,P.GOLD);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	P.button(modal,"查看提示",at+Vector2(25,65),Vector2(235,48)).pressed.connect(func():
 		_close_modal();hints=true;_render();_say(state.current().hint,false))
 	P.button(modal,"操作说明",at+Vector2(280,65),Vector2(235,48)).pressed.connect(func():

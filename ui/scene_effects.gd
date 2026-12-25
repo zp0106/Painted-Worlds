@@ -11,7 +11,7 @@ func _process(dt):
 	t+=dt;queue_redraw()
 func _draw():
 	if scene in ["station","inn","street"]:
-		var points={"station":Vector2(189,265),"inn":Vector2(257,250),"street":Vector2(187,173)}
+		var points={"station":Vector2(185,282),"inn":Vector2(257,250),"street":Vector2(187,173)}
 		var pos:Vector2=points[scene]
 		for i in range(4):
 			draw_circle(pos,23.0+i*12,Color(1.0,.73,.27,(.026+.009*sin(t*2.7+i))*(4-i)))

@@ -24,4 +24,4 @@ func _rebuild():
  P.button(panel,"开始游戏",Vector2(45,140),Vector2(250,46),24).pressed.connect(func():begin_new.emit())
  var b=P.button(panel,"继续游戏",Vector2(45,196),Vector2(250,46),24);b.disabled=not has_save;b.pressed.connect(func():resume.emit())
  P.button(panel,"设置",Vector2(45,252),Vector2(250,43),22).pressed.connect(func():options.emit())
- l=P.label(self,"V0.9.2",Vector2(maxf(14,float(inset.get("l",0))+10),canvas_size.y-38-maxf(0,float(inset.get("b",0)))),Vector2(106,30),18);l.modulate.a=.74
+ l=P.label(self,"V0.9.3",Vector2(maxf(14,float(inset.get("l",0))+10),canvas_size.y-38-maxf(0,float(inset.get("b",0)))),Vector2(106,30),18);l.modulate.a=.74

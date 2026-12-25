@@ -28,7 +28,7 @@ func _initialize():
  check("studies accessible",s.act("to_studies").ok and s.scene=="studies")
  s.act("study_left");s.act("study_right");check("wrong drawing rejected",not s.act("study_match_left").ok)
  check("compared studies",s.act("study_match_right").ok and s.flags.has("study_match"))
- check("painting frame accessible",s.act("to_portal").ok and s.scene=="portal")
+ check("painting frame accessible",s.scene=="portal")
  s.select("optical_reflector");check("correct dark window lights",s.act("dark_window").ok and not s.has_item("optical_reflector"))
  check("natural threshold",s.act("to_crossing").ok and s.scene=="crossing")
  check("must listen before stepping through",not s.act("cross").ok)

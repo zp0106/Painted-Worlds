@@ -10,7 +10,13 @@
       "description": "信封上是一枚月牙蜡印。仔细看看它的边缘。",
       "persistent": true,
       "back": "letter_back",
-      "back_description": "在最后一盏灯熄灭之前。请把他们还给我。"
+      "back_description": "在最后一盏灯熄灭之前。请把他们还给我。",
+      "reveal": {
+        "flag": "letter_seen",
+        "side": "back",
+        "art": "letter_revealed",
+        "description": "灯光下显出鸢尾花印记。信上写着：在最后一盏灯熄灭之前。请把他们还给我。"
+      }
     },
     "key": {
       "name": "铜钥匙",
@@ -137,13 +143,14 @@
             128,
             154
           ],
-          "text": "灯光下，信纸浮现出一朵鸢尾。",
+          "text": "我把委托信摊在灯下。信纸上的鸢尾花印记缓缓显现。",
           "item": "letter",
           "flags": [
             "letter_seen"
           ],
           "blocked": "选择背包中的委托信，再照灯看看。",
-          "remember": true
+          "remember": true,
+          "feedback": "信纸花纹已显现 · 委托信仍保留"
         },
         {
           "id": "map_iris",
@@ -189,7 +196,23 @@
       "guide_points": [],
       "location": "小镇车站候车室",
       "purpose": "寻找委托信所指的旅店",
-      "visual_anchors": "窗口外的真实站台、连续铁轨、有支撑的灯、墙上的街道地图"
+      "visual_anchors": "站台窗景、真实桌面和煤油灯、受光信纸、墙上的路线图",
+      "letter_target": [
+        309,
+        366
+      ],
+      "state_overlays": [
+        {
+          "flag": "letter_seen",
+          "rect": [
+            0,
+            0,
+            1000,
+            560
+          ],
+          "icon": "v093_station_letter_reveal"
+        }
+      ]
     },
     "inn": {
       "title": "02  鸢尾旅店 · 两个人的晚餐",
@@ -991,7 +1014,7 @@
             310,
             321
           ],
-          "text": "画中的空椅被斜光照亮，署名处被细心刮去。为什么我觉得熟悉？",
+          "text": "空椅朝着窗，像是在等待一个不再回来的人。画上的署名却被擦去了。为什么我觉得熟悉？",
           "flags": [
             "portrait_seen"
           ],
@@ -1059,7 +1082,7 @@
       "hint": "留意照片边缘，找到相合的另一半。",
       "location": "鸢尾旅店壁炉旁的相册",
       "purpose": "拼合旧照片并读出花店线索",
-      "visual_anchors": "壁炉、近处木制书桌上的旧相册与茶杯、通向内室的门",
+      "visual_anchors": "壁炉、近处木桌上的旧相册与茶杯、门旁等待的玛拉",
       "hotspots": [
         {
           "id": "album",
@@ -1084,20 +1107,20 @@
         },
         {
           "id": "show_mara",
-          "label": "向玛拉展示照片",
+          "label": "玛拉",
           "rect": [
             706,
             126,
             178,
             281
           ],
-          "text": "玛拉在门旁看了很久：「这张桌子我认得……但坐在另一边的人是谁？」她垂下眼睛。照片已收回，可以继续调查。",
+          "text": "玛拉接过照片，沉默了很久：「这张桌子我认得……但坐在另一边的人是谁？」她垂下眼睛，把照片还给了我。",
           "item": "old_photo",
           "flags": [
             "photo_shown"
           ],
           "remember": true,
-          "feedback": "玛拉已看过照片 · 照片仍保留"
+          "feedback": "已向玛拉展示照片 · 照片仍保留"
         },
         {
           "id": "to_florist",
@@ -1146,7 +1169,30 @@
           "fill": "#9b805d",
           "border": "#ba9b6e"
         }
-      ]
+      ],
+      "npc_profiles": {
+        "show_mara": {
+          "eyes": [
+            [
+              770,
+              177
+            ],
+            [
+              802,
+              177
+            ]
+          ],
+          "mouth": [
+            784,
+            204
+          ],
+          "skin": "#bf946f",
+          "lip": "#784c46",
+          "mouth_width": 25,
+          "blink": 6.8,
+          "speech_speed": 5.2
+        }
+      }
     },
     "florist": {
       "title": "11  花店檐下 · 等待一扇窗",
@@ -1993,7 +2039,7 @@
             179,
             39
           ],
-          "text": "右幅暗窗的位置与投影吻合。真正的通道不是先前亮着的窗。",
+          "text": "右幅暗窗的位置与投影吻合。我确认了真正的画框。",
           "requires": [
             "study_left_seen",
             "study_right_seen",
@@ -2002,11 +2048,12 @@
           "flags": [
             "study_match"
           ],
-          "remember": true
+          "remember": true,
+          "goto": "portal"
         },
         {
           "id": "to_portal",
-          "label": "回到画框 ›",
+          "label": "回到已确认的画框 ›",
           "rect": [
             782,
             478,
@@ -2020,7 +2067,8 @@
           "requires": [
             "study_match"
           ],
-          "blocked": "还需要调查这里的线索。"
+          "blocked": "还需要调查这里的线索。",
+          "visible_when": "study_match"
         },
         {
           "id": "back_optics",
@@ -2406,7 +2454,7 @@
     "optics>tools": "我回到工具间，工作记录仍压在桌边。",
     "optics>studies": "反光把一道暗窗轮廓投在纸面。我循着那道线，来到两张习作前。",
     "studies>optics": "我返回灯台，确认光束的来处。",
-    "studies>portal": "两张习作终于有了区别。我拿着反光装置，回到最初的画框。",
+    "studies>portal": "右幅的暗窗与刚才的投影吻合。我辨认出真正的画框，带着反光装置走回去。",
     "portal>studies": "我又查看两张习作，没有认错窗户。",
     "portal>crossing": "暗窗缓慢点亮，画框不再像一块木板。风和麦草的气息从另一侧传来。",
     "crossing>portal": "我暂时退回画框外，窗仍亮着。"

@@ -40,6 +40,12 @@ func inspect_item(id:String,side:String)->Dictionary:
 	var observation="inspected:"+id+":"+side
 	if not flags.has(observation):flags.append(observation)
 	var text:String=info.get("back_description",info.description) if side=="back" else info.description
+	var reveal:Dictionary=info.get("reveal",{})
+	if not reveal.is_empty() and side==reveal.get("side","back") and flags.has(reveal.get("flag","")):
+		text=str(reveal.get("description",text))
+		# An already inspected face can gain a visible clue; refresh only that fact.
+		for entry in journal:
+			if entry.get("id","")=="item:"+id+":"+side:entry.text=text
 	_remember("item:"+id+":"+side,info.name,text)
 	return _result(true,text)
 ## Order-independent, data-driven recipes. UI never receives suggested partners.
