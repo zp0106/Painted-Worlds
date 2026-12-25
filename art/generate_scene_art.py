@@ -76,10 +76,26 @@ def cabinet_box(x,y,w,h,kind):
 start(28);room()
 paint('M20 30Q260 -30 513 30V365H20Z','#1d304c',navy,(0,0,520,365),950,-.4)
 rp(31,50,460,304,'#273f5b',navy,470,lambda x,y:math.atan2(y-150,x-250)+1.57)
+# The window overlooks a deserted railway platform, not a generic room view.
+paint('M35 300L105 253L180 278L230 232L291 275L371 253L491 300V350H35Z','#3b6571',green,(35,220,491,350),330,-.75)
+# Distant station canopy and platform in perspective.
+paint('M49 170L197 128L462 157L480 185L185 159L49 203Z','#53636b',wall,(45,125,480,205),170,-.12,(5,16),(2,5),'#253b4a')
+for xx,yy in [(76,188),(179,163),(308,168),(452,180)]:
+ line(f'M{xx} {yy}L{xx} 282','#5d5e55',5)
+paint('M35 276L491 242V279L35 322Z','#8a8270',['#797e75','#9a906f','#626e71','#b3a280'],(35,242,491,322),300,-.07,(8,23),(3,6),'#4b5052')
+line('M35 314L491 274','#cbb480',3)
+# Paired rails and ties converge toward the far end of the platform.
+for i in range(10):
+ x=40+i*45; y=329-i*4.1
+ line(f'M{x} {y+8}L{x+22} {y-12}','#553f37',5,.9)
+line('M35 340L491 294','#293b48',7);line('M35 325L491 281','#283a47',6)
+line('M35 336L491 291','#9a9e95',2);line('M35 322L491 278','#a0a49b',2)
+# Station placard and a bench beneath the roof.
+rect(317,171,128,31,'#263d50','#be9a65',2)
+P.append('<text x="381" y="193" font-family="Noto Serif CJK SC,serif" font-size="20" text-anchor="middle" fill="#e5c799">车 站</text>')
+rect(346,245,60,8,'#765b46','#3f4f50',1);line('M356 252V270M396 252V265','#554c40',4)
 line('M31 207H491M261 51V353','#76593e',13)
 line('M35 354H490','#d7ab61',4)
-# nighttime hills in window
-paint('M35 300L105 253L180 278L230 232L291 275L371 253L491 300V350H35Z','#3b6571',green,(35,220,491,350),330,-.75)
 rp(92,335,220,33,'#9d7346',wood,120,0);lamp(150,205)
 frame(515,108,470,329)
 for x,kind in [(560,'moon'),(714,'iris'),(855,'star')]:
@@ -92,8 +108,23 @@ finish('station')
 start(12);room()
 rp(0,0,150,410,'#395a60',green,500,1.53)
 rp(718,110,259,296,'#443a36',wood,400,1.55,'#261f21')
+# Advance the old random sequence separately to preserve the existing Mara portrait and room.
+saved_p_len=len(P);saved_rng=R.getstate();saved_c=C
 for yy in [132,225,318]:
  for xx in [739,816,894]:rp(xx,yy,63,74,'#5a493e',wood,35,1.57,'#b38f68')
+old_room_rng=R.getstate()
+del P[saved_p_len:];C=saved_c;R.setstate(saved_rng)
+for xx,kind in [(734,'left'),(814,'right'),(894,'star')]:
+ rp(xx,165,66,200,'#5a493e',wood,80,1.57,'#b38f68')
+ ellipse(xx+33,241,21,21,'#293b4b','#ba9868',1)
+ P.append(f'<g transform="translate({xx+33} 241) scale(.48) translate({-(xx+33)} -241)">');symbol(xx+33,241,kind);P.append('</g>')
+ ellipse(xx+51,313,4,5,'#ceab65')
+rect(735,121,227,31,'#7a6245','#b38f68',1)
+P.append('<text x="848" y="142" font-family="Noto Serif CJK SC,serif" font-size="19" text-anchor="middle" fill="#e5ca95">寄存柜</text>')
+rect(15,70,135,75,'#3b4e57','#bd9a69',2)
+P.append('<g transform="translate(82 96) scale(.7) translate(-82 -96)">');symbol(82,96,'iris');P.append('</g>')
+P.append('<text x="82" y="134" font-family="Noto Serif CJK SC,serif" font-size="19" text-anchor="middle" fill="#e5ca95">鸢尾旅店</text>')
+R.setstate(old_room_rng)
 # warm corridor window
 rp(189,55,208,256,'#263d58',navy,300,-.6,'#987246')
 line('M293 55V312M189 183H397','#a07f55',8)
@@ -120,8 +151,7 @@ frame(83,130,283,172);rp(107,152,235,123,'#d1b68a',['#c3a77b','#dfc89b','#b69b73
 line('M224 150V276','#887355',2)
 for y in [171,189,210,231,252]:line(f'M123 {y}H207M240 {y}H324','#756d57',1.1)
 for x,k in [(403,'left'),(594,'right'),(783,'star')]:cabinet_box(x,177,172,243,k)
-rp(89,468,185,61,'#554c47',wood,100,0,'#d2ad73')
-rp(748,468,205,61,'#554c47',wood,100,0,'#d2ad73')
+ # No painted UI frames: the navigation is drawn once in the reserved floor area.
 finish('cabinet')
 # 04 street night
 start(36);sky()

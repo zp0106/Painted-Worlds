@@ -35,21 +35,49 @@ func can_inspect(id:String)->bool:
 func inspect_item(id:String,side:String)->Dictionary:
 	if not can_inspect(id) or not side in ["front","back"]:return _result(false,"没有这件道具。","missing_item")
 	var info:Dictionary=data.items[id]
+	var observation="inspected:"+id+":"+side
+	if not flags.has(observation):flags.append(observation)
 	var text:String=info.get("back_description",info.description) if side=="back" else info.description
 	_remember("item:"+id+":"+side,info.name,text)
 	return _result(true,text)
-func combine_items(base:String,tool:String,side:String)->Dictionary:
-	if not has_item(base) or not has_item(tool):return _result(false,"缺少可以使用的道具。","missing_item")
-	var combo:Dictionary=data.items[base].get("combination",{})
-	if combo.is_empty() or combo.get("tool")!=tool:
-		return _result(false,"这两件物品似乎没有联系。","wrong_item")
-	if combo.get("side")!=side:
-		return _result(false,"这一面没有发生变化。","missing_clue")
-	var flag:String=combo.get("flag","")
-	if not flag.is_empty() and not flags.has(flag):flags.append(flag)
-	_remember("combo:"+base,data.items[base].name,combo.get("journal",combo.get("description","")))
-	if selected==tool:selected=""
-	return _result(true,combo.get("description",""))
+## Order-independent, data-driven recipes. UI never receives suggested partners.
+func combine_pair(a:String,b:String)->Dictionary:
+	if a==b or not has_item(a) or not has_item(b):return _result(false,"没有发生变化。","wrong_item")
+	for recipe in data.get("combinations",[]):
+		var pair:Array=recipe.get("items",[])
+		if pair.size()!=2 or not pair.has(a) or not pair.has(b):continue
+		var token="combined:"+str(recipe.get("id",""))
+		if recipe.get("once",true) and flags.has(token):return _result(false,"没有发生变化。","wrong_item")
+		var valid=true
+		for requirement in recipe.get("requires",[]):
+			if not flags.has(requirement):valid=false
+		for item in recipe.get("consume",[]):
+			if not has_item(item):valid=false
+		for item in recipe.get("gain",[]):
+			if not data.items.has(item) or has_item(item) or archived.has(item):valid=false
+		if not valid:return _result(false,"没有发生变化。","wrong_item")
+		for item in recipe.get("consume",[]):_retire(item)
+		for item in recipe.get("gain",[]):inventory.append(item)
+		for flag in recipe.get("flags",[]):
+			if not flags.has(flag):flags.append(flag)
+		if not flags.has(token):flags.append(token)
+		selected=""
+		var reveal:String=recipe.get("reveal_item","")
+		var result_items:Array=recipe.get("gain",[])
+		var title:String=data.items.get(reveal,{}).get("name","组合结果")
+		_remember(token,title,recipe.get("journal",recipe.get("text","")))
+		var result=_result(true,recipe.get("text","组合完成。"))
+		result["reveal_item"]=reveal
+		result["reveal_side"]=recipe.get("reveal_side","front")
+		result["gain"]=result_items.duplicate()
+		result["used"]=[a,b]
+		return result
+	return _result(false,"没有发生变化。","wrong_item")
+func transition_text(from_scene:String,to_scene:String)->String:
+	return data.get("transitions",{}).get(from_scene+">"+to_scene,"")
+func remember_transition(from_scene:String,to_scene:String):
+	var value=transition_text(from_scene,to_scene)
+	_remember("transition:"+from_scene+">"+to_scene,data.scenes[to_scene].get("location",""),value)
 func _remember(id:String,title:String,text:String):
 	if text.is_empty():return
 	for entry in journal:
@@ -176,7 +204,11 @@ func restore(saved: Dictionary) -> bool:
 				var fs:Array=action.get("flags",[])
 				if action.get("remember",false) and not action.has("dialogue") and not fs.is_empty() and flags.has(fs[0]):
 					_remember("action:"+str(action.id),action.label,action.get("text",""))
-		if flags.has("pigment_seen"):_remember("combo:card",data.items.card.name,data.items.card.combination.journal)
+		if flags.has("pigment_seen"):
+			for recipe in data.get("combinations",[]):
+				if recipe.get("id","")=="pigment_card":_remember("combined:pigment_card",data.items.card.name,recipe.get("journal",""))
+	# A completed legacy revelation is already a completed once-only recipe.
+	if flags.has("pigment_seen") and not flags.has("combined:pigment_card"):flags.append("combined:pigment_card")
 	sequence = saved.sequence.duplicate()
 	selected = ""
 	notice = current().get("intro","")

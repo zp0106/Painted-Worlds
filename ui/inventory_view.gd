@@ -4,7 +4,7 @@ signal inspect(id:String)
 signal open_requested
 signal close_requested
 signal journal_requested
-signal combine_requested(id:String)
+signal combine_requested
 const P=preload("res://ui/palette.gd")
 const SIZE=Vector2(60,56)
 const DRAWER=Vector2(720,390)
@@ -43,7 +43,6 @@ func _row(parent:Control,list:Array,y:float,archived:bool):
 		label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 		b.pressed.connect(func():
 			if archived:inspect.emit(id)
-			elif not selected.is_empty() and data[id].get("combination",{}).get("tool","")==selected:combine_requested.emit(id)
 			else:choose.emit(id))
 		if not archived:
 			P.button(parent,"查看",Vector2(x,y+70),Vector2(150,32),19).pressed.connect(func():inspect.emit(id))
@@ -51,7 +50,7 @@ func populate(parent:Control,viewport:Vector2):
 	var at=(viewport-DRAWER)/2
 	var panel=P.panel(parent,at,DRAWER,Color("#1b2934"),P.GOLD)
 	P.label(panel,"道具栏",Vector2(20,7),Vector2(250,36),27,P.GOLD)
-	P.label(panel,"选择后点击目标",Vector2(190,8),Vector2(315,35),20)
+	P.button(panel,"组合道具",Vector2(275,7),Vector2(205,42),22).pressed.connect(func():combine_requested.emit())
 	P.button(panel,"线索笔记",Vector2(520,7),Vector2(175,42),22).pressed.connect(func():journal_requested.emit())
 	P.label(panel,"当前道具",Vector2(22,53),Vector2(650,30),23,P.GOLD)
 	_row(panel,items,88,false)

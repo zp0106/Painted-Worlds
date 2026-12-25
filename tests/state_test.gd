@@ -38,7 +38,7 @@ func _initialize():
 	check("wrong door does not advance", not state.act("door11").ok)
 	check("correct door enters studio", state.act("door17").ok and state.scene == "studio")
 	check("painting blocked", not state.act("canvas").ok)
-	state.combine_items("card","glass","back")
+	state.inspect_item("card","back");state.combine_pair("card","glass")
 	check("view sketch clue", state.act("studies").ok)
 	check("wrong color resets", not state.act("green").ok and state.sequence.is_empty())
 	check("blue", state.act("blue").ok)

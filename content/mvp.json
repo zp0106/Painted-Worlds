@@ -36,22 +36,20 @@
       "lifecycle": "archive_after_palette",
       "back": "card_back",
       "back_description": "背面留着三处褪色的颜料，普通光线下看不清。",
-      "combination": {
-        "tool": "glass",
-        "side": "back",
+      "archive_visible": true,
+      "reveal": {
         "flag": "pigment_seen",
+        "side": "back",
         "art": "card_revealed",
-        "description": "隔着蓝玻璃，褪色的三笔重新显现。",
-        "journal": "蓝、金、绿三笔按顺序出现。"
-      },
-      "archive_visible": true
+        "description": "隔着蓝玻璃，褪色的三笔重新显现。"
+      }
     }
   },
   "scenes": {
     "station": {
       "title": "01  车站 · 深秋",
       "art": "station.jpg",
-      "intro": "一封没有署名的委托信。车站已空无一人。",
+      "intro": "深秋的车站空无一人，窗外只剩静默的铁轨。一封无署名的委托信将我引到这里。",
       "hint": "背包里的信可以拿到灯下。观察光照后的标记。",
       "hotspots": [
         {
@@ -133,12 +131,15 @@
           305,
           9
         ]
-      ]
+      ],
+      "location": "小镇车站候车室",
+      "purpose": "寻找委托信所指的旅店",
+      "visual_anchors": "窗外站台、铁轨、夜色；煤油灯、鸢尾指路牌"
     },
     "inn": {
       "title": "02  鸢尾旅店 · 两个人的晚餐",
       "art": "inn.jpg",
-      "intro": "桌上摆着两套餐具，但旅店老板娘声称她一直独居。",
+      "intro": "鸢尾旅店的灯终于出现在夜色里。柜台后，一位老妇人抬起头。",
       "hint": "和柜台后的玛拉说话，检查她指向的老柜子。",
       "hotspots": [
         {
@@ -269,12 +270,15 @@
           225,
           9
         ]
-      ]
+      ],
+      "location": "鸢尾旅店柜台",
+      "purpose": "找到写信人留下的寄存物",
+      "visual_anchors": "与车站地图相同的鸢尾标记；玛拉、两套餐具、三门寄存柜"
     },
     "cabinet": {
       "title": "03  寄存柜 · 缺角的月牙",
       "art": "cabinet.jpg",
-      "intro": "墙上的登记簿要求核对蜡印形状。",
+      "intro": "玛拉指给我看柜台旁的寄存柜，三枚印记旁留着一册登记簿。",
       "hint": "阅读登记簿，再在背包查看委托信的蜡印；左右缺角不同。",
       "hotspots": [
         {
@@ -346,10 +350,10 @@
           "id": "street",
           "label": "前往旧街",
           "rect": [
-            748,
-            438,
-            205,
-            64
+            790,
+            480,
+            170,
+            52
           ],
           "text": "你沿着寄存卡的地址，走向没有门牌的小街。",
           "requires": [
@@ -394,12 +398,15 @@
           286,
           8
         ]
-      ]
+      ],
+      "location": "鸢尾旅店寄存柜特写",
+      "purpose": "根据蜡印取出寄存物",
+      "visual_anchors": "登记簿、三种印记、寄存物；下部离开入口"
     },
     "street": {
       "title": "04  旧街 · 不存在的十七号",
       "art": "street.jpg",
-      "intro": "三栋老房子都没有清楚的门牌，只有最后一盏路灯还亮着。",
+      "intro": "寄存物的地址就在旧街。三栋老屋的门牌褪色，最后一盏路灯仍亮着。",
       "hint": "蓝玻璃可以改变光线。读出门牌，再对照钥匙与寄存卡。",
       "hotspots": [
         {
@@ -503,13 +510,16 @@
           330,
           6
         ]
-      ]
+      ],
+      "location": "小镇旧街",
+      "purpose": "找到寄存物指向的十七号",
+      "visual_anchors": "三栋老屋、门牌、路灯；蓝玻璃改变光线"
     },
     "studio": {
       "title": "05  荒废画室 · 被遗忘的画家",
       "art": "studio.jpg",
-      "intro": "三张习作与色盘旁，画家留下了同样的三道笔痕。",
-      "hint": "先查看画室习作，再观察随身寄存卡的背面；用背包中的蓝玻璃对照。",
+      "intro": "十七号房内，是一间被遗弃的画室。三幅习作和落灰的色盘仍在原位。",
+      "hint": "先仔细观察习作与寄存物的细节，必要时尝试道具之间的组合。",
       "hotspots": [
         {
           "id": "studies",
@@ -663,7 +673,10 @@
           447,
           7
         ]
-      ]
+      ],
+      "location": "旧街十七号画室",
+      "purpose": "理解画家留下的三幅习作和色盘机关",
+      "visual_anchors": "三张习作、三色盘、画架与麦田画；锁扣"
     },
     "painting": {
       "title": "06  麦田尽头的月光",
@@ -721,7 +734,10 @@
           336,
           6
         ]
-      ]
+      ],
+      "location": "麦田尽头的月光画中世界",
+      "purpose": "追寻亮着的窗户与熟悉的声音",
+      "visual_anchors": "与画室画布相同的树、月亮、麦田与小屋；完整原画"
     }
   },
   "audio": {
@@ -743,5 +759,39 @@
       "lamp": "paper",
       "lamp_post": "glass"
     }
+  },
+  "combinations": [
+    {
+      "id": "pigment_card",
+      "items": [
+        "card",
+        "glass"
+      ],
+      "requires": [
+        "inspected:card:back"
+      ],
+      "flags": [
+        "pigment_seen"
+      ],
+      "once": true,
+      "reveal_item": "card",
+      "reveal_side": "back",
+      "text": "隔着蓝玻璃，褪色的三笔重新显现。",
+      "journal": "蓝、金、绿三笔按顺序出现。",
+      "consume": [],
+      "gain": []
+    }
+  ],
+  "transitions": {
+    "station>inn": "循着鸢尾标记，我穿过空荡的街道。旅店门口还亮着灯，一位老妇人似乎在等候。",
+    "inn>station": "我沿原路穿过小街，回到灯光尚未熄灭的车站。",
+    "inn>cabinet": "玛拉把我引到柜台旁的老寄存柜。门上的印记似乎和这封信有关。",
+    "cabinet>inn": "我离开寄存柜，回到玛拉的柜台旁。",
+    "cabinet>street": "寄存卡指向旧街的十七号。我推开旅店的门，踏上暮色中的街道。",
+    "street>cabinet": "顺着来路返回旅店，玛拉留着寄存柜的灯。",
+    "street>studio": "钥匙转动，十七号的门缓缓打开。里面是一间积满灰尘的画室。",
+    "studio>street": "我合上画室的门，回到那盏仍亮着的路灯下。",
+    "studio>painting": "锁扣松开。画布上的麦浪开始摇动，我向前一步，夜风扑面而来。",
+    "painting>studio": "我退后一步，熟悉的画框和画室重新出现在眼前。"
   }
 }
