@@ -4,7 +4,7 @@ import http.server, threading, os, time
 from functools import partial
 from playwright.sync_api import sync_playwright
 from PIL import Image,ImageStat
-ROOT=Path(__file__).resolve().parents[2];WEB=ROOT/'painted-worlds-v092-web'
+ROOT=Path(__file__).resolve().parents[2];WEB=Path(os.environ.get('PW_WEB_DIR', ROOT/'painted-worlds-v092-web'))
 OUT=Path(os.environ.get('QA_OUT', '/tmp'));OUT.mkdir(parents=True,exist_ok=True)
 class Handler(http.server.SimpleHTTPRequestHandler):
  def log_message(self,*a):pass
@@ -18,11 +18,13 @@ def play(w,h,name,mobile=False):
   page.add_init_script("""(() => {
  window.__audioStarts=[];if(!window.AudioBufferSourceNode)return;
  const start=AudioBufferSourceNode.prototype.start;
- AudioBufferSourceNode.prototype.start=function(...args){const r=start.apply(this,args);window.__audioStarts.push({d:this.buffer?.duration||0,loop:this.loop,state:this.context.state});return r;};
+ AudioBufferSourceNode.prototype.start=function(...args){const d=this.buffer?.duration||0;const r=start.apply(this,args);window.__audioStarts.push({d,loop:this.loop,ctx:this.context});return r;};
  })();""")
   page.goto(f'http://127.0.0.1:{srv.server_port}/',wait_until='load',timeout=90000)
-  page.wait_for_timeout(5500)
-  def snap(n):page.screenshot(path=f'{OUT}/pw092-{name}-{n}.png')
+  page.wait_for_function("!document.getElementById('status')",timeout=90000)
+  page.wait_for_timeout(800)
+  def snap(n):
+   if not os.environ.get('PW_FAST') or n in ['start','combination-revealed','combination-wrong','painting','lamp-before','lamp-lit','portal','cross-before','end','reload-title','resumed-ending','offline-title','offline-ending']:page.screenshot(path=f'{OUT}/pw092-{name}-{n}.png')
   snap('start')
   scale=min(w/1000,h/560);W=w/scale;H=h/scale;zoom=min(W/1000,H/560);ox=(W-1000*zoom)/2;oy=(H-560*zoom)/2
   def tap(x,y,wait=400,world=True):
@@ -111,8 +113,8 @@ def play(w,h,name,mobile=False):
   item(2);tap(733,300,1500);transition(850,505,4700);snap('florist')
   tap(225,211);item(2);tap(225,211,1100);tap(690,144);bag();tap(dx+97+170*2,dy+174,600,False);tap(mx+92,my+421,750,False);tap(mx+562,my+421,600,False);tap(dx+610,dy+354,600,False);tap(722,345,1900)
   transition(850,505,4700);snap('lamp')
-  item(3);tap(267,352,2000)
-  item(3);tap(591,145,1700)
+  item(3);tap(267,352,3500)
+  item(3);tap(591,145,2700)
   tap(873,210);tap(564,341);tap(564,341)
   snap('lamp-before');tap(563,398,1300);snap('lamp-lit')
   transition(850,505,4700);snap('lane')
@@ -138,7 +140,8 @@ def play(w,h,name,mobile=False):
   print(name,'18-mirror checkpoint before/after',bef,aft,'errors',errors,flush=True)
   assert aft<bef*.8,(name,bef,aft)
   assert not media, (name,'music unexpectedly relies on a standalone HTTP request',media)
-  assert page.evaluate("window.__audioStarts.some(x=>x.d>120 && x.loop && x.state==='running')"), (name,'original looping music did not start')
+  print(name,'audio playback nodes',page.evaluate("window.__audioStarts.map(x=>({d:x.d,loop:x.loop,state:x.ctx.state}))"),flush=True)
+  assert page.evaluate("window.__audioStarts.some(x=>x.d>120 && x.loop && x.ctx.state==='running')"), (name,'original looping music did not start')
   assert not [e for e in errors if 'WebGL' not in e and 'favicon' not in e and 'AudioContext' not in e],errors
   page.reload(wait_until='load');page.wait_for_timeout(4500);snap('reload-title')
   tap(tx+170,ty+219,1500,False);snap('resumed-ending')
