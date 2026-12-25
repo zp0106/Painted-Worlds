@@ -247,6 +247,9 @@ func restore(saved: Dictionary) -> bool:
 		if entry.id=="action:flower_receipt" and flags.has("flower_receipt"):
 			for a in data.scenes.florist.hotspots:
 				if a.id=="flower_receipt":entry.text=a.text
+		if entry.id=="action:portrait" and flags.has("portrait_seen"):
+			for a in data.scenes.desk.hotspots:
+				if a.id=="portrait":entry.text=a.text
 		if entry.id=="item:old_photo:back" and flags.has("inspected:old_photo:back"):
 			entry.text=data.items.old_photo.back_description
 	sequence = saved.sequence.duplicate()

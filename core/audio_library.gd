@@ -6,7 +6,6 @@ var config:Dictionary={}
 var music_on:=true
 var effects_on:=true
 var started:=false
-var loading:=false
 var requested_chapter:=""
 const PREFS="user://painted_audio.cfg"
 func setup(data:Dictionary):
@@ -18,26 +17,25 @@ func setup(data:Dictionary):
 		music_on=prefs.get_value("audio","music",true)
 		effects_on=prefs.get_value("audio","effects",true)
 func activate(chapter:="prologue"):
-	if not music_on or loading:return
+	# The authorized soundtrack is part of the pack, just like sound effects.
+	# Use the same synchronous resource path on web and desktop; no stalled
+	# HTTPRequest or asynchronous playback outside the user's click gesture.
+	if not music_on:return
 	if started and chapter==requested_chapter:
 		if music.stream and not music.playing:music.play()
 		return
-	requested_chapter=chapter
 	var filename:String=config.get("music",{}).get(chapter,"")
 	if filename.is_empty():return
-	loading=true
-	if OS.has_feature("web"):
-		var url=JavaScriptBridge.eval("new URL('audio/'+ "+JSON.stringify(filename)+",document.baseURI).href")
-		var http=HTTPRequest.new();add_child(http)
-		http.request_completed.connect(func(result:int,code:int,_headers:PackedStringArray,body:PackedByteArray):
-			loading=false
-			if result==HTTPRequest.RESULT_SUCCESS and code==200:
-				_play_music(AudioStreamOggVorbis.load_from_buffer(body))
-			http.queue_free())
-		if http.request(str(url))!=OK:
-			loading=false;http.queue_free()
-	else:
-		loading=false;_play_music(load("res://assets/audio/"+filename))
+	var path="res://assets/audio/"+filename
+	if not ResourceLoader.exists(path):
+		push_warning("Missing chapter soundtrack: "+path)
+		return
+	var stream=load(path) as AudioStream
+	if stream==null:
+		push_warning("Could not load chapter soundtrack: "+path)
+		return
+	requested_chapter=chapter
+	_play_music(stream)
 func _play_music(stream:AudioStream):
 	if stream==null:return
 	if stream is AudioStreamOggVorbis:stream.loop=true

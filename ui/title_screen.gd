@@ -11,9 +11,10 @@ func setup(viewport:Vector2,can_continue:bool,safe:Dictionary):
  canvas_size=viewport;size=viewport;has_save=can_continue;inset=safe;mouse_filter=Control.MOUSE_FILTER_STOP;_rebuild()
 func _rebuild():
  for c in get_children():remove_child(c);c.queue_free()
- var bg=P.texture(self,load("res://art/title.jpg"),Vector2.ZERO,canvas_size);bg.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED
- var atmosphere=preload("res://ui/title_atmosphere.gd").new();atmosphere.size=canvas_size;add_child(atmosphere)
- var shade=ColorRect.new();shade.color=Color(0.028,.06,.10,.28);shade.size=canvas_size;shade.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(shade)
+ var panoramic=canvas_size.x/canvas_size.y>1.79
+ var bg=P.texture(self,load("res://art/title-wide.jpg" if panoramic else "res://art/title.jpg"),Vector2.ZERO,canvas_size);bg.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED
+ var atmosphere=preload("res://ui/title_atmosphere.gd").new();atmosphere.size=canvas_size;atmosphere.art_width=1720.0 if panoramic else 1000.0;add_child(atmosphere)
+ var shade=ColorRect.new();shade.color=Color(0.028,.06,.10,.14);shade.size=canvas_size;shade.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(shade)
  var w=340.0;var h=328.0
  var at=Vector2(clampf(canvas_size.x*.67,16.0,canvas_size.x-w-maxf(20.0,float(inset.get("r",0))+14.0)),clampf((canvas_size.y-h)/2,12.0,canvas_size.y-h-12.0))
  if canvas_size.x<800:at.x=(canvas_size.x-w)/2
@@ -23,4 +24,4 @@ func _rebuild():
  P.button(panel,"开始游戏",Vector2(45,140),Vector2(250,46),24).pressed.connect(func():begin_new.emit())
  var b=P.button(panel,"继续游戏",Vector2(45,196),Vector2(250,46),24);b.disabled=not has_save;b.pressed.connect(func():resume.emit())
  P.button(panel,"设置",Vector2(45,252),Vector2(250,43),22).pressed.connect(func():options.emit())
- l=P.label(self,"V0.9.1",Vector2(maxf(14,float(inset.get("l",0))+10),canvas_size.y-38-maxf(0,float(inset.get("b",0)))),Vector2(106,30),18);l.modulate.a=.74
+ l=P.label(self,"V0.9.2",Vector2(maxf(14,float(inset.get("l",0))+10),canvas_size.y-38-maxf(0,float(inset.get("b",0)))),Vector2(106,30),18);l.modulate.a=.74

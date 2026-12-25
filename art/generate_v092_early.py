@@ -238,8 +238,8 @@ texture_poly('M478 451L544 451L674 560H390Z','#8a816b',wall+wood,(390,450,674,56
 # The two illuminated/quiet apertures belong to the same building.
 texture_poly('M92 170L500 94L914 172V453H92Z','#8b8473',wall+wood,(92,92,914,453),630,-.2,'#504d45')
 path('M914 172L970 151V421L914 453Z','#5b6158','#3c4645',2)
+path('M875 189L882 88H916V194Z','#73574b','#463e35',2);panel(876,83,46,12,'#786456',30)
 texture_poly('M65 177L501 78L942 177L929 197L501 111L82 198Z','#755141',wood,(65,77,943,199),520,-.46,'#423a34')
-path('M875 146L882 88H916V157Z','#73574b','#463e35',2);panel(876,83,46,12,'#786456',30)
 for yy in [212,255,300,346,394,443]:
  line(f'M95 {yy}H913','#6e7067',1,.4)
 for x in [116,146,446,506,548,823,869]:
@@ -249,6 +249,8 @@ arch_window(190,203,215,163,False);arch_window(578,203,211,163,True)
 # The dark room is visible THROUGH the opening. Chair feet stand on the floor; front sill masks the lower frame.
 rect(200,213,195,142,'#293941')
 path('M200 329L395 316V355H200Z','#4b483e')
+# legs behind the nearer seat plane
+line('M300 314L299 346M260 310L257 343','#564d38',5)
 path('M264 252L307 254V306L325 315L313 323L309 350H304L306 321L280 321L277 350H271L273 321L257 313Z','#817053','#37382f',1.7)
 line('M263 272L307 274M264 287L307 289','#ae966d',2,.85)
 line('M297 212V355M200 284H395','#66513e',4)
