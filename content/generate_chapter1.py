@@ -12,7 +12,7 @@ def obs(id,label,rect,text,*flags):return obj(id,label,rect,text,flags=list(flag
 def scene(id,num,title,intro,hint,hotspots,**kw):
  S[id]=dict(title=f'{num:02d}  {title}',art=id+'.jpg',intro=intro,hint=hint,chapter='chapter_1',location=title,purpose=hint,visual_anchors=title,hotspots=hotspots,guide_points=[],**kw)
 cross=next(a for a in S['crossing']['hotspots'] if a['id']=='cross');cross.update(goto='c1_entry',reusable_flag='prologue_complete',text='我握紧来信，跨过那道门槛。',repeat='我再次望向画里的麦田。');cross.pop('once',None)
-T['crossing>c1_entry']='脚落在泥土上。刚才还在画框里的麦田，此刻竟有了风的重量。\n第一章 · 麦田尽头的月光'
+T['crossing>c1_entry']='脚落在泥土上。刚才还在画框里的麦田，此刻竟有了风的重量。'
 scene('c1_entry',1,'画框的另一侧','麦浪在风里微微起伏。一条泥径通向远处，那棵老树似曾相识。','这里的痕迹，和我方才看见的原画有所不同。',[
  obs('entry_frame','微光的画框',[45,102,150,240],'画框只有一线微光，像刚刚走过的门。', 'c1_entry_frame'),
  obs('entry_tracks','泥径脚印',[345,321,260,145],'地上有两组脚印，一组较深，一组较浅。','c1_entry_tracks'),
@@ -122,5 +122,27 @@ T['c1_mill_inside>c1_mill']='我走出风车，又听见了麦浪的声音。'
 T['c1_mill>c1_bridge']='维修记录提到的木桥就在河沟边。我循着两个人留下的足迹走过去。'
 d['audio']['items'].update({'mill_rope_item':'wood','mill_hook':'key','mill_pull':'wood'})
 d['audio']['actions'].update({'inside_brake':'wood','inside_note':'paper','mill_enter':'wood','inside_exit':'wood'})
+
+
+# V1.0.2: natural environment and optional legacy windmill repair. No main progress reset.
+action('c1_fork','fork_left').update(label='林边的路',rect=[158,252,230,103],text='左路弯向疏林。车轮压过的湿泥中只有一串较旧的鞋印，和入口的两组足迹不同。')
+action('c1_fork','fork_right').update(label='田边小路',rect=[700,260,235,148],text='右路沿着田边伸向敞开的篱门。泥地上留着小动物的爪印。')
+action('c1_fork','fork_left_route').update(label='林边的泥径',rect=[288,354,120,58],text='沿左路走了几步，林带附近有轮辙和单串鞋印。我返回岔口继续辨认。',wrong=False,flags=['c1_fork_left'],remember=True)
+action('c1_fork','fork_right_route').update(label='田边的泥径',rect=[599,355,101,68],text='小路继续沿田地延伸，篱门前是小动物的爪印。我返回岔口。',wrong=False,flags=['c1_fork_right'],remember=True)
+action('c1_fork','fork_center').update(rect=[486,196,148,164])
+S['c1_fork']['intro']='三条田间泥径在这里相会：一条通向林边，一条爬上缓坡，另一条沿着田畦。'
+S['c1_fork']['hint']='入口那两组足迹中，有一双后跟留下特殊的缺口。比较不同去向的痕迹。'
+action('c1_path','path_shadow').update(label='路边的旧围栏',rect=[267,417,110,105],text='月光照在木围栏上，木柱与横木的斜影落向田埂。树叶被风吹动，影子的边缘也晃了一下。')
+action('c1_path','path_moon').update(rect=[170,30,152,263],text='月亮从树冠左边照来，树与木围栏的影子向右前方延伸。')
+action('c1_path','path_warm').update(text='小屋的窗透出暖光。那只是一处远方的灯，不是田埂上斜影的来源。')
+action('c1_path','false_track').update(label='横过田埂的影子',rect=[300,322,136,69],text='这道斜痕与围栏的影子相接，边缘随着枝叶摇动，不是脚印。')
+S['c1_path']['intro']='月光洒在木围栏和麦田边的小径上。远处小屋仍亮着灯。'
+S['c1_path']['hint']='光影会跟着投影的物件变化，泥地上真正留下的痕迹不会。'
+# For a V1.0 solved save, allow an explicit optional local repair without locking the route.
+S['c1_mill']['variants'][0].update(unless=['c1_replay_active'],intro='叶片正随风转动。木门虚掩着。')
+S['c1_mill_inside']['variants'][0].update(unless=['c1_replay_active'],intro='风车正在转动。先前的维修已经完成。')
+action('c1_mill_inside','inside_brake_fixed').update(visible_unless=['c1_replay_active'])
+action('c1_mill_inside','inside_brake')['item_variant'].update(remove_flags=['c1_replay_active','c1_legacy_mill'])
+S['c1_mill_inside']['hotspots'].append(obj('inside_replay','体验维修谜题',[780,478,195,52],'我暂时停下木轮，重新检查备用绳钩。原来的调查进度不受影响。',nav=True,nav_text='体验维修谜题',visible_when='c1_legacy_mill',visible_unless=['c1_replay_active'],flags=['c1_replay_active']))
 
 p.write_text(json.dumps(d,ensure_ascii=False,indent=2)+'\n')

@@ -9,6 +9,7 @@ const Audio=preload("res://core/audio_library.gd")
 const Layout=preload("res://ui/layout_policy.gd")
 const Combine=preload("res://ui/combination_view.gd")
 const Transition=preload("res://ui/scene_transition.gd")
+const ChapterTitle=preload("res://ui/chapter_title.gd")
 const Mechanisms=preload("res://ui/mechanism_view.gd")
 const Notes=preload("res://ui/notebook.gd")
 const Inspector=preload("res://ui/item_inspector.gd")
@@ -81,6 +82,7 @@ func _show_title():
 	title_screen.options.connect(_title_settings)
 	title_screen.exit_requested.connect(_exit_game)
 func _new_game():
+	if busy:return
 	if has_save:
 		var d=ConfirmationDialog.new();d.title="开始新游戏";d.dialog_text="覆盖现有存档，从车站重新开始？";d.ok_button_text="开始新游戏";d.cancel_button_text="取消";add_child(d)
 		d.confirmed.connect(func():d.queue_free();_start_game())
@@ -89,20 +91,30 @@ func _new_game():
 func _start_game():
 	state.reset();has_save=SaveStore.save(state);_enter_game(true)
 func _resume_game():
+	if busy:return
 	if has_save:_enter_game(false)
 func _enter_game(fresh:bool):
 	if busy:return
 	busy=true;audio.activate(state.chapter());_close_modal();_render()
+	notice_panel.hide()
+	if not fresh and ChapterTitle.migrate_resume(state):has_save=SaveStore.save(state) or has_save
 	var cover=title_screen;title_screen=null
-	if is_instance_valid(cover):
-		var tw=create_tween();tw.tween_property(cover,"modulate:a",0.0,.85);await tw.finished;cover.queue_free()
 	if fresh:
+		# The chapter heading gets its own non-interactive, cinematic card.
+		ChapterTitle.mark_seen(state,state.chapter());has_save=SaveStore.save(state) or has_save
+		var card=ChapterTitle.new();add_child(card)
+		await card.present(state.chapter())
+		if is_instance_valid(cover):cover.queue_free()
 		var bridge=Transition.new();add_child(bridge)
 		await bridge.begin(size,"深秋，列车驶入无人迎接的站台。我手里只有一封委托信。")
+		card.queue_free()
 		await bridge.finish()
+	elif is_instance_valid(cover):
+		var tw=create_tween();tw.tween_property(cover,"modulate:a",0.0,.85);await tw.finished;cover.queue_free()
 	_say(state.current().get("intro",state.notice),false);busy=false
 	if state.scene=="c1_kitchen" and state.flags.has("c1_part1_complete"):_checkpoint()
 func _title_settings():
+	if busy:return
 	_close_modal();_open_modal();var at=(size-Vector2(540,305))/2
 	P.panel(modal,at,Vector2(540,305),Color("#1b2934"),P.GOLD)
 	var l=P.label(modal,"设置",at+Vector2(15,10),Vector2(510,44),27,P.GOLD);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
@@ -270,7 +282,7 @@ func _click(id:String,pos:Vector2):
 	audio.activate(state.chapter())
 	npc.stop()
 	hints=false
-	var previous=state.scene;var item=state.selected;var old_inv=state.inventory.duplicate()
+	var previous=state.scene;var previous_chapter=state.chapter();var item=state.selected;var old_inv=state.inventory.duplicate()
 	var result:Dictionary=state.act(id)
 	has_save=SaveStore.save(state) or has_save
 	if result.ok:
@@ -328,7 +340,16 @@ func _click(id:String,pos:Vector2):
 			audio.activate(state.chapter())
 			await bridge.begin(size,narrative)
 			_render()
-			await bridge.finish()
+			var next_chapter=state.chapter()
+			if next_chapter!=previous_chapter and ChapterTitle.should_show(state,next_chapter):
+				ChapterTitle.mark_seen(state,next_chapter);has_save=SaveStore.save(state) or has_save
+				# Replace the already opaque narrative bridge with a separate title.
+				var card=ChapterTitle.new();add_child(card)
+				# Leave the bridge under the intro's fade; remove it before revealing art.
+				await card.present(next_chapter)
+				bridge.queue_free()
+				await card.finish()
+			else:await bridge.finish()
 			result.text=state.current().get("intro",result.text)
 
 	_render()
@@ -375,7 +396,7 @@ func _menu():
 	_open_modal()
 	var at=(size-Vector2(540,370))/2
 	P.panel(modal,at,Vector2(540,370),Color("#1b2934"),P.GOLD)
-	var l=P.label(modal,"绘境解谜 · V1.0.1",at+Vector2(15,10),Vector2(510,44),27,P.GOLD);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	var l=P.label(modal,"绘境解谜 · V1.0.2",at+Vector2(15,10),Vector2(510,44),27,P.GOLD);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	P.button(modal,"查看提示",at+Vector2(25,65),Vector2(235,48)).pressed.connect(func():
 		_close_modal();hints=true;_render();_say(state.current().hint,false))
 	P.button(modal,"操作说明",at+Vector2(280,65),Vector2(235,48)).pressed.connect(func():
@@ -394,7 +415,7 @@ func _menu():
 func _confirm_reset():
 	_close_modal()
 	var d=ConfirmationDialog.new();d.title="重新开始";d.dialog_text="清除当前试玩进度，返回车站？";d.ok_button_text="重新开始";d.cancel_button_text="取消";add_child(d)
-	d.confirmed.connect(func():state.reset();hints=false;SaveStore.save(state);audio.activate(state.chapter());_render();_say(state.notice,false);d.queue_free())
+	d.confirmed.connect(func():d.queue_free();hints=false;_start_game())
 	d.canceled.connect(d.queue_free);d.popup_centered()
 func _checkpoint():
 	notice_panel.hide()

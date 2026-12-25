@@ -10,7 +10,7 @@ func run():
  if not s.data.scenes.has("c1_mill_inside"):quit(1);return
  s.scene="c1_fork";s.inventory=["letter","glass","old_photo"];s.flags=["c1_entry_tracks"]
  s.act("fork_left");s.act("fork_right");s.act("fork_tracks")
- check("false routes are safe and don't proceed",not s.act("fork_left_route").ok and not s.act("fork_right_route").ok and s.scene=="c1_fork")
+ check("false routes are safe and don't proceed",s.act("fork_left_route").ok and s.act("fork_right_route").ok and s.scene=="c1_fork" and not s.flags.has("c1_fork_proven"))
  check("observations support correct physical path",s.act("fork_center").ok and s.scene=="c1_mill")
  s.act("mill_wings");s.act("mill_rope");s.act("mill_brake")
  check("exterior cannot unlock bridge with a single click",not s.flags.has("c1_wind_free") and not s.act("to_bridge").ok)

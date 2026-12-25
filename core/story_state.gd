@@ -25,6 +25,11 @@ func reset():
 	mechanisms = {}
 	selected = ""
 	notice = current().get("intro","")
+func _visible(action:Dictionary)->bool:
+	if action.has("visible_when") and not flags.has(action.visible_when):return false
+	for forbidden in action.get("visible_unless",[]):
+		if flags.has(forbidden):return false
+	return true
 func current() -> Dictionary:
 	var base:Dictionary=data.get("scenes",{}).get(scene,{})
 	for variant in base.get("variants",[]):
@@ -32,17 +37,21 @@ func current() -> Dictionary:
 		if variant.has("when") and not flags.has(variant.when):matches=false
 		for required in variant.get("when_all",[]): 
 			if not flags.has(required):matches=false
+		for forbidden in variant.get("unless",[]):
+			if flags.has(forbidden):matches=false
 		if not matches:continue
 		var view:Dictionary=base.duplicate()
 		for key in ["art","intro"]:
 			if variant.has(key):view[key]=variant[key]
 		var hidden:Array=variant.get("hide_hotspots",[])
-		view.hotspots=base.get("hotspots",[]).filter(func(h):return not hidden.has(h.id))
+		view.hotspots=base.get("hotspots",[]).filter(func(h):return not hidden.has(h.id) and _visible(h))
 		var profiles:Dictionary=base.get("npc_profiles",{}).duplicate()
 		for id in variant.get("hide_npcs",[]):profiles.erase(id)
 		view.npc_profiles=profiles
 		return view
-	return base
+	var view:Dictionary=base.duplicate()
+	view.hotspots=base.get("hotspots",[]).filter(func(h):return _visible(h))
+	return view
 func _go(destination:String):
 	for departure in current().get("departures",[]):
 		if flags.has(departure.get("when","")) and not flags.has(departure.flag):flags.append(departure.flag)
@@ -120,7 +129,7 @@ func _result(ok: bool, text: String, kind: String="") -> Dictionary:
 func act(id: String) -> Dictionary:
 	var action: Dictionary = {}
 	for object in current().get("hotspots",[]):
-		if object.get("id") == id and (not object.has("visible_when") or flags.has(object.visible_when)):
+		if object.get("id") == id and _visible(object):
 			action = object
 			break
 	if action.is_empty():
@@ -176,6 +185,8 @@ func act(id: String) -> Dictionary:
 	for flag in action.get("flags",[]):
 		if not flags.has(flag):
 			flags.append(flag)
+	for flag in action.get("remove_flags",[]):
+		flags.erase(flag)
 	for item in action.get("gain",[]):
 		if not has_item(item) and not archived.has(item):
 			inventory.append(item)
@@ -237,6 +248,12 @@ func restore(saved: Dictionary) -> bool:
 	archived = archived.filter(func(id):return data.get("items",{}).has(id))
 	for id in archived: inventory.erase(id)
 	flags = saved.flags.duplicate()
+	# V1.0 completed this location using the original quick brake action.
+	# Offer optional repair in the existing scene without erasing progress.
+	if flags.has("c1_wind_free") and not flags.has("combined:mill_pull_build") and not flags.has("c1_replay_active"):
+		if not flags.has("c1_legacy_mill"):flags.append("c1_legacy_mill")
+	if flags.has("combined:mill_pull_build") and not flags.has("c1_replay_active"):
+		flags.erase("c1_legacy_mill")
 	# Old saves have already completed this conversation; do not resurrect Mara at the album.
 	if flags.has("photo_shown") and not flags.has("mara_album_departed"):flags.append("mara_album_departed")
 	# Preserve existing solved or partially entered V0.3 palette sequences.
@@ -273,6 +290,15 @@ func restore(saved: Dictionary) -> bool:
 				mechanisms[group]={}
 				for slot in saved.mechanisms[group]:mechanisms[group][slot]=clampi(int(saved.mechanisms[group][slot]),0,3)
 	# Refresh already discovered evidence without granting new clues.
+	var revised_places={"fork_left":"c1_fork","fork_right":"c1_fork","fork_tracks":"c1_fork","fork_left_route":"c1_fork","fork_right_route":"c1_fork","path_shadow":"c1_path","path_moon":"c1_path","path_warm":"c1_path"}
+	for entry in journal:
+		if entry.id=="transition:crossing>c1_entry":entry.text=transition_text("crossing","c1_entry")
+		if not str(entry.id).begins_with("action:"):continue
+		var action_id:String=str(entry.id).trim_prefix("action:")
+		if revised_places.has(action_id):
+			for clue in data.scenes[revised_places[action_id]].hotspots:
+				if clue.id==action_id:
+					entry.title=clue.label;entry.text=clue.text
 	for entry in journal:
 		if entry.id=="action:flower_receipt" and flags.has("flower_receipt"):
 			for a in data.scenes.florist.hotspots:

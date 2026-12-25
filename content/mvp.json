@@ -2442,8 +2442,8 @@
     "c1_fork": {
       "title": "02  田间的三岔路",
       "art": "c1_fork.jpg",
-      "intro": "泥路在眼前分成三股。远处，那棵树仍然立在麦田里。",
-      "hint": "入口处见过的鞋印，到了岔路又留下了什么细节？",
+      "intro": "三条田间泥径在这里相会：一条通向林边，一条爬上缓坡，另一条沿着田畦。",
+      "hint": "入口那两组足迹中，有一双后跟留下特殊的缺口。比较不同去向的痕迹。",
       "chapter": "chapter_1",
       "location": "田间的三岔路",
       "purpose": "脚印不只是一种形状，还记录走过的方向。",
@@ -2451,14 +2451,14 @@
       "hotspots": [
         {
           "id": "fork_left",
-          "label": "左侧石墙小径",
+          "label": "林边的路",
           "rect": [
-            52,
-            237,
+            158,
+            252,
             230,
-            137
+            103
           ],
-          "text": "矮石墙堵住泥路。墙前的湿泥中，一串旧脚印转了回来。",
+          "text": "左路弯向疏林。车轮压过的湿泥中只有一串较旧的鞋印，和入口的两组足迹不同。",
           "flags": [
             "c1_fork_left"
           ],
@@ -2466,14 +2466,14 @@
         },
         {
           "id": "fork_right",
-          "label": "右侧水洼",
+          "label": "田边小路",
           "rect": [
             700,
-            286,
-            223,
-            125
+            260,
+            235,
+            148
           ],
-          "text": "水洼边缘有细小的爪印，宽鞋底和缺角鞋跟的痕迹都不在这里。",
+          "text": "右路沿着田边伸向敞开的篱门。泥地上留着小动物的爪印。",
           "flags": [
             "c1_fork_right"
           ],
@@ -2499,9 +2499,9 @@
           "label": "通往风车的泥径",
           "rect": [
             486,
-            249,
-            137,
-            109
+            196,
+            148,
+            164
           ],
           "text": "鞋印与入口的痕迹吻合。我循着它们走上坡。",
           "goto": "c1_mill",
@@ -2519,27 +2519,35 @@
         },
         {
           "id": "fork_left_route",
-          "label": "左侧泥路",
+          "label": "林边的泥径",
           "rect": [
-            207,
-            360,
-            183,
-            57
+            288,
+            354,
+            120,
+            58
           ],
-          "text": "路走到石墙就断了。我没有找到能继续的痕迹。",
-          "wrong": true
+          "text": "沿左路走了几步，林带附近有轮辙和单串鞋印。我返回岔口继续辨认。",
+          "wrong": false,
+          "flags": [
+            "c1_fork_left"
+          ],
+          "remember": true
         },
         {
           "id": "fork_right_route",
-          "label": "右侧泥路",
+          "label": "田边的泥径",
           "rect": [
-            620,
-            410,
-            154,
-            45
+            599,
+            355,
+            101,
+            68
           ],
-          "text": "这里的浅印不是人的鞋印，不能据此判断去向。",
-          "wrong": true
+          "text": "小路继续沿田地延伸，篱门前是小动物的爪印。我返回岔口。",
+          "wrong": false,
+          "flags": [
+            "c1_fork_right"
+          ],
+          "remember": true
         },
         {
           "id": "back_entry",
@@ -2666,7 +2674,11 @@
       "variants": [
         {
           "when": "c1_wind_free",
-          "art": "c1_mill_free.jpg"
+          "art": "c1_mill_free.jpg",
+          "unless": [
+            "c1_replay_active"
+          ],
+          "intro": "叶片正随风转动。木门虚掩着。"
         }
       ]
     },
@@ -2806,8 +2818,8 @@
     "c1_path": {
       "title": "05  月光落在田埂上",
       "art": "c1_path.jpg",
-      "intro": "田埂上的脚印一度分成两道。远处的屋窗在风中时明时暗。",
-      "hint": "想一想，哪一道痕迹会随着灯光的位置改变。",
+      "intro": "月光洒在木围栏和麦田边的小径上。远处小屋仍亮着灯。",
+      "hint": "光影会跟着投影的物件变化，泥地上真正留下的痕迹不会。",
       "chapter": "chapter_1",
       "location": "月光落在田埂上",
       "purpose": "想一想，哪一道痕迹会随着灯光的位置改变。",
@@ -2817,12 +2829,12 @@
           "id": "path_moon",
           "label": "老树与月光",
           "rect": [
-            175,
-            36,
-            165,
-            196
+            170,
+            30,
+            152,
+            263
           ],
-          "text": "树枝的影子向右前方延伸，随风变长又变短。",
+          "text": "月亮从树冠左边照来，树与木围栏的影子向右前方延伸。",
           "flags": [
             "c1_path_moon"
           ],
@@ -2830,14 +2842,14 @@
         },
         {
           "id": "path_shadow",
-          "label": "木桩与影子",
+          "label": "路边的旧围栏",
           "rect": [
-            345,
-            260,
-            47,
-            92
+            267,
+            417,
+            110,
+            105
           ],
-          "text": "木桩的影子斜落在田埂上，随远处的光线稍稍移位。",
+          "text": "月光照在木围栏上，木柱与横木的斜影落向田埂。树叶被风吹动，影子的边缘也晃了一下。",
           "flags": [
             "c1_path_shadow"
           ],
@@ -2852,7 +2864,7 @@
             146,
             108
           ],
-          "text": "窗帘晃动时，浅浅的痕迹会忽然不见。",
+          "text": "小屋的窗透出暖光。那只是一处远方的灯，不是田埂上斜影的来源。",
           "flags": [
             "c1_path_warm"
           ],
@@ -2860,14 +2872,14 @@
         },
         {
           "id": "false_track",
-          "label": "树影中的小径",
+          "label": "横过田埂的影子",
           "rect": [
-            252,
-            340,
-            173,
-            50
+            300,
+            322,
+            136,
+            69
           ],
-          "text": "这道窄痕随光影稍稍移位，渐渐消失。",
+          "text": "这道斜痕与围栏的影子相接，边缘随着枝叶摇动，不是脚印。",
           "wrong": true,
           "requires": [
             "c1_path_moon",
@@ -3340,7 +3352,11 @@
             ],
             "remember": true,
             "remember_id": "c1_mill_fixed",
-            "feedback": "刹杆已复位"
+            "feedback": "刹杆已复位",
+            "remove_flags": [
+              "c1_replay_active",
+              "c1_legacy_mill"
+            ]
           }
         },
         {
@@ -3353,7 +3369,10 @@
             88
           ],
           "text": "刹杆已经复位，绳子和铁钩牢牢固定在铁眼里。",
-          "visible_when": "c1_wind_free"
+          "visible_when": "c1_wind_free",
+          "visible_unless": [
+            "c1_replay_active"
+          ]
         },
         {
           "id": "inside_exit",
@@ -3382,6 +3401,26 @@
           "nav_text": "‹ 风车外",
           "requires": [],
           "blocked": "这里还有没有核对的线索。"
+        },
+        {
+          "id": "inside_replay",
+          "label": "体验维修谜题",
+          "rect": [
+            780,
+            478,
+            195,
+            52
+          ],
+          "text": "我暂时停下木轮，重新检查备用绳钩。原来的调查进度不受影响。",
+          "nav": true,
+          "nav_text": "体验维修谜题",
+          "visible_when": "c1_legacy_mill",
+          "visible_unless": [
+            "c1_replay_active"
+          ],
+          "flags": [
+            "c1_replay_active"
+          ]
         }
       ],
       "guide_points": [],
@@ -3393,7 +3432,11 @@
             "inside_rope",
             "inside_hook",
             "inside_brake"
-          ]
+          ],
+          "unless": [
+            "c1_replay_active"
+          ],
+          "intro": "风车正在转动。先前的维修已经完成。"
         },
         {
           "when": "combined:mill_pull_build",
@@ -3633,7 +3676,7 @@
     "portal>studies": "我又查看两张习作，没有认错窗户。",
     "portal>crossing": "暗窗缓慢点亮，画框不再像一块木板。风和麦草的气息从另一侧传来。",
     "crossing>portal": "我暂时退回画框外，窗仍亮着。",
-    "crossing>c1_entry": "脚落在泥土上。刚才还在画框里的麦田，此刻竟有了风的重量。\n第一章 · 麦田尽头的月光",
+    "crossing>c1_entry": "脚落在泥土上。刚才还在画框里的麦田，此刻竟有了风的重量。",
     "c1_entry>crossing": "我回望刚刚跨过的门槛。",
     "c1_entry>c1_fork": "我沿泥径走到分岔的路口。",
     "c1_fork>c1_entry": "我循着来时的痕迹回到画框边。",

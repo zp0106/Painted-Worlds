@@ -155,68 +155,99 @@ for x,y in [(34,360),(53,357),(72,356),(183,338),(207,333),(220,327)]:
  for j in range(5):
   xx=x+j*2.7;line(f'M{xx} {y+3}q5 -11 9 -24',R.choice(WHEAT),1.1,.78)
 render('c1_entry')
-# 02: three distinct routes. Rock, wet mud, water and footprints describe the ground truth.
-night(1002,moon=(763,90),h=252);cypress(643,269,.48);distant_home(855,244,.28)
-# Main trail from foreground to high central slope. Left leads to the blocked wall,
-# right bends away toward a depression holding a puddle.
-mud('M369 560L668 560Q615 480 560 400Q548 347 611 272L578 257Q519 297 492 348Q448 415 420 480Z',(365,250,675,560))
-mud('M495 377Q386 306 252 294L121 284L66 320Q252 324 354 383L441 425Z',(57,272,505,432))
-mud('M506 398Q620 341 741 320Q821 302 906 289L946 324Q780 357 665 415L553 467Z',(494,283,950,473))
-# Bank edges follow all three paths; a few grass blades cross them naturally.
-for x,y in [(392,489),(430,440),(453,410),(465,382),(520,333),(563,285),(353,374),(302,351),(241,330),(177,319),(595,442),(642,405),(703,372),(752,349),(804,337)]:
- for j in range(6):line(f'M{x+j*3} {y}q-3 -8 4 -16',R.choice(LEAF+WHEAT),.95,.77)
-# A dry-stone wall physically blocks the left trail: rough stones, alternating joints,
-# clear irregular crown, bevel side planes, dusty joints and moss at the contact edge.
-path('M42 320L249 302L289 321L78 343Z','#4b4b3b',op=.53)
-# wall end visible from the right, top surface projects in foreshortening
-path('M59 265L235 246L273 258L270 310L66 334Z','#676959','#424b42',2.3)
-path('M235 246L273 258L270 310L236 305Z','#555b50','#39443d',1.8)
-palette_stone=['#929082','#777d72','#a0a08e','#84887a','#696f65','#b2ad95','#888c80']
-for j in range(3):
- y=263+j*18
- xs=[59,95,136,176,215,244] if j!=1 else [58,77,117,159,197,244]
- for i in range(len(xs)-1):
-  x1,x2=xs[i],xs[i+1]; yy=y-(x1-59)*.085;yr=y-(x2-59)*.085
-  d=f'M{x1+1} {yy+R.uniform(-2,1):.1f}L{x2-2} {yr+R.uniform(-2,1):.1f}L{x2+R.uniform(-1,2):.1f} {yr+15:.1f}L{x1+R.uniform(-1,2):.1f} {yy+18:.1f}Z'
-  speckled_polygon(d,R.choice(palette_stone),palette_stone,(x1-3,yr-4,x2+3,yy+21),24,0.12)
-  line(d,'#424a41',1.1,.84)
-  line(f'M{x1+3} {yy+2:.1f}L{x2-4} {yr+2:.1f}','#c1b7a0',.8,.65)
-# capstones: overlapping, irregular crown and edges
-for i,(x1,x2) in enumerate(zip([54,84,124,167,207,236],[84,124,167,207,236,265])):
- yy=260-(x1-54)*.09;yr=260-(x2-54)*.09
- path(f'M{x1} {yy:.1f}L{x1+5} {yy-8-R.uniform(0,3):.1f}L{x2-2} {yr-9:.1f}L{x2} {yr:.1f}Z',R.choice(palette_stone),'#555e50',1)
-for i in range(38):
- x=R.uniform(65,268);y=334-(x-65)*.1+R.uniform(-4,6)
- brush(x,y,-.4,R.uniform(3,8),R.uniform(1,3),R.choice(['#576247','#9d9b61','#4e5945','#7b7f51']),.8)
-# True shallow muddy depression: irregular edge, wet silt banks, reflected sky and
-# a narrow broken moon sheen, not a circular blue icon.
-bank='M743 327Q755 311 797 307Q843 301 879 310Q913 322 906 337Q902 353 875 364Q843 373 810 363Q779 365 758 350Q738 343 743 327Z'
-speckled_polygon(bank,'#615950',['#495655','#6e6958','#8d805d','#9f8a64'],(738,300,920,378),145,.05)
-water='M753 330Q763 316 803 315Q842 310 874 318Q901 325 895 337Q884 351 862 357Q831 363 803 354Q776 359 759 344Q749 338 753 330Z'
-speckled_polygon(water,'#405e6b',['#294b5c','#6c8990','#547581','#556b70','#91a29a','#7d7864'],(750,309,903,365),280,-.055)
-line(water,'#9b8d69',1.3,.77)
-for x,y,w in [(789,327,23),(814,322,40),(833,331,46),(845,339,34),(819,344,63),(855,350,17),(778,339,29),(867,325,16)]:
- line(f'M{x-w/2} {y}q{w/2} -2 {w} 0','#a9b3a2',.85,.65)
-for x,y in [(756,330),(763,348),(786,356),(839,363),(883,356),(902,334)]:
- line(f'M{x-2} {y+1}q3 -9 5 -15',R.choice(LEAF+WHEAT),1.1,.75)
-# Distant windmill silhouette on the center route, readable but correctly small.
-P.append('<g transform="translate(600 248) scale(.27)">')
-path('M-24 4L-12 -89H12L30 4Z','#8d8067','#4d564d',2);path('M-17 -89L0 -122L20 -89Z','#62574a','#485049',2)
-line('M0 -86L-47 -128M0 -86L45 -43M0 -86L-40 -40M0 -86L39 -130','#564d43',7,.86)
-ellipse(0,-86,7,7,'#a58b61');P.append('</g>')
-# Existing two parallel adult tracks retained. Left set physically turns back at wall;
-# right prints are unmistakable small paw-pad+toe impressions, ending in water.
-evidence_tracks([(554,296,.29),(541,320,.39),(528,350,.50),(506,390,.72),(488,435,.95),(477,500,1.2)])
-for i,(x,y,z) in enumerate([(414,384,.72),(382,369,.65),(351,351,.57),(321,337,.52),(293,327,.45),(268,318,.40)]):
+# 02: three plausible rural routes in one continuous landscape. No puzzle barricade.
+night(1002,moon=(763,90),h=240)
+# Different land uses on the slopes: cool windbreak at left; open wheat on the high ridge;
+# a low pasture and hedge at right. Each route leads somewhere and remains walkable.
+d='M-360 235Q-25 199 185 222Q286 237 359 273L309 304Q110 313 -60 299L-360 285Z'
+speckled_polygon(d,'#68725d',LEAF+EARTH+['#788063','#92916c'],(-360,195,359,314),800,.17)
+d='M720 255Q872 217 1092 235Q1240 247 1360 228V355Q1081 349 921 333Q817 303 720 255Z'
+speckled_polygon(d,'#758067',LEAF+['#777a53','#9a945f','#a59b60','#455b48'],(712,217,1360,358),900,-.04)
+# A hedgerow curves with the low field and leaves a broad OPEN gate gap.
+for x in list(range(708,851,12))+list(range(950,1361,13)):
+ y=250+(x-870)*.10+6*math.sin(x*.013)
+ for j in range(10):
+  xx=x+R.uniform(-12,13);yy=y+R.uniform(-14,6)
+  ellipse(xx,yy,R.uniform(4,12),R.uniform(2,7),R.choice(['#435846','#536951','#667858','#3b5947','#7c815e']),op=.85)
+# Windbreak trees at different depths. Organic brush silhouettes, visible joined trunks,
+# cool foliage and irregular branches, leaving the path visible beside the copse.
+def copse_tree(x,y,h,spread,seed):
+ rng=random.Random(seed);w=spread
+ # crown mass organically clipped; trunk fixed on the earth, not floating
+ tx=x+rng.uniform(-6,6);tr=y-h*.64
+ ellipse(x+10,y+2,w*.58,4+h*.024,'#3d493d',op=.38)
+ path(f'M{x-4} {y}Q{tx-7} {y-h*.36} {tx-3} {tr}L{tx+3} {tr}Q{tx+5} {y-h*.35} {x+5} {y}Z','#5d4e3d','#3b4436',1.1)
+ for dx,dy in [(-w*.33,-h*.21),(w*.31,-h*.14),(-w*.11,-h*.31)]:
+  line(f'M{tx} {y-h*.39}Q{tx+dx*.4} {tr+dy*.4} {tx+dx} {tr+dy}','#65523e',max(1,h*.025),.82)
+ for j in range(230):
+  xx=rng.gauss(x,w*.28);yy=rng.gauss(y-h*.73,h*.18)
+  if ((xx-x)/(w*.62))**2+((yy-(y-h*.73))/(h*.39))**2<1:
+   brush(xx,yy,rng.uniform(-.9,.8),rng.uniform(3,13),rng.uniform(2,5),rng.choice(['#28483e','#3b5746','#536947','#72815a','#4c6350','#8b8f67']),rng.uniform(.37,.82))
+for i,(x,y,h,w) in enumerate([(-120,229,102,89),(-64,234,84,65),(-23,244,114,89),(21,235,76,64),(57,245,99,83),(113,234,88,73),(145,250,67,63),(211,245,88,78),(247,250,57,52)]):
+ copse_tree(x,y,h,w,2002+i)
+# The same route is drawn as one connected perspective surface — no intersecting seams,
+# width progressively narrows as each path approaches the horizon.
+trail='M350 560Q380 478 444 419Q408 399 365 377Q258 333 147 288Q120 278 87 275L97 251Q131 256 157 273Q315 309 469 361Q502 302 558 263L580 247L601 247L611 263Q573 303 558 354Q634 337 744 302Q837 274 904 255L922 243L940 246Q925 267 911 280Q805 325 701 381Q623 414 575 422Q630 478 677 560Z'
+speckled_polygon(trail,'#88755b',EARTH+['#a69470','#6d604d','#8f8066'],(80,243,950,560),1840,lambda x,y:.15+math.atan2(y-250,x-512)*.18)
+line(trail,'#625c47',1.25,.58)
+# Grass and stubble along irregular outside shoulders, never rows across the path.
+for x,y in [(355,550),(377,504),(407,464),(442,418),(403,395),(354,374),(304,350),(250,326),(198,306),(145,286),(99,273),(151,264),(228,286),(302,307),(382,335),(469,360),(500,308),(554,263),(605,264),(570,329),(559,354),(646,337),(747,300),(838,273),(903,254),(939,249),(907,282),(833,316),(730,366),(638,410),(601,442),(644,503),(675,550)]:
+ for j in range(5):
+  xx=x+j*2.1
+  line(f'M{xx} {y+2}q-3 -7 3 -15',R.choice(LEAF+WHEAT),.85,.78)
+# The left destination is a woodcutting clearing: small two-wheeled cart parked on the
+# shoulder with logs and open track around it, not an object blocking passage.
+P.append('<g transform="translate(216 264) scale(.67)">')
+ellipse(0,10,62,8,'#514c3f',op=.48)
+path('M-45 -31L36 -38L50 -24L-35 -15Z','#8e6c44','#4d4231',1.4)
+path('M-35 -15L50 -24V-9L-35 0Z','#6f5335','#443d2e',1.6)
+path('M-45 -31L-35 -15V0L-45 -16Z','#92754d','#554630',1.3)
+for yy in [-26,-35,-42]:
+ path(f'M-36 {yy}L31 {yy-6}L39 {yy+1}L-29 {yy+8}Z','#88714b','#524534',1.3);ellipse(34,yy-2,6.5,4.6,'#b09265','#665638',.8)
+for xx in [-25,35]:
+ ellipse(xx,5,16,16,'#695438','#3e3d30',2.2)
+ ellipse(xx,5,11.8,11.8,'none','#ac8859',1.3)
+ for k in range(6):
+  a=k*math.tau/6;line(f'M{xx} 5l{10*math.cos(a):.1f} {10*math.sin(a):.1f}','#a48556',1.4,.9)
+ ellipse(xx,5,3,3,'#5a5741','#bc9d65',.8)
+line('M48 -14L84 4M48 -9L79 10','#9f7d50',3.2,.9);P.append('</g>')
+# Two narrow wheel ruts remain on the left shoulder: coherent cart width and perspective.
+for dd in ['M425 393Q353 353 275 323Q241 290 208 270','M440 403Q363 365 286 335Q249 302 221 278']:
+ line(dd,'#645a45',2.15,.73);line(dd,'#b09a73',.65,.45)
+# Small open pasture gate on the right. The gate leaf is swung along the hedge, so the
+# approach visibly continues through the gap; the fence is a real property boundary.
+for x,y,h in [(855,278,34),(898,275,32),(947,264,27),(994,270,29),(1038,275,30)]:
+ path(f'M{x-3} {y}V{y-h}L{x+3} {y-h-2}V{y}Z','#735e42','#424b3a',1.2)
+ line(f'M{x-1} {y-3}V{y-h+3}','#b0986a',.9,.75)
+line('M765 257L855 255L898 253M947 243L994 249L1038 255L1090 258','#9b875b',2.9,.9)
+line('M765 268L855 267L898 264M947 254L994 260L1038 266L1090 270','#756344',2.6,.87)
+# swung-open timber gate, oblique to the path and resting with its hinge on right post
+path('M947 241L983 227L981 250L947 263Z','none','#a08d61',2)
+line('M948 247L982 234M948 254L981 242M949 261L982 229','#9e8b5f',1.6,.9)
+for x,y in [(947,265),(898,276),(855,279)]:ellipse(x,y,8,2.2,'#4e5944',op=.55)
+# Central destination stands on a small slope; familiar windmill design, recognizable
+# crossed sail frame at natural distant scale instead of a tiny abstract sign.
+P.append('<g transform="translate(586 251) scale(.46)">')
+ellipse(1,6,48,9,'#535745',op=.43)
+path('M-33 4L-20 -83H22L39 4Z','#9a896e','#55574a',1.6)
+path('M22 -83L40 -72L56 4H39Z','#736e58','#4a5249',1.7)
+path('M-24 -83L1 -112L28 -83Z','#6c5745','#4a4b3d',1.6)
+path('M-5 4V-21Q-5 -30 5 -30Q15 -30 15 -21V4Z','#574c39','#443e31',1.2)
+P.append('<g transform="translate(2 -77) rotate(27)">');line('M0 -58V58M-58 0H58','#69573d',4.4)
+for k in range(4):
+ P.append(f'<g transform="rotate({90*k})">');path('M4 -13V-53L17 -50L17 -19Z','#9b8b6a','#545545',1.1,.88);line('M5 -32L16 -29M5 -43L16 -40','#675f49',.8,.82);P.append('</g>')
+ellipse(0,0,7,7,'#b39768','#685640',1.3);P.append('</g></g>')
+# Center trail repeats precisely the distinctive missing heel plus lighter companion
+# visible at Chapter 1's entry. Left is a SINGLE old boot trail beside wheel tracks.
+evidence_tracks([(571,279,.27),(556,304,.34),(544,332,.45),(525,367,.62),(505,402,.76),(488,446,1.03),(477,509,1.24)])
+for i,(x,y,z) in enumerate([(415,382,.72),(380,362,.65),(350,347,.57),(317,331,.52),(289,318,.45),(263,306,.40),(237,294,.36)]):
  old_single(x+(i%2)*5,y,z,-57)
-for i,(x,y,z) in enumerate([(272,330,.40),(301,340,.46),(330,355,.53),(363,370,.60),(394,390,.67),(427,409,.72)]):
- old_single(x-(i%2)*4,y,z,126)
 def paw(x,y,s,a):
  P.append(f'<g transform="translate({x} {y}) rotate({a}) scale({s})">')
  ellipse(0,3,4.9,3.7,'#4c5145','#a09372',.55,.88)
  for xx,yy in [(-5,-2),(-2,-6),(2,-6),(5,-2)]:ellipse(xx,yy,1.7,2.05,'#434c43',op=.86)
  P.append('</g>')
-for i,(x,y,z) in enumerate([(641,408,.78),(666,393,.72),(693,379,.67),(720,367,.61),(743,354,.55),(769,344,.47),(790,337,.43)]):
+for i,(x,y,z) in enumerate([(632,408,.79),(660,391,.73),(688,374,.65),(716,360,.59),(745,346,.54),(776,333,.48),(807,319,.43),(837,303,.38),(866,286,.34),(901,271,.30)]):
  paw(x,y,z,55);paw(x+10*z,y+7*z,z*.92,55)
 render('c1_fork')
 # 03: a believable wooden tower, working shaft and brake. Dynamic blades isolated.
@@ -396,14 +427,53 @@ def bridge(mode):
  track_line([(674,250,.30),(730,233,.24),(375,449,.75),(349,508,1.08)])
  render({'before':'c1_bridge','empty':'c1_bridge_empty','fixed':'c1_bridge_fixed'}[mode],mode!='before')
 for mode in ['before','empty','fixed']:bridge(mode)
-# 05: the shadow points one way, paired physical impressions another. Moving window light in UI.
-night(1005,moon=(247,82),h=245);cypress(225,269,.95);distant_home(754,199,.72)
+# 05: a continuous weathered low fence follows the田埂, not an isolated stake.
+# Moon is left of the tree, so EVERY moon shadow falls down-right away from it.
+night(1005,moon=(202,82),h=245);distant_home(754,199,.72)
 mud('M371 560Q364 451 421 371Q505 295 715 244L746 247Q624 302 594 356Q562 435 654 560Z',(355,216,752,560))
-# Footprints: real physical impressions extend toward the cottage; false branch is an elongated dark silhouette.
-track_line([(705,253,.29),(645,279,.38),(602,311,.51),(566,356,.76),(541,410,.90),(533,482,1.15),(545,533,1.35)])
-path('M211 260Q270 262 341 285Q400 313 468 351L463 366Q367 345 295 316L241 284Z','#38474e',op=.31)
-for j in range(5):ellipse(264+j*28,283+j*11,10+j*.6,3.8,'#43514e',op=.33)
-path('M362 345l5 -77l5 -1l5 77Z','#6a5140','#3a3b33',1.6);render('c1_path')
+# Shadows are cast on ground only: tree root at (254,294), long narrow trunk shadow
+# and leaf silhouette project to lower right. Real paired boot dents are drawn separately.
+shadowcol='#364549'
+path('M242 287Q250 291 266 291L399 375L386 381Q316 339 242 300Z',shadowcol,op=.26)
+path('M303 327Q324 331 347 340Q361 336 376 350L392 351L420 367L432 379L414 382L406 372L386 372L373 361L353 359L349 351L331 347Z',shadowcol,op=.15)
+# low rough fence runs along the LEFT field shoulder; height and spacing reduce with distance.
+posts=[(279,513,65),(323,449,54),(365,397,44),(408,354,35),(451,324,28),(494,301,22),(537,283,18)]
+# Cast shadows from exactly each physical fence post's foot onto the same moon direction.
+# Rails also cast a corresponding pair of thin diagonal lines joining shadow endpoints.
+shadow_tips=[]
+for x,y,h in posts:
+ dx=h*1.18;dy=h*.61
+ path(f'M{x-4} {y-1}L{x+dx-3:.1f} {y+dy:.1f}L{x+dx+5:.1f} {y+dy+3:.1f}L{x+4} {y+3}Z',shadowcol,op=.27)
+ shadow_tips.append((x+dx,y+dy))
+for (a,b),(c,d) in zip(shadow_tips,shadow_tips[1:]):
+ line(f'M{a:.1f} {b:.1f}L{c:.1f} {d:.1f}',shadowcol,2.6,.18)
+# Plant the cypress trunk; it overlaps its own shadow at the root and grows behind the fence.
+cypress(254,294,.95)
+# Rails connect posts continuously, their upper and lower edges slope in perspective.
+for k,(x,y,h) in enumerate(posts[:-1]):
+ nx,ny,nh=posts[k+1]
+ for f in [.76,.37]:
+  w1=6.5*h/65+1.6;w2=6.5*nh/65+1.6
+  d=f'M{x+2} {y-h*f:.1f}L{nx+1} {ny-nh*f:.1f}L{nx+1} {ny-nh*f+w2:.1f}L{x+2} {y-h*f+w1:.1f}Z'
+  path(d,'#8b714c','#514537',.95)
+  line(f'M{x+3} {y-h*f+1:.1f}L{nx} {ny-nh*f+1:.1f}','#b3a078',.9,.67)
+# Grounded split posts, weathered top end-grain and continuous highlight facing moon.
+for x,y,h in posts:
+ w=7.4*h/65+2
+ path(f'M{x-w/2:.1f} {y}L{x-w*.47:.1f} {y-h+4:.1f}L{x+1:.1f} {y-h:.1f}L{x+w*.52:.1f} {y-h+3:.1f}L{x+w*.49:.1f} {y+1:.1f}Z','#775e40','#463e33',1.2)
+ line(f'M{x-w*.31:.1f} {y-2}L{x-w*.27:.1f} {y-h+6:.1f}','#b69a6d',1.05,.84)
+ for z in [.35,.72]:
+  ellipse(x+1,y-h*z,1.15,1.15,'#43463b',op=.94)
+ # vegetation grows around bases but leaves gate-like sightline between posts
+ for j in range(8):
+  xx=x+R.uniform(-7,7);yy=y+R.uniform(-2,4);line(f'M{xx:.1f} {yy:.1f}q-3 -5 3 {-R.uniform(7,16):.1f}',R.choice(LEAF+WHEAT),.85,.86)
+# Distinct wide chipped+companion prints continue the established evidence trail.
+evidence_tracks([(705,253,.28),(645,279,.36),(602,311,.49),(566,356,.67),(541,410,.84),(533,482,1.04),(545,533,1.26)])
+# Small natural texture on the path, subtle shadows rather than a second painted trail.
+for i in range(16):
+ x=R.uniform(392,451);y=R.uniform(389,458)
+ brush(x,y,.45,R.uniform(3,10),1.3,R.choice(EARTH),.37)
+render('c1_path')
 # 06: warm cottage facade. The window and front door align with the porch space.
 night(1006,moon=(765,75),h=274);cypress(146,334,.85)
 mud('M250 560Q403 505 469 418L555 412Q633 501 790 560Z',(230,407,810,560))

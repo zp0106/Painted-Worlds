@@ -51,15 +51,38 @@ def run(name,w,h,mobile):
   start();tap(tx+170,ty+163,5800,False);initial=page.evaluate(READ);assert initial,'old save not created'
   # A completed previous-version checkpoint uses prior schema and objects, never fabricated future flags.
   f=initial['data'];f.update(scene='crossing',inventory=['letter','glass','old_photo'],archived=['key','card','moon_seal','photo_left','photo_right','repair_key','lamp_lens','brass_ring','mirror_plate','optical_reflector'],flags=['complete','painting_ready','studio_open','pigment_seen','photo_shown','mara_album_departed','cross_voice_seen','cross_mark_seen','prologue_complete'],sequence=[],journal=[],mechanisms={});page.evaluate(WRITE,{'name':initial['name'],'store':initial['store'],'key':initial['key'],'data':f})
-  notice_only=bool(os.environ.get('PW_NOTICE_ONLY'))
+  replay_only=bool(os.environ.get('PW_LEGACY_REPLAY'));notice_only=bool(os.environ.get('PW_NOTICE_ONLY'))
   if notice_only:
    f['scene']='c1_kitchen';f['flags']+=['c1_porch_entered','c1_porch_coats','c1_table_seen','inspected:old_photo:front'];page.evaluate(WRITE,{'name':initial['name'],'store':initial['store'],'key':initial['key'],'data':f})
-  active=NEW;start('?v=101');assert os.environ.get('PW_EXPECT_PACK','painted-v101.pck') in page.content();title_continue()
+  if replay_only:
+   f['scene']='c1_mill_inside';f['flags']+=['c1_wind_free','c1_bridge_fixed','c1_photo_matched','c1_part1_complete','c1_entry_tracks','c1_fork_left','c1_fork_right','c1_fork_tracks','c1_fork_proven','c1_path_proven','c1_house_found']
+   page.evaluate(WRITE,{'name':initial['name'],'store':initial['store'],'key':initial['key'],'data':f})
+  active=NEW;start('?v=102');assert os.environ.get('PW_EXPECT_PACK','painted-v102.pck') in page.content();title_continue()
+  if replay_only:
+   expect_scene('c1_mill_inside');flag('c1_part1_complete');flag('c1_wind_free');snap('legacy-before')
+   tap(870,505,1800);flag('c1_replay_active');snap('legacy-replay')
+   tap(264,320);tap(692,230,2400);tap(432,336,2400);tap(620,280)
+   assert 'mill_rope_item' in state()['inventory'] and 'mill_hook' in state()['inventory']
+   inspect(3);inspect(4);combine_rope_hook();choose(3);tap(620,280,2400)
+   flag('c1_wind_free');flag('c1_part1_complete');assert 'c1_replay_active' not in state()['flags'] and 'mill_pull' not in state()['inventory'];snap('legacy-repaired')
+   assert state()['inventory']==['letter','glass','old_photo'];start('?v=102');title_continue();flag('c1_part1_complete');flag('c1_wind_free');assert state()['scene']=='c1_mill_inside';assert 'c1_replay_active' not in state()['flags'];assert not errors,errors
+   print(name,'PASS real browser old solved save optional windmill repair and preservation after reload',flush=True);browser.close();return
   if notice_only:
    expect_scene('c1_kitchen');tap(391,278);tap(790,330);choose(2);tap(486,345,2200);flag('c1_photo_matched');snap('notice-fit');assert not errors,errors;print(name,'PASS final notice layout and unchanged photo interaction',flush=True);browser.close();return
   expect_scene('crossing');assert state()['inventory']==['letter','glass','old_photo']
   page.wait_for_function('window.__music.some(x=>x.d>200&&x.d<210&&x.ctx.state==="running")',timeout=20000)
-  go(855,505,'c1_entry');page.wait_for_function('window.__music.some(x=>x.d>230&&x.d<245&&x.ctx.state==="running")',timeout=15000)
+  if os.environ.get('PW_CHAPTER_CARD'):
+   tap(855,505,500)
+   page.wait_for_function("async()=>{const info=await indexedDB.databases();for(const dbInfo of info){const db=await new Promise((ok,no)=>{const r=indexedDB.open(dbInfo.name);r.onsuccess=()=>ok(r.result);r.onerror=no});for(const n of db.objectStoreNames){const st=db.transaction(n).objectStore(n);const keys=await new Promise((ok,no)=>{const r=st.getAllKeys();r.onsuccess=()=>ok(r.result);r.onerror=no});const k=keys.find(x=>String(x).endsWith('painted_worlds_v01.json'));if(k){const v=await new Promise((ok,no)=>{const r=st.get(k);r.onsuccess=()=>ok(r.result);r.onerror=no});db.close();return JSON.parse(new TextDecoder().decode(v.contents)).flags.includes('chapter_title_seen:chapter_1')}}db.close()}return false}",timeout=20000)
+   # Capture successive rendered frames; a durable save flag may precede the
+   # first painted frame, especially under concurrent headless browser load.
+   for card_frame in range(8):
+    page.wait_for_timeout(450);snap('chapter1-card-'+str(card_frame))
+   page.wait_for_timeout(2200);expect_scene('c1_entry')
+   if os.environ.get('PW_CHAPTER_CARD_ONLY'):
+    flag('chapter_title_seen:chapter_1');assert not errors,errors;print(name,'PASS first chapter title flag and entry',flush=True);browser.close();return
+  else:go(855,505,'c1_entry')
+  page.wait_for_function('window.__music.some(x=>x.d>230&&x.d<245&&x.ctx.state==="running")',timeout=15000)
   print(name,'chapter music started',page.evaluate('window.__music.map(x=>({d:x.d,state:x.ctx.state}))'),flush=True)
   if name=='wide' and os.environ.get('PW_WIDE_SMOKE'):
    im=Image.open(OUT/(name+'-c1_entry.png')).convert('RGB')
@@ -70,7 +93,7 @@ def run(name,w,h,mobile):
   tap(850,505);assert state()['scene']=='c1_entry'
   tap(105,195);tap(466,390);go(850,505,'c1_fork')
   tap(560,300);assert state()['scene']=='c1_fork'
-  tap(180,300);tap(820,335);tap(505,420);tap(315,385);assert state()['scene']=='c1_fork';tap(688,432);assert state()['scene']=='c1_fork';go(560,300,'c1_mill')
+  tap(180,300);tap(820,335);tap(505,420);tap(315,385);assert state()['scene']=='c1_fork';tap(650,390);assert state()['scene']=='c1_fork';go(560,300,'c1_mill')
   tap(566,182);tap(412,355);tap(490,380);tap(850,505);assert state()['scene']=='c1_mill'
   go(560,350,'c1_mill_inside');tap(264,320);tap(692,230,2400);tap(432,336,2400)
   assert 'mill_rope_item' in state()['inventory'] and 'mill_hook' in state()['inventory']
@@ -82,7 +105,7 @@ def run(name,w,h,mobile):
   # Observe then use actual same bridge support, not a separate unlabeled pixel.
   choose(3);tap(520,330,1200);assert 'c1_bridge_fixed' not in state()['flags']
   choose(3);inspect(3);choose(3);tap(520,330,2600);flag('c1_bridge_fixed');assert 'wood_wedge' not in state()['inventory'];snap('bridge-fixed')
-  tap(690,245);go(850,505,'c1_path');tap(245,100);tap(370,300);tap(756,225);tap(310,365);assert state()['scene']=='c1_path'
+  tap(690,245);go(850,505,'c1_path');tap(245,100);tap(320,455);tap(756,225);tap(310,365);assert state()['scene']=='c1_path'
   go(538,400,'c1_house');tap(490,441);tap(738,295);go(510,320,'c1_porch')
   tap(275,220);tap(635,300);go(850,505,'c1_kitchen');tap(462,350);tap(391,278);tap(790,340);inspect(2);choose(2);tap(486,345,2600);flag('c1_photo_matched');assert 'old_photo' in state()['inventory'];snap('photo-matched')
   tap(850,505,1600);flag('c1_part1_complete');snap('stage-done')
@@ -90,8 +113,8 @@ def run(name,w,h,mobile):
   assert page.evaluate('window.__music.filter(x=>x.d>230&&x.d<245).length')==1,(name,'music restarted between scenes')
   assert not errors,errors
   # reload at saved chapter end; the correct music starts directly, and offline remains playable.
-  start('?v=101');title_continue();flag('c1_part1_complete');assert state()['scene']=='c1_kitchen';page.wait_for_function('window.__music.some(x=>x.d>230&&x.d<245&&x.ctx.state==="running")',timeout=20000);snap('resumed')
-  page.evaluate('navigator.serviceWorker.ready');page.wait_for_timeout(1200);ctx.set_offline(True);start('?v=101');title_continue();flag('c1_part1_complete');page.wait_for_function('window.__music.some(x=>x.d>230&&x.d<245&&x.ctx.state==="running")',timeout=20000);snap('offline-resumed');assert state()['scene']=='c1_kitchen'
+  start('?v=102');title_continue();flag('c1_part1_complete');assert state()['scene']=='c1_kitchen';page.wait_for_function('window.__music.some(x=>x.d>230&&x.d<245&&x.ctx.state==="running")',timeout=20000);snap('resumed')
+  page.evaluate('navigator.serviceWorker.ready');page.wait_for_timeout(1200);ctx.set_offline(True);start('?v=102');title_continue();flag('c1_part1_complete');page.wait_for_function('window.__music.some(x=>x.d>230&&x.d<245&&x.ctx.state==="running")',timeout=20000);snap('offline-resumed');assert state()['scene']=='c1_kitchen'
   print(name,'PASS 8 principal scenes + windmill interior, old checkpoint, backtracking, actual score, reload and offline resume',flush=True);browser.close()
 try:
  for args in [('phone',844,390,True),('desktop',1280,800,False),('wide',1536,559,True)]:

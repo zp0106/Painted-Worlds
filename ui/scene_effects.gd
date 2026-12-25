@@ -52,16 +52,18 @@ func _draw():
 			var y=510+sin(i*1.7)*23
 			var sway=sin(t*1.35+i*.53)*4.0
 			draw_line(Vector2(x,y+17),Vector2(x+5+sway,y),Color(.89,.74,.39,.31),1.25,true)
-	if scene=="c1_mill" and flags.has("c1_wind_free"):
+	if scene=="c1_mill" and flags.has("c1_wind_free") and not flags.has("c1_replay_active"):
 		draw_set_transform(Vector2(566,178),t*.21+deg_to_rad(27),Vector2.ONE)
 		draw_texture_rect(mill_blades,Rect2(-140,-140,280,280),false)
 		draw_set_transform(Vector2.ZERO)
 	if scene=="c1_path":
-		# A small offset of the projected branch silhouette changes with wind; real footprints are baked in the mud.
-		var slide=sin(t*.9)*11.0
-		var poly=PackedVector2Array([Vector2(220,263),Vector2(289+slide,275),Vector2(362+slide,302),Vector2(467+slide,356),Vector2(460+slide,365),Vector2(290+slide,305)])
-		draw_colored_polygon(poly,Color(.12,.21,.27,.10+.05*sin(t*.9)))
-		for i in 3:draw_circle(Vector2(788,224),13.0+i*10,Color(1.,.76,.35,.022+.012*sin(t*.9)))
+		# The trunk, fence-post and rail shadows are anchored in the painted ground.
+		# Moonlight keeps a fixed direction. Only foliage tips move a few pixels with wind.
+		var sway=sin(t*.9)*2.6
+		var tips=PackedVector2Array([Vector2(303,327),Vector2(324,331),Vector2(347,340),Vector2(361+sway*.6,336),Vector2(376+sway*.8,350),Vector2(392+sway,351+sway*.24),Vector2(420+sway,367+sway*.36),Vector2(432+sway,379+sway*.45),Vector2(414+sway*.9,382),Vector2(406+sway*.7,372),Vector2(386+sway*.5,372),Vector2(373,361),Vector2(353,359),Vector2(349,351),Vector2(331,347)])
+		draw_colored_polygon(tips,Color(.12,.21,.24,.072+.019*sin(t*.9)))
+		# Warm light stays anchored in the actual distant cottage window.
+		for i in 3:draw_circle(Vector2(788,226),13.0+i*10,Color(1.,.76,.35,.020+.010*sin(t*.9)))
 	if scene=="c1_house":
 		for i in 4:draw_circle(Vector2(738,295),23+i*12,Color(1.,.78,.39,.018+.008*sin(t*1.2+i)))
 	if scene=="c1_kitchen" and flags.has("c1_photo_matched"):

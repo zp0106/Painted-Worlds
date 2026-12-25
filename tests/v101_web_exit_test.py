@@ -23,7 +23,7 @@ with sync_playwright() as p:
  assert not pg.evaluate('!!pwIsMobile()')
  pg.mouse.click(810,445);pg.wait_for_timeout(500);assert pixel(pg)==(16,27,41),pixel(pg)
  pg.mouse.click(500,364);pg.wait_for_timeout(500);assert pixel(pg)!=(16,27,41),'title did not restore'
- pg.mouse.click(810,279);pg.wait_for_function('window.__music.some(n=>n.context.state==="running")',timeout=20000);pg.wait_for_timeout(4500)
+ pg.mouse.click(810,279);pg.wait_for_function('window.__music.some(n=>n.context.state==="running")',timeout=20000);pg.wait_for_timeout(8500)
  # In-game settings: menu is the upper-right corner in station.
  pg.mouse.click(957,36);pg.wait_for_timeout(350)
  pg.mouse.click(500,421);pg.wait_for_timeout(500)
