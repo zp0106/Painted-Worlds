@@ -1,5 +1,7 @@
 extends Control
 const State=preload("res://core/story_state.gd")
+const GMFixture=preload("res://core/gm_fixture.gd")
+const GMPanel=preload("res://ui/gm_panel.gd")
 const SaveStore=preload("res://core/save_store.gd")
 const P=preload("res://ui/palette.gd")
 const Inventory=preload("res://ui/inventory_view.gd")
@@ -44,6 +46,18 @@ var scene_origin:=Vector2.ZERO
 var scene_scale:=1.0
 var title_screen:Control
 var has_save:=false
+var gm_active:=false
+var gm_free:=true
+var gm_normal_state
+var gm_normal_has_save:=false
+var gm_fixture
+var gm_entrances:Dictionary={}
+var gm_solved:Dictionary={}
+# Every save call is routed here, including combination/inspection callbacks.
+# GM mode is session-only and cannot touch the production save path.
+func _persist()->bool:
+	return true if gm_active else SaveStore.save(state)
+
 func _ready():
 	var t=Theme.new();t.default_font=load("res://font/NotoSerifSC_subset.otf");t.default_font.fallbacks=[load("res://font/V091_extra.otf")];t.default_font_size=23;theme=t
 	state.setup("res://content/mvp.json")
@@ -74,6 +88,7 @@ func _ready():
 	else: _say(state.notice,false)
 	_show_title()
 func _show_title():
+	if gm_active:_gm_restore_normal()
 	_close_modal();notice_panel.hide();npc.stop()
 	if is_instance_valid(title_screen):title_screen.queue_free()
 	title_screen=TitleScreen.new();add_child(title_screen);title_screen.setup(size,has_save,SafeView.read(size))
@@ -81,27 +96,28 @@ func _show_title():
 	title_screen.resume.connect(_resume_game)
 	title_screen.options.connect(_title_settings)
 	title_screen.exit_requested.connect(_exit_game)
+	title_screen.gm_requested.connect(_gm_activate)
 func _new_game():
-	if busy:return
+	if busy or gm_active:return
 	if has_save:
 		var d=ConfirmationDialog.new();d.title="开始新游戏";d.dialog_text="覆盖现有存档，从车站重新开始？";d.ok_button_text="开始新游戏";d.cancel_button_text="取消";add_child(d)
 		d.confirmed.connect(func():d.queue_free();_start_game())
 		d.canceled.connect(d.queue_free);d.popup_centered()
 	else:_start_game()
 func _start_game():
-	state.reset();has_save=SaveStore.save(state);_enter_game(true)
+	state.reset();has_save=_persist();_enter_game(true)
 func _resume_game():
-	if busy:return
+	if busy or gm_active:return
 	if has_save:_enter_game(false)
 func _enter_game(fresh:bool):
 	if busy:return
 	busy=true;audio.activate(state.chapter());_close_modal();_render()
 	notice_panel.hide()
-	if not fresh and ChapterTitle.migrate_resume(state):has_save=SaveStore.save(state) or has_save
+	if not fresh and ChapterTitle.migrate_resume(state):has_save=_persist() or has_save
 	var cover=title_screen;title_screen=null
 	if fresh:
 		# The chapter heading gets its own non-interactive, cinematic card.
-		ChapterTitle.mark_seen(state,state.chapter());has_save=SaveStore.save(state) or has_save
+		ChapterTitle.mark_seen(state,state.chapter());has_save=_persist() or has_save
 		var card=ChapterTitle.new();add_child(card)
 		await card.present(state.chapter())
 		if is_instance_valid(cover):cover.queue_free()
@@ -114,14 +130,15 @@ func _enter_game(fresh:bool):
 	_say(state.current().get("intro",state.notice),false);busy=false
 	if state.scene=="c1_kitchen" and state.flags.has("c1_part1_complete"):_checkpoint()
 func _title_settings():
-	if busy:return
+	if busy or gm_active:return
 	_close_modal();_open_modal();var at=(size-Vector2(540,305))/2
-	P.panel(modal,at,Vector2(540,305),Color("#1b2934"),P.GOLD)
+	P.panel(modal,at,Vector2(540,362 if SafeView.desktop() else 305),Color("#1b2934"),P.GOLD)
 	var l=P.label(modal,"设置",at+Vector2(15,10),Vector2(510,44),27,P.GOLD);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	P.button(modal,"音乐："+("开" if audio.music_on else "关"),at+Vector2(25,75),Vector2(235,48)).pressed.connect(func():audio.toggle_music();_title_settings())
 	P.button(modal,"音效："+("开" if audio.effects_on else "关"),at+Vector2(280,75),Vector2(235,48)).pressed.connect(func():audio.toggle_effects();_title_settings())
 	P.button(modal,"全屏",at+Vector2(150,140),Vector2(240,48)).pressed.connect(func():SafeView.fullscreen())
 	P.button(modal,"返回主菜单",at+Vector2(150,229),Vector2(240,48)).pressed.connect(_close_modal)
+	if SafeView.desktop():P.button(modal,"退出游戏",at+Vector2(150,286),Vector2(240,48)).pressed.connect(_exit_game)
 func clear(parent:Node):
 	for child in parent.get_children(): parent.remove_child(child);child.queue_free()
 func _layout():
@@ -173,6 +190,11 @@ func _layout():
 	var settings_rect=Layout.corner(size,safe,Vector2(62,48),hits+[bag_rect],true)
 	var settings=P.button(hud,"···",settings_rect.position,settings_rect.size,28)
 	settings.pressed.connect(_menu);settings.tooltip_text="菜单"
+	if gm_active:
+		var gm_rect=Layout.corner(size,safe,Vector2(146,47),hits+[bag_rect,settings_rect],false)
+		var g=P.button(hud,"GM · 选关",gm_rect.position,gm_rect.size,19)
+		g.add_theme_stylebox_override("normal",P.style(Color("#5e392ddb"),Color("#ecc892")))
+		g.pressed.connect(_gm_open_panel)
 	tray.sync(state.inventory,state.selected,state.data.items,bag_rect.position,state.archived)
 	# For the studio, keep subtitles above the color pads rather than over them.
 	var notice_y=maxf(10.0,float(safe.t)+7.0) if state.scene!="painting" else size.y-92-float(safe.b)
@@ -278,13 +300,17 @@ func _select(id:String):
 	else:notice_panel.hide()
 func _click(id:String,pos:Vector2):
 	if busy or is_instance_valid(modal):return
+	if gm_active and gm_free:
+		for object in state.current().get("hotspots",[]):
+			if object.id==id and gm_entrances.has(object.get("goto","")):
+				_gm_jump(object.goto,true);return
 	busy=true
 	audio.activate(state.chapter())
 	npc.stop()
 	hints=false
 	var previous=state.scene;var previous_chapter=state.chapter();var item=state.selected;var old_inv=state.inventory.duplicate()
 	var result:Dictionary=state.act(id)
-	has_save=SaveStore.save(state) or has_save
+	has_save=_persist() or has_save
 	if result.ok:
 		audio.action(id)
 		if not item.is_empty() and item!=state.selected:
@@ -336,13 +362,13 @@ func _click(id:String,pos:Vector2):
 			notice_panel.hide()
 			var bridge=Transition.new();add_child(bridge)
 			var narrative=state.transition_text(previous,state.scene)
-			state.remember_transition(previous,state.scene);SaveStore.save(state)
+			state.remember_transition(previous,state.scene);_persist()
 			audio.activate(state.chapter())
 			await bridge.begin(size,narrative)
 			_render()
 			var next_chapter=state.chapter()
 			if next_chapter!=previous_chapter and ChapterTitle.should_show(state,next_chapter):
-				ChapterTitle.mark_seen(state,next_chapter);has_save=SaveStore.save(state) or has_save
+				ChapterTitle.mark_seen(state,next_chapter);has_save=_persist() or has_save
 				# Replace the already opaque narrative bridge with a separate title.
 				var card=ChapterTitle.new();add_child(card)
 				# Leave the bridge under the intro's fade; remove it before revealing art.
@@ -359,7 +385,7 @@ func _click(id:String,pos:Vector2):
 	var prefix={"missing_clue":"线索不足","missing_item":"未选道具","wrong_item":"道具不匹配","wrong_order":"顺序不符","wrong_target":"目标不符"}.get(result.get("kind",""),"")
 	_say((str(prefix)+" · " if not str(prefix).is_empty() else "")+result.text+("\n"+feedback if not feedback.is_empty() and not result.text.contains(feedback) else ""),true,id if state.current().get("npc_profiles",{}).has(id) else "")
 	busy=false
-	if state.scene=="c1_kitchen" and state.flags.has("c1_part1_complete") and id=="stage_done":
+	if not gm_active and state.scene=="c1_kitchen" and state.flags.has("c1_part1_complete") and id=="stage_done":
 		_checkpoint()
 func _open_modal():
 	if is_instance_valid(modal):modal.queue_free()
@@ -376,7 +402,7 @@ func _bag():
 func _combine():
 	_open_modal()
 	var bench=Combine.new();modal.add_child(bench)
-	bench.done.connect(_bag);bench.changed.connect(func():SaveStore.save(state));bench.combined.connect(func(item:String):audio.item(item))
+	bench.done.connect(_bag);bench.changed.connect(func():_persist());bench.combined.connect(func(item:String):audio.item(item))
 	bench.setup(state,size)
 func _notebook():
 	_open_modal()
@@ -387,16 +413,17 @@ func _inspect(id:String):
 	_open_modal()
 	var inspector=Inspector.new();modal.add_child(inspector)
 	inspector.done.connect(_bag)
-	inspector.changed.connect(func():SaveStore.save(state))
+	inspector.changed.connect(func():_persist())
 	inspector.setup(state,id,size)
-	SaveStore.save(state)
+	_persist()
 func _menu():
 	if busy:return
+	if gm_active:_gm_open_panel();return
 	audio.activate(state.chapter());npc.stop()
 	_open_modal()
 	var at=(size-Vector2(540,370))/2
 	P.panel(modal,at,Vector2(540,370),Color("#1b2934"),P.GOLD)
-	var l=P.label(modal,"绘境解谜 · V1.0.2",at+Vector2(15,10),Vector2(510,44),27,P.GOLD);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	var l=P.label(modal,"绘境解谜 · V1.0.3",at+Vector2(15,10),Vector2(510,44),27,P.GOLD);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	P.button(modal,"查看提示",at+Vector2(25,65),Vector2(235,48)).pressed.connect(func():
 		_close_modal();hints=true;_render();_say(state.current().hint,false))
 	P.button(modal,"操作说明",at+Vector2(280,65),Vector2(235,48)).pressed.connect(func():
@@ -430,6 +457,7 @@ func _checkpoint():
 
 func _exit_game():
 	if busy or not SafeView.desktop() or is_instance_valid(exit_screen):return
+	if gm_active:_gm_restore_normal()
 	# Progress is saved at every completed action/inspection. Do not replace
 	# a valid saved game with a new empty state just because title Exit was used.
 	_close_modal();notice_panel.hide();npc.stop();notice_seq+=1
@@ -451,3 +479,46 @@ func _draw_exit_screen():
 	P.button(panel,"返回主菜单",Vector2(105,151),Vector2(230,46)).pressed.connect(func():
 		exit_screen.queue_free();exit_screen=null
 		scene_layer.show();hud.show();tray.show();_show_title())
+
+func _gm_activate():
+	if busy or gm_active or not is_instance_valid(title_screen):return
+	gm_fixture=GMFixture.new();gm_entrances=gm_fixture.build(state.data);gm_solved=gm_fixture.solved
+	if gm_entrances.is_empty():
+		push_warning("GM fixture replay failed: "+gm_fixture.failure);return
+	if not gm_fixture.failure.is_empty():push_warning("GM partial fixture replay: "+gm_fixture.failure)
+	gm_normal_state=state;gm_normal_has_save=has_save
+	state=State.new();state.data=gm_normal_state.data;state.restore(gm_entrances[state.data.get("start","station")].duplicate(true))
+	gm_active=true;gm_free=true;hints=false
+	_gm_open_panel()
+func _gm_open_panel():
+	if busy or not gm_active:return
+	_close_modal();_open_modal()
+	var panel=GMPanel.new();modal.add_child(panel)
+	panel.setup(size,state.data,gm_entrances,gm_solved,state.scene,gm_free)
+	panel.jump_requested.connect(_gm_jump)
+	panel.preview_requested.connect(_gm_preview)
+	panel.exit_requested.connect(_show_title)
+	panel.close_requested.connect(func():
+		if is_instance_valid(title_screen):_show_title()
+		else:_close_modal())
+func _gm_jump(scene:String,free:bool):
+	if busy or not gm_active or not gm_entrances.has(scene):return
+	var fixture:Dictionary=gm_solved.get(scene,gm_entrances[scene]) if free else gm_entrances[scene]
+	if not state.restore(fixture.duplicate(true)):return
+	gm_free=free;hints=false
+	_close_modal()
+	if is_instance_valid(title_screen):title_screen.queue_free();title_screen=null
+	audio.activate(state.chapter());_render();_say(state.current().get("intro",""),false)
+func _gm_preview(chapter:String):
+	if busy or not gm_active:return
+	busy=true;_close_modal();notice_panel.hide()
+	var card=ChapterTitle.new();add_child(card)
+	await card.present(chapter)
+	await card.finish()
+	busy=false;_gm_open_panel()
+func _gm_restore_normal():
+	# No GM data has ever been written through _persist; return to exact original
+	# State instance and original Continue availability, even with no save.
+	state=gm_normal_state;has_save=gm_normal_has_save
+	gm_normal_state=null;gm_active=false;gm_free=true;gm_entrances={};gm_solved={};gm_fixture=null
+	hints=false;audio.stop_playback();_render()

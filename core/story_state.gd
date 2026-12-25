@@ -294,8 +294,10 @@ func restore(saved: Dictionary) -> bool:
 	var revised_places={"fork_tracks":"c1_fork","path_shadow":"c1_path","path_moon":"c1_path","path_warm":"c1_path"}
 	for entry in journal:
 		if entry.id=="transition:crossing>c1_entry":entry.text=transition_text("crossing","c1_entry")
-		if entry.id=="transition:c1_entry>c1_fork":entry.text=transition_text("c1_entry","c1_fork")
-		if entry.id=="transition:c1_mill>c1_fork":entry.text=transition_text("c1_mill","c1_fork")
+		if entry.id=="transition:c1_entry>c1_fork":
+			entry.title=data.scenes.c1_fork.location;entry.text=transition_text("c1_entry","c1_fork")
+		if entry.id=="transition:c1_mill>c1_fork":
+			entry.title=data.scenes.c1_fork.location;entry.text=transition_text("c1_mill","c1_fork")
 		if not str(entry.id).begins_with("action:"):continue
 		var action_id:String=str(entry.id).trim_prefix("action:")
 		if revised_places.has(action_id):
