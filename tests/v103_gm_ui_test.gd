@@ -23,7 +23,7 @@ func run():
  game._title_settings()
  check(find_button(game.modal,"退出游戏")!=null,"PC Exit in title settings")
  game._close_modal();await process_frame
- var version=find_button(game.title_screen,"V1.1.1")
+ var version=find_button(game.title_screen,"V1.1.2")
  check(version!=null,"hidden trigger uses version button")
  if version:
   for i in range(6):version.pressed.emit()

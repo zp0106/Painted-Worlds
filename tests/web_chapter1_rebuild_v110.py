@@ -48,8 +48,8 @@ def run(name,w,h,mobile):
   start();tap(tx+170,ty+163,7000,False);initial=page.evaluate(READ);assert initial,'old save not created'
   f=initial['data'];f.update(scene='c1_kitchen',inventory=['letter','glass','old_photo'],archived=['key','card','moon_seal','photo_left','photo_right','repair_key','lamp_lens','brass_ring','mirror_plate','optical_reflector'],flags=['complete','painting_ready','studio_open','pigment_seen','photo_shown','mara_album_departed','prologue_complete','c1_entry_tracks','c1_fork_tracks','c1_fork_proven','c1_wind_free','c1_bridge_fixed','c1_path_proven','c1_house_found','c1_porch_coats','c1_porch_entered','c1_photo_matched','c1_part1_complete','chapter_title_seen:prologue','chapter_title_seen:chapter_1'],sequence=[],journal=[],mechanisms={})
   page.evaluate(WRITE,{'name':initial['name'],'store':initial['store'],'key':initial['key'],'data':f})
-  active=NEW;target=os.environ.get('PW_TARGET_STEM','painted-v111');start('?v='+target.rsplit('-',1)[-1]);assert target+'.pck' in page.content();title_continue();expect_scene('c1_kitchen')
-  if target=='painted-v111':
+  active=NEW;target=os.environ.get('PW_TARGET_STEM','painted-v112');start('?v='+target.rsplit('-',1)[-1]);assert target+'.pck' in page.content();title_continue();expect_scene('c1_kitchen')
+  if target in ('painted-v111','painted-v112'):
    go(108,447,'c1_porch');flag('c1_porch_departed');snap('porch-empty');go(108,447,'c1_house');tap(350,295);flag('c1_house_window');tap(490,441);flag('c1_house_shoes');go(510,320,'c1_porch');go(850,505,'c1_kitchen')
   page.wait_for_function('window.__music.some(x=>x.d>230&&x.d<245&&x.ctx.state==="running")',timeout=20000)
   def panel(x,y,w,h,cap=True,wait=700):
@@ -71,13 +71,19 @@ def run(name,w,h,mobile):
     page.wait_for_timeout(250)
    snap('unexpected-'+id+'-completion');flag('puzzle_complete:'+id)
   def explore_living_window():
-   go(850,505,'c1_living');tap(430,300,800);flag('c1_husband_waiting')
-   go(850,505,'c1_window');
-   if target=='painted-v111':
-    tap(699,259);tap(850,505);assert state()['scene']=='c1_window' and 'c1_window_clear' not in state()['flags'];snap('fogged-window')
-   tap(495,194,1000);flag('c1_window_view');snap('cleared-window')
+   go(850,505,'c1_living');tap(350 if target=='painted-v112' else 430,300,800);flag('c1_husband_waiting')
+   if target=='painted-v112':
+    go(690,190,'c1_window');tap(710,250);assert state()['scene']=='c1_window' and 'c1_window_clear' not in state()['flags'];snap('fogged-window')
+    tap(480,195,1000);flag('c1_window_view');snap('cleared-window')
+    go(710,250,'c1_pantry');snap('pantry-visible-return');go(178,250,'c1_window');snap('returned-clear-window')
+    go(108,447,'c1_living');snap('returned-clear-living');go(690,190,'c1_window')
+   else:
+    go(850,505,'c1_window')
+    if target=='painted-v111':
+     tap(699,259);tap(850,505);assert state()['scene']=='c1_window' and 'c1_window_clear' not in state()['flags'];snap('fogged-window')
+    tap(495,194,1000);flag('c1_window_view');snap('cleared-window')
   def solve_postmark():
-   go(850,505,'c1_pantry');tap(468,350);snap('puzzle-postmark-initial')
+   go(710 if target=='painted-v112' else 850,250 if target=='painted-v112' else 505,'c1_pantry');tap(468,350);snap('puzzle-postmark-initial')
    coords=[(157,190),(307,190),(157,340),(307,340)]
    def piece(i):panel(*coords[i],930,500)
    for a,b,expected in [(0,1,[0,2,3,1]),(1,3,[0,1,3,2]),(2,3,[0,1,2,3])]:
@@ -102,7 +108,7 @@ def run(name,w,h,mobile):
    check_progress('workbench','jaws',[1,3,2]);snap('puzzle-workbench-solved')
    panel(815,462,920,490,True,700);completed('workbench');snap('workbench-released')
   def explore_bedroom():
-   go(850,505,'c1_bedroom');tap(780,220,1200);flag('c1_window_fixed');snap('window-open')
+   go(850,505,'c1_bedroom');tap(680 if target=='painted-v112' else 780,220,1200);flag('c1_window_fixed');snap('window-open')
   def solve_rainmemory():
    go(850,505,'c1_clock');tap(260,374);tap(570,180);snap('puzzle-rainmemory-initial')
    # Actual event controls are scrambled, not printed in solution order.

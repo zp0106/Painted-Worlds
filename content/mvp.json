@@ -3426,7 +3426,7 @@
     "c1_living": {
       "title": "09  壁炉旁的人",
       "art": "c1_living.jpg",
-      "intro": "炉火照着老妇人膝上的旧毯。另一把扶手椅空着。",
+      "intro": "炉火照着老妇人膝上的旧毯。空椅旁的小桌靠着窗，储物间的门开在右边。",
       "hint": "听听老妇人为什么一直等候。",
       "chapter": "chapter_1",
       "location": "壁炉旁的人",
@@ -3434,12 +3434,28 @@
       "visual_anchors": "壁炉旁的证言",
       "hotspots": [
         {
+          "text": "",
+          "goto": "c1_window",
+          "requires": [
+            "c1_husband_waiting"
+          ],
+          "blocked": "还有关键的事情没有查清。",
+          "id": "living_window_link",
+          "rect": [
+            578,
+            109,
+            230,
+            172
+          ],
+          "label": "靠窗的小桌与窗户"
+        },
+        {
           "id": "living_mara",
           "label": "壁炉旁的老妇人",
           "rect": [
-            340,
+            262,
             176,
-            190,
+            180,
             300
           ],
           "text": "老妇人：「这两只杯子是我和丈夫的。以前饭凉了，我到窗边看一眼，就知道他快到家了。……今天怎么这样慢呢？」",
@@ -3452,9 +3468,9 @@
           "id": "living_empty_chair",
           "label": "那张空椅",
           "rect": [
-            530,
+            435,
             225,
-            145,
+            150,
             250
           ],
           "text": "第二只杯子摆好却积着旧渍；椅垫早已回弹。门廊那件大雨衣也积了长久未动的尘。",
@@ -3503,16 +3519,16 @@
         "living_mara": {
           "eyes": [
             [
-              419.92,
+              339.92,
               228.8
             ],
             [
-              442.96,
+              362.96,
               228.8
             ]
           ],
           "mouth": [
-            430.36,
+            350.36,
             249.0
           ],
           "skin": "#be9473",
@@ -3522,12 +3538,19 @@
           "speech_speed": 5.2,
           "face_scale": 0.72
         }
-      }
+      },
+      "variants": [
+        {
+          "when": "c1_window_clear",
+          "art": "c1_living_clear.jpg",
+          "intro": "窗上的雾已经擦去，田埂和风车映在玻璃里。老妇人仍坐在壁炉旁。"
+        }
+      ]
     },
     "c1_window": {
       "title": "10  窗外的一道缺席",
       "art": "c1_window.jpg",
-      "intro": "从屋内望去，窗玻璃蒙着一层雾气。她每天在这里望向麦田。",
+      "intro": "走近壁炉房右边的窗户，小桌和窗帘都没有移动。玻璃上蒙着薄雾。",
       "hint": "擦开玻璃上的薄雾，看看窗外。",
       "chapter": "chapter_1",
       "location": "窗外的一道缺席",
@@ -3535,13 +3558,30 @@
       "visual_anchors": "窗外的视线",
       "hotspots": [
         {
+          "text": "",
+          "goto": "c1_pantry",
+          "requires": [
+            "c1_window_clear",
+            "c1_window_view"
+          ],
+          "blocked": "玻璃还蒙着雾，先看看窗外的路。",
+          "id": "window_pantry_door",
+          "rect": [
+            611,
+            70,
+            190,
+            390
+          ],
+          "label": "右边打开的储物间门"
+        },
+        {
           "id": "window_latch",
           "label": "磨损的右窗扣",
           "rect": [
-            674,
-            235,
-            55,
-            48
+            511,
+            174,
+            47,
+            47
           ],
           "text": "右窗扣磨得发亮。玻璃擦清后，远处的小路与风车终于看得清楚。",
           "flags": [],
@@ -3552,10 +3592,10 @@
           "id": "window_wipe",
           "label": "蒙雾的玻璃",
           "rect": [
-            295,
-            118,
-            387,
-            274
+            281,
+            82,
+            274,
+            215
           ],
           "text": "我擦开玻璃上的薄雾，田埂沿金黄的麦田伸向远处的风车。她一直在这里等待。",
           "flags": [
@@ -3588,7 +3628,7 @@
         },
         {
           "id": "to_pantry",
-          "label": "回屋寻找来信 ›",
+          "label": "走进储物间 ›",
           "rect": [
             780,
             478,
@@ -3598,7 +3638,7 @@
           "text": "",
           "goto": "c1_pantry",
           "nav": true,
-          "nav_text": "回屋寻找来信 ›",
+          "nav_text": "走进储物间 ›",
           "requires": [
             "c1_window_clear",
             "c1_window_view"
@@ -3617,13 +3657,27 @@
     "c1_pantry": {
       "title": "11  破碎的邮戳",
       "art": "c1_pantry.jpg",
-      "intro": "收信篮里是几片被潮气泡坏的纸，原有邮戳断成了几段。",
+      "intro": "从窗边走进储物间。门外还能看见壁炉房的窗和小桌，桌上的篮子里叠着几张撕碎的纸。",
       "hint": "复原纸边与墨迹，找出这封信何时来到小屋。",
       "chapter": "chapter_1",
       "location": "破碎的邮戳",
       "purpose": "复原纸边与墨迹，找出这封信何时来到小屋。",
       "visual_anchors": "破碎的邮戳",
       "hotspots": [
+        {
+          "text": "",
+          "goto": "c1_window",
+          "requires": [],
+          "blocked": "还有关键的事情没有查清。",
+          "id": "pantry_return_door",
+          "rect": [
+            98,
+            105,
+            156,
+            295
+          ],
+          "label": "通向壁炉房的门"
+        },
         {
           "id": "pantry_pages",
           "label": "散落账页",
@@ -3995,10 +4049,10 @@
           "id": "bedroom_window",
           "label": "旧窗扇",
           "rect": [
-            682,
-            80,
-            210,
-            202
+            570,
+            117,
+            205,
+            185
           ],
           "text": "修好的窗扣落在真实卡位，我把窗扇推开。月光越过床边，落向走廊里那座旧钟。",
           "flags": [
@@ -4013,10 +4067,10 @@
           "id": "bedroom_pillows",
           "label": "两只枕头",
           "rect": [
-            285,
-            280,
-            320,
-            75
+            316,
+            296,
+            250,
+            54
           ],
           "text": "一边反复睡过，另一边却积了薄尘。",
           "flags": [],
