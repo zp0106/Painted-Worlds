@@ -26,7 +26,7 @@ func _render():
 	title.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	var face:String=item_id if side=="front" else info.get("back",item_id)
 	if revealed:face=reveal.art
-	var image_size=Vector2(425,278) if zoomed else Vector2(330,225)
+	var image_size=Vector2(510,278) if zoomed else Vector2(330,225)
 	image=P.texture(panel_root,load("res://assets/items/"+face+".svg"),Vector2((660-image_size.x)/2,47+(258-image_size.y)/2),image_size)
 	image.pivot_offset=image_size/2
 	var desc:String=info.description if side=="front" else info.get("back_description",info.description)

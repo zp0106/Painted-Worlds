@@ -13,7 +13,7 @@ func _initialize():
  check("old checkpoint leads onward",s.act("to_lane").ok and s.scene=="lane")
  if s.scene!="lane":quit(1);return
  check("moon gate needs clue",not s.act("relief_moon").ok)
- s.act("relief");s.select("glass");check("glass reveals relief",s.act("relief_light").ok)
+ s.act("relief");s.select("glass");check("glass reveals relief",s.act("relief").ok)
  check("wrong relief does not grant ring",not s.act("relief_star").ok and not s.has_item("brass_ring"))
  check("matching relief grants ring",s.act("relief_moon").ok and s.has_item("brass_ring"));s.act("relief_moon")
  check("no duplicate ring",s.inventory.count("brass_ring")==1)

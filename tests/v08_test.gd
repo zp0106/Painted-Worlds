@@ -27,7 +27,7 @@ func _initialize():
 	check("photo fragments create new item",s.combine_pair("photo_right","photo_left").ok and s.has_item("old_photo") and not s.has_item("photo_left"))
 	s.select("old_photo");check("Mara response",s.act("show_mara").ok and s.act("to_florist").ok)
 	s.act("herman");s.select("old_photo");check("Herman recognizes evidence",s.act("herman").ok and s.flags.has("herman_photo"))
-	s.act("flower_receipt");check("wrong tag rejected",not s.act("flower_star").ok)
+	s.act("flower_receipt");s.inspect_item("old_photo","back");check("wrong tag rejected",not s.act("flower_star").ok)
 	check("correct tag grants repair key",s.act("flower_iris").ok and s.has_item("repair_key"))
 	s.act("to_lamp");s.select("repair_key");check("opens maintenance box",s.act("box_lock").ok and s.has_item("lamp_lens") and not s.has_item("repair_key"))
 	s.select("lamp_lens");check("lens installed",s.act("lens_mount").ok and not s.has_item("lamp_lens"))

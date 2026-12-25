@@ -101,6 +101,12 @@ func act(id: String) -> Dictionary:
 		scene = str(action.goto)
 		selected = ""
 		return _result(true, action.get("text","通路已经打开。"))
+	# One physical object supports both observation and item use.
+	if action.has("item_variant") and selected==action.item_variant.get("item",""):
+		if flags.has("relief_seen"):
+			action=action.item_variant.duplicate(true)
+		else:
+			selected=""
 	if action.has("dialogue"):
 		var response=_dialogue(action)
 		if response.ok and action.get("remember",false):_remember("npc:"+str(response.text).sha256_text(),action.label,response.text)
@@ -126,7 +132,7 @@ func act(id: String) -> Dictionary:
 		var values:Dictionary=mechanisms.get(check.group,{})
 		for slot in check.target:
 			if int(values.get(slot,0))!=int(check.target[slot]):
-				return _result(false,"机关没有归位。再观察附近的刻痕。","wrong_order")
+				return _result(false,"机关没有产生预期变化。再观察附近的线索。","wrong_order")
 	if action.has("sequence"):
 		var target: Array = action.sequence
 		var symbol: String = action.id
@@ -153,7 +159,7 @@ func act(id: String) -> Dictionary:
 		scene = str(action.goto)
 		selected = ""
 	var msg: String = action.get("text",current().get("intro",""))
-	if action.get("remember",false):_remember("action:"+id,action.label,msg)
+	if action.get("remember",false):_remember("action:"+str(action.get("remember_id",id)),action.label,msg)
 	var result=_result(true,msg)
 	if action.has("feedback"):result["feedback"]=action.feedback
 	return result
@@ -236,6 +242,13 @@ func restore(saved: Dictionary) -> bool:
 			if saved.mechanisms[group] is Dictionary:
 				mechanisms[group]={}
 				for slot in saved.mechanisms[group]:mechanisms[group][slot]=clampi(int(saved.mechanisms[group][slot]),0,3)
+	# Refresh already discovered evidence without granting new clues.
+	for entry in journal:
+		if entry.id=="action:flower_receipt" and flags.has("flower_receipt"):
+			for a in data.scenes.florist.hotspots:
+				if a.id=="flower_receipt":entry.text=a.text
+		if entry.id=="item:old_photo:back" and flags.has("inspected:old_photo:back"):
+			entry.text=data.items.old_photo.back_description
 	sequence = saved.sequence.duplicate()
 	selected = ""
 	notice = current().get("intro","")

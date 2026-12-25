@@ -77,7 +77,7 @@
       "symbol": "照",
       "description": "两个人曾在同一张桌前坐下，其中一个人的脸被窗光遮住。",
       "back": "photo_back",
-      "back_description": "背面是旧街花店的鸢尾标记。",
+      "back_description": "照片背面的鸢尾标记下有褪色字迹：十月廿三。",
       "persistent": true
     },
     "repair_key": {
@@ -186,28 +186,7 @@
           "wrong": true
         }
       ],
-      "guide_points": [
-        [
-          193,
-          250,
-          11
-        ],
-        [
-          620,
-          305,
-          9
-        ],
-        [
-          760,
-          305,
-          9
-        ],
-        [
-          904,
-          305,
-          9
-        ]
-      ],
+      "guide_points": [],
       "location": "小镇车站候车室",
       "purpose": "寻找委托信所指的旅店",
       "visual_anchors": "窗外站台、铁轨、夜色；煤油灯、鸢尾指路牌"
@@ -335,18 +314,7 @@
           "speech_speed": 5.2
         }
       },
-      "guide_points": [
-        [
-          240,
-          445,
-          7
-        ],
-        [
-          853,
-          225,
-          9
-        ]
-      ],
+      "guide_points": [],
       "location": "鸢尾旅店柜台",
       "purpose": "找到写信人留下的寄存物",
       "visual_anchors": "与车站地图相同的鸢尾标记；玛拉、两套餐具、三门寄存柜"
@@ -453,28 +421,7 @@
           "nav": true
         }
       ],
-      "guide_points": [
-        [
-          208,
-          170,
-          8
-        ],
-        [
-          485,
-          286,
-          8
-        ],
-        [
-          678,
-          286,
-          8
-        ],
-        [
-          860,
-          286,
-          8
-        ]
-      ],
+      "guide_points": [],
       "location": "鸢尾旅店寄存柜特写",
       "purpose": "根据蜡印取出寄存物",
       "visual_anchors": "登记簿、三种印记、寄存物；下部离开入口"
@@ -565,28 +512,7 @@
           "nav": true
         }
       ],
-      "guide_points": [
-        [
-          185,
-          175,
-          10
-        ],
-        [
-          393,
-          330,
-          6
-        ],
-        [
-          600,
-          330,
-          6
-        ],
-        [
-          839,
-          330,
-          6
-        ]
-      ],
+      "guide_points": [],
       "location": "小镇旧街",
       "purpose": "找到寄存物指向的十七号",
       "visual_anchors": "三栋老屋、门牌、路灯；蓝玻璃改变光线"
@@ -718,38 +644,7 @@
           "nav": true
         }
       ],
-      "guide_points": [
-        [
-          155,
-          180,
-          7
-        ],
-        [
-          245,
-          180,
-          7
-        ],
-        [
-          282,
-          180,
-          7
-        ],
-        [
-          180,
-          447,
-          7
-        ],
-        [
-          330,
-          447,
-          7
-        ],
-        [
-          474,
-          447,
-          7
-        ]
-      ],
+      "guide_points": [],
       "location": "旧街十七号画室",
       "purpose": "理解画家留下的三幅习作和色盘机关",
       "visual_anchors": "三张习作、三色盘、画架与麦田画；锁扣"
@@ -805,13 +700,7 @@
         }
       ],
       "continuation": "prologue_07",
-      "guide_points": [
-        [
-          615,
-          336,
-          6
-        ]
-      ],
+      "guide_points": [],
       "location": "麦田尽头的月光画中世界",
       "purpose": "追寻亮着的窗户与熟悉的声音",
       "visual_anchors": "与画室画布相同的树、月亮、麦田与小屋；完整原画"
@@ -889,18 +778,7 @@
           "nav_text": "‹ 返回麦田"
         }
       ],
-      "guide_points": [
-        [
-          684,
-          247,
-          10
-        ],
-        [
-          313,
-          308,
-          9
-        ]
-      ]
+      "guide_points": []
     },
     "frame_back": {
       "title": "08  画框背面 · 磨损的方向",
@@ -1051,28 +929,7 @@
           "nav_text": "‹ 回望窗户"
         }
       ],
-      "guide_points": [
-        [
-          180,
-          220,
-          9
-        ],
-        [
-          419,
-          240,
-          7
-        ],
-        [
-          570,
-          240,
-          7
-        ],
-        [
-          721,
-          240,
-          7
-        ]
-      ],
+      "guide_points": [],
       "mechanism_visuals": [
         {
           "group": "frame_latches",
@@ -1134,7 +991,7 @@
             310,
             321
           ],
-          "text": "一把空椅，扶手上搭着旧绷带，帽子仍在椅背。画作者的名字被擦掉了。为什么我觉得熟悉？",
+          "text": "空椅上放着旧帽，椅侧有卷起来的绷带。画作者的名字被擦掉了。为什么我觉得熟悉？",
           "flags": [
             "portrait_seen"
           ],
@@ -1193,18 +1050,7 @@
           "nav_text": "‹ 返回"
         }
       ],
-      "guide_points": [
-        [
-          230,
-          210,
-          10
-        ],
-        [
-          710,
-          312,
-          9
-        ]
-      ]
+      "guide_points": []
     },
     "album": {
       "title": "10  鸢尾旅店 · 两个人的照片",
@@ -1219,10 +1065,10 @@
           "id": "album",
           "label": "旧相册",
           "rect": [
-            122,
-            128,
-            405,
-            270
+            174,
+            260,
+            298,
+            141
           ],
           "text": "这半片照片的撕痕和手中的正好相合。",
           "item": "photo_left",
@@ -1240,10 +1086,10 @@
           "id": "show_mara",
           "label": "向玛拉展示照片",
           "rect": [
-            625,
-            191,
-            250,
-            220
+            706,
+            126,
+            178,
+            281
           ],
           "text": "玛拉在门旁看了很久：「这张桌子我认得……但坐在另一边的人是谁？」她垂下眼睛。照片已收回，可以继续调查。",
           "item": "old_photo",
@@ -1287,26 +1133,15 @@
           "nav_text": "‹ 回画室"
         }
       ],
-      "guide_points": [
-        [
-          320,
-          248,
-          9
-        ],
-        [
-          733,
-          300,
-          8
-        ]
-      ],
+      "guide_points": [],
       "state_overlays": [
         {
           "flag": "album_half",
           "rect": [
-            350,
-            210,
-            120,
-            110
+            323,
+            304,
+            104,
+            50
           ],
           "fill": "#9b805d",
           "border": "#ba9b6e"
@@ -1348,7 +1183,7 @@
           ],
           "item_dialogue": {
             "old_photo": {
-              "text": "赫尔曼：「是这个花束……我曾把它放在窗边。旧订单的签牌或许还在。」",
+              "text": "赫尔曼：「那天的订单应该还在账簿里。我把钥匙系在那束花的绳结上。」",
               "flags": [
                 "herman_photo"
               ]
@@ -1365,7 +1200,7 @@
             400,
             120
           ],
-          "text": "订单上是一朵三瓣鸢尾。只有与这个轮廓一致的签牌还保存着维修盒的钥匙。",
+          "text": "旧账簿：十月廿二，三枝红绳；十月廿三，三枝麻绳；十月廿四，两枝麻绳。要找出那一天的花束，还得知道照片是什么时候留下的。",
           "requires": [
             "herman_photo"
           ],
@@ -1377,28 +1212,33 @@
         },
         {
           "id": "flower_star",
-          "label": "星形签牌",
+          "label": "红绳花束",
           "rect": [
             500,
             280,
             145,
             145
           ],
-          "text": "签牌轮廓不符。",
-          "wrong": true
+          "text": "三枝，红绳。然而不是要找的那束。",
+          "wrong": true,
+          "requires": [
+            "flower_receipt",
+            "inspected:old_photo:back"
+          ]
         },
         {
           "id": "flower_iris",
-          "label": "鸢尾签牌",
+          "label": "麻绳花束",
           "rect": [
             650,
             280,
             145,
             145
           ],
-          "text": "签牌与订单吻合，缠在枯花上的小铜钥匙松落下来。",
+          "text": "三枝，麻绳。核对日期后，花束上的铜钥匙松落下来。",
           "requires": [
-            "flower_receipt"
+            "flower_receipt",
+            "inspected:old_photo:back"
           ],
           "flags": [
             "tag_match"
@@ -1412,15 +1252,19 @@
         },
         {
           "id": "flower_moon",
-          "label": "月牙签牌",
+          "label": "少枝花束",
           "rect": [
             800,
             280,
             145,
             145
           ],
-          "text": "签牌轮廓不符。",
-          "wrong": true
+          "text": "两枝，麻绳。然而不是要找的那束。",
+          "wrong": true,
+          "requires": [
+            "flower_receipt",
+            "inspected:old_photo:back"
+          ]
         },
         {
           "id": "to_lamp",
@@ -1478,39 +1322,13 @@
           "speech_speed": 4.8
         }
       },
-      "guide_points": [
-        [
-          225,
-          215,
-          9
-        ],
-        [
-          690,
-          144,
-          8
-        ],
-        [
-          572,
-          345,
-          7
-        ],
-        [
-          720,
-          345,
-          7
-        ],
-        [
-          872,
-          345,
-          7
-        ]
-      ]
+      "guide_points": []
     },
     "lamp_repair": {
       "title": "12  路灯 · 最后一盏灯",
       "art": "lamp_repair.jpg",
       "intro": "赫尔曼站在身后。路灯熄灭了，维修盒和灯罩上布满灰。",
-      "hint": "用合适的物品打开盒子，再观察灯罩、反光片与磨损刻线。",
+      "hint": "查看维修盒和灯具，想想光应该落在哪里。",
       "location": "旧街尽头路灯维修处",
       "purpose": "修复路灯揭示下一处去向",
       "visual_anchors": "维修盒、透镜插槽、可转反光片和刻线",
@@ -1563,14 +1381,14 @@
         },
         {
           "id": "reflector_mark",
-          "label": "磨损刻线",
+          "label": "灯柱与墙面",
           "rect": [
             790,
             116,
             176,
             160
           ],
-          "text": "刻线朝下，指向灯柱底部。反光片应该顺着刻线归位。",
+          "text": "灯柱底部的石砖有一块干净的旧月牙印，旁边的石面仍覆着灰。",
           "flags": [
             "reflector_mark"
           ],
@@ -1589,7 +1407,7 @@
           "requires": [
             "reflector_mark"
           ],
-          "blocked": "先检查灯柱上的刻线。",
+          "blocked": "还没看清灯柱附近的结构。",
           "mechanism": {
             "group": "lamp_reflector",
             "slot": "angle",
@@ -1658,23 +1476,7 @@
           "visible_when": "prologue_12_complete"
         }
       ],
-      "guide_points": [
-        [
-          235,
-          342,
-          8
-        ],
-        [
-          584,
-          180,
-          9
-        ],
-        [
-          735,
-          345,
-          8
-        ]
-      ],
+      "guide_points": [],
       "mechanism_visuals": [
         {
           "group": "lamp_reflector",
@@ -1732,36 +1534,30 @@
           "id": "relief",
           "label": "风化浮雕",
           "rect": [
-            64,
+            60,
             85,
             325,
-            57
+            250
           ],
           "text": "浮雕上有三枚印记。最浅的刻痕被风雨吞没。",
           "flags": [
             "relief_seen"
           ],
-          "remember": true
-        },
-        {
-          "id": "relief_light",
-          "label": "褪色石墙",
-          "rect": [
-            70,
-            145,
-            305,
-            190
-          ],
-          "text": "蓝玻璃在灯下显出左缘缺了一角的月牙。",
-          "item": "glass",
-          "requires": [
-            "relief_seen"
-          ],
-          "flags": [
-            "relief_revealed"
-          ],
           "remember": true,
-          "feedback": "石墙刻痕已显现 · 蓝玻璃仍保留"
+          "item_variant": {
+            "label": "褪色石墙",
+            "text": "蓝玻璃在灯下显出左缘缺了一角的月牙。",
+            "item": "glass",
+            "requires": [
+              "relief_seen"
+            ],
+            "flags": [
+              "relief_revealed"
+            ],
+            "remember": true,
+            "feedback": "石墙刻痕已显现 · 蓝玻璃仍保留",
+            "remember_id": "relief_light"
+          }
         },
         {
           "id": "relief_star",
@@ -1851,18 +1647,7 @@
           "blocked": "还需要调查这里的线索。"
         }
       ],
-      "guide_points": [
-        [
-          215,
-          215,
-          10
-        ],
-        [
-          680,
-          277,
-          9
-        ]
-      ],
+      "guide_points": [],
       "state_overlays": [
         {
           "flag": "relief_revealed",
@@ -1970,18 +1755,7 @@
           "blocked": "还需要调查这里的线索。"
         }
       ],
-      "guide_points": [
-        [
-          248,
-          212,
-          9
-        ],
-        [
-          713,
-          316,
-          9
-        ]
-      ],
+      "guide_points": [],
       "state_overlays": [
         {
           "flag": "plate_found",
@@ -2014,7 +1788,7 @@
             230,
             221
           ],
-          "text": "草图中光从左侧射来，反射光向右。旧主人似乎研究过一扇不会亮的窗。",
+          "text": "纸上记录了灯与反光支座的位置。右边的纸面留着一片浅淡的旧光迹。",
           "flags": [
             "optics_diagram"
           ],
@@ -2121,23 +1895,7 @@
           "blocked": "还需要调查这里的线索。"
         }
       ],
-      "guide_points": [
-        [
-          185,
-          211,
-          8
-        ],
-        [
-          450,
-          241,
-          9
-        ],
-        [
-          650,
-          250,
-          8
-        ]
-      ],
+      "guide_points": [],
       "mechanism_visuals": [
         {
           "group": "optics_angle",
@@ -2280,18 +2038,7 @@
           "blocked": "还需要调查这里的线索。"
         }
       ],
-      "guide_points": [
-        [
-          274,
-          243,
-          9
-        ],
-        [
-          732,
-          243,
-          9
-        ]
-      ],
+      "guide_points": [],
       "state_overlays": [
         {
           "flag": "study_match",
@@ -2388,18 +2135,7 @@
           "blocked": "还需要调查这里的线索。"
         }
       ],
-      "guide_points": [
-        [
-          378,
-          265,
-          10
-        ],
-        [
-          648,
-          265,
-          10
-        ]
-      ],
+      "guide_points": [],
       "state_overlays": [
         {
           "flag": "portal_open",
@@ -2490,18 +2226,7 @@
           "blocked": "还需要调查这里的线索。"
         }
       ],
-      "guide_points": [
-        [
-          503,
-          228,
-          10
-        ],
-        [
-          500,
-          436,
-          8
-        ]
-      ],
+      "guide_points": [],
       "continuation": "chapter_1",
       "state_overlays": [
         {
