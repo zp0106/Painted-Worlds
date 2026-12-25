@@ -15,7 +15,7 @@ func run():
  check(not s.complete_puzzle("testimony",{}).ok,"cannot complete a puzzle from another scene")
  var registry=load("res://core/puzzle_registry.gd")
  var gm=load("res://core/gm_fixture.gd").new();var entrances=gm.build(s.data)
- check(gm.failure.is_empty() and entrances.size()==35 and gm.solved.size()==35,"all 35 entrance and solved snapshots by real API")
+ check(gm.failure.is_empty() and entrances.size()==43 and gm.solved.size()==43,"all 43 entrance and solved snapshots by real API")
  if not gm.failure.is_empty():print(gm.failure);quit(failures);return
  var count:=0
  for scene in entrances:
@@ -48,7 +48,7 @@ func run():
    check(not s.complete_puzzle(id,partial).ok and not s.flags.has("puzzle_complete:"+id),"incorrect solution rejected "+id)
    check(s.complete_puzzle(id,model.solution(id)).ok and s.flags.has("puzzle_complete:"+id),"correct solution validated "+id)
    for flag in action.get("flags",[]):check(s.flags.has(flag),"awards real flag "+str(flag))
- check(count==4,"four principal puzzles; four exploration beats")
+ check(count==6,"six principal puzzles across both released batches")
  for id in ["testimony","sight","rainflow","shadow"]:check(not Registry.known(id),"reserve mechanism not active "+id)
  s.reset();check(s.puzzle_progress.is_empty(),"new game resets puzzle state")
  quit(failures)

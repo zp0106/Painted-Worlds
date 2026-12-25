@@ -6,7 +6,7 @@ func check(n:String,ok:bool):
 func _initialize():call_deferred("run")
 func run():
  var s=load("res://core/story_state.gd").new();s.setup("res://content/mvp.json")
- check("34 principal scenes plus one windmill interior",s.data.scenes.size()==35)
+ check("42 principal scenes plus one windmill interior",s.data.scenes.size()==43)
  if not s.data.scenes.has("c1_entry"):quit(1);return
  s.scene="crossing";s.inventory=["letter","glass","old_photo"];s.flags=["cross_voice_seen","cross_mark_seen"]
  check("natural prologue to chapter one",s.act("cross").ok and s.scene=="c1_entry" and s.flags.has("prologue_complete"))

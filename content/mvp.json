@@ -4186,24 +4186,23 @@
         },
         {
           "id": "stage2_done",
-          "label": "继续调查 ›",
+          "label": "走向门口 ›",
           "rect": [
             780,
             478,
             195,
             52
           ],
-          "text": "窗外雨声越来越近。等来的到底是谁？",
+          "text": "停钟之后，门外有了雨声。",
           "requires": [
             "c1_dusk_reconstructed"
           ],
           "nav": true,
-          "nav_text": "继续调查 ›",
+          "nav_text": "走向门口 ›",
           "flags": [
             "c1_part2_complete"
           ],
-          "once": "c1_part2_complete",
-          "repeat": "门外的来信仍未揭晓。"
+          "goto": "c1_rainhall"
         }
       ],
       "guide_points": [],
@@ -4211,6 +4210,848 @@
         {
           "when": "c1_dusk_reconstructed",
           "art": "c1_clock_rain.jpg"
+        }
+      ]
+    },
+    "c1_rainhall": {
+      "title": "17  雨夜的走廊",
+      "art": "c1_rainhall.jpg",
+      "intro": "旧钟不再走动。雨夜里半开的门边，留着陌生的水痕和一封受潮的来信。",
+      "hint": "门槛上的鞋印和来信封口，是两件不同的事实。",
+      "chapter": "chapter_1",
+      "location": "雨夜的走廊",
+      "purpose": "门槛上的鞋印和来信封口，是两件不同的事实。",
+      "visual_anchors": "雨夜的走廊",
+      "hotspots": [
+        {
+          "id": "rain_footprint",
+          "label": "门口的湿鞋印",
+          "rect": [
+            505,
+            438,
+            162,
+            98
+          ],
+          "text": "门槛只留下一个陌生湿鞋印，鞋跟完整；和田埂那双缺角的宽鞋不相同。",
+          "flags": [
+            "c1_rain_print"
+          ],
+          "remember": true
+        },
+        {
+          "id": "rain_envelope",
+          "label": "受潮的病院来信",
+          "rect": [
+            602,
+            350,
+            162,
+            97
+          ],
+          "text": "公函封口盖着旧病院的印章，十月二十四日送达。收件人是住在这里的夫人，正文被水迹遮住。",
+          "flags": [
+            "c1_rain_letter"
+          ],
+          "remember": true
+        },
+        {
+          "id": "rain_inner_door",
+          "label": "半开的内门",
+          "rect": [
+            790,
+            90,
+            174,
+            350
+          ],
+          "text": "",
+          "requires": [
+            "c1_rain_print",
+            "c1_rain_letter"
+          ],
+          "goto": "c1_hiddenroom",
+          "blocked": "这里还不能通过。"
+        },
+        {
+          "id": "back_clock",
+          "label": "‹ 返回",
+          "rect": [
+            25,
+            420,
+            160,
+            52
+          ],
+          "text": "",
+          "requires": [],
+          "goto": "c1_clock",
+          "nav": true,
+          "nav_text": "‹ 返回",
+          "blocked": "还有关键的事情没有查清。"
+        },
+        {
+          "id": "to_hiddenroom",
+          "label": "走进帘后 ›",
+          "rect": [
+            780,
+            478,
+            195,
+            52
+          ],
+          "text": "",
+          "requires": [
+            "c1_rain_print",
+            "c1_rain_letter"
+          ],
+          "goto": "c1_hiddenroom",
+          "nav": true,
+          "nav_text": "走进帘后 ›",
+          "blocked": "还有关键的事情没有查清。"
+        }
+      ],
+      "guide_points": []
+    },
+    "c1_hiddenroom": {
+      "title": "18  帘后的暗室",
+      "art": "c1_hiddenroom.jpg",
+      "intro": "内门通往一间小小的储藏室。旧布帘遮着桌和未点亮的灯。",
+      "hint": "掀开布帘；用熟悉的蓝玻璃查看真正受潮的纸张。",
+      "chapter": "chapter_1",
+      "location": "帘后的暗室",
+      "purpose": "掀开布帘；用熟悉的蓝玻璃查看真正受潮的纸张。",
+      "visual_anchors": "帘后的暗室",
+      "hotspots": [
+        {
+          "id": "hidden_curtain",
+          "label": "遮住桌面的布帘",
+          "rect": [
+            349,
+            100,
+            395,
+            301
+          ],
+          "text": "我把帘子拉向右边，原本被遮住的桌面露了出来。",
+          "flags": [
+            "c1_curtain_open"
+          ],
+          "remember": true,
+          "visible_unless": [
+            "c1_curtain_open"
+          ],
+          "feedback": "布帘已经拉开"
+        },
+        {
+          "id": "hidden_paper",
+          "label": "受潮的纸痕",
+          "rect": [
+            470,
+            306,
+            195,
+            100
+          ],
+          "text": "水渍遮住了公函中段，逆光时细小墨痕忽明忽暗。",
+          "flags": [
+            "c1_trace_seen"
+          ],
+          "requires": [
+            "c1_curtain_open"
+          ],
+          "remember": true,
+          "visible_when": "c1_curtain_open",
+          "item_variant": {
+            "label": "受潮的纸痕",
+            "observe_flag": "c1_curtain_open",
+            "item": "glass",
+            "flags": [
+              "c1_words_found"
+            ],
+            "requires": [
+              "c1_curtain_open",
+              "c1_rain_letter"
+            ],
+            "text": "蓝玻璃下恢复出几段残字：送别、已确认、勿待。完整姓名与正文仍模糊。",
+            "remember": true,
+            "feedback": "纸上的旧字显现",
+            "once": "c1_words_found",
+            "repeat": "旧字仍清晰可见。"
+          }
+        },
+        {
+          "id": "hidden_lamp",
+          "label": "桌上的熄灯",
+          "rect": [
+            345,
+            217,
+            94,
+            113
+          ],
+          "text": "灯芯已经冷了。灯脚稳稳压在桌面上。",
+          "flags": [],
+          "requires": [
+            "c1_curtain_open"
+          ],
+          "remember": true,
+          "visible_when": "c1_curtain_open"
+        },
+        {
+          "id": "back_rainhall",
+          "label": "‹ 返回",
+          "rect": [
+            25,
+            420,
+            160,
+            52
+          ],
+          "text": "",
+          "requires": [],
+          "goto": "c1_rainhall",
+          "nav": true,
+          "nav_text": "‹ 返回",
+          "blocked": "还有关键的事情没有查清。"
+        },
+        {
+          "id": "to_truth",
+          "label": "核对旧记录 ›",
+          "rect": [
+            780,
+            478,
+            195,
+            52
+          ],
+          "text": "",
+          "requires": [
+            "c1_words_found"
+          ],
+          "goto": "c1_truth",
+          "nav": true,
+          "nav_text": "核对旧记录 ›",
+          "blocked": "还有关键的事情没有查清。"
+        }
+      ],
+      "guide_points": [],
+      "variants": [
+        {
+          "when": "c1_words_found",
+          "art": "c1_hiddenroom_revealed.jpg"
+        },
+        {
+          "when": "c1_curtain_open",
+          "art": "c1_hiddenroom_open.jpg"
+        }
+      ]
+    },
+    "c1_truth": {
+      "title": "19  雨夜的真相",
+      "art": "c1_truth.jpg",
+      "intro": "我把已见过的账簿记录、旧照片与雨夜来信放在同一张桌上。",
+      "hint": "不要只凭一句话猜测。找出独立证据，解释来信与其后的日子。",
+      "chapter": "chapter_1",
+      "location": "雨夜的真相",
+      "purpose": "不要只凭一句话猜测。找出独立证据，解释来信与其后的日子。",
+      "visual_anchors": "雨夜的真相",
+      "hotspots": [
+        {
+          "id": "truth_notes",
+          "label": "账页与旧照片",
+          "rect": [
+            199,
+            240,
+            270,
+            185
+          ],
+          "text": "十月二十三日的旧照片记录两人生活。二十四日院方来信后，二十五日晨只购一份粮；另一只茶杯没有新水痕，大雨衣积了灰。",
+          "flags": [
+            "c1_truth_notes"
+          ],
+          "remember": true
+        },
+        {
+          "id": "truth",
+          "label": "核对两项判断",
+          "rect": [
+            480,
+            248,
+            282,
+            189
+          ],
+          "text": "两项事实互相印证。我把受潮公函慢慢展开：旧病院发来的确是一份讣告。丈夫已经去世，姓名依旧被雨迹掩住。",
+          "flags": [
+            "c1_truth_proven"
+          ],
+          "requires": [
+            "c1_truth_notes",
+            "c1_rain_print",
+            "c1_rain_letter",
+            "c1_words_found",
+            "c1_timetable_proven",
+            "c1_photo_matched"
+          ],
+          "remember": true,
+          "puzzle_id": "truth",
+          "feedback": "证据相互印证；讣告已展开",
+          "repeat": "讣告已经展开，院方确认丈夫去世。"
+        },
+        {
+          "id": "back_hiddenroom",
+          "label": "‹ 返回",
+          "rect": [
+            25,
+            420,
+            160,
+            52
+          ],
+          "text": "",
+          "requires": [],
+          "goto": "c1_hiddenroom",
+          "nav": true,
+          "nav_text": "‹ 返回",
+          "blocked": "还有关键的事情没有查清。"
+        },
+        {
+          "id": "to_farewell",
+          "label": "回到炉火旁 ›",
+          "rect": [
+            780,
+            478,
+            195,
+            52
+          ],
+          "text": "",
+          "requires": [
+            "c1_truth_proven"
+          ],
+          "goto": "c1_farewell",
+          "nav": true,
+          "nav_text": "回到炉火旁 ›",
+          "blocked": "还有关键的事情没有查清。"
+        }
+      ],
+      "guide_points": [],
+      "variants": [
+        {
+          "when": "c1_truth_proven",
+          "art": "c1_truth_solved.jpg",
+          "intro": "讣告已经展开。我终于知道她等的是谁，也知道他不可能再回来。"
+        }
+      ]
+    },
+    "c1_farewell": {
+      "title": "20  我为什么不能走",
+      "art": "c1_farewell.jpg",
+      "intro": "我回到同一间起居室。炉火仍暖，老妇人仍坐在那把椅子上。",
+      "hint": "让她亲口说出为什么留下；不要代替她决定。",
+      "chapter": "chapter_1",
+      "location": "我为什么不能走",
+      "purpose": "让她亲口说出为什么留下；不要代替她决定。",
+      "visual_anchors": "我为什么不能走",
+      "hotspots": [
+        {
+          "id": "farewell_mara",
+          "label": "壁炉旁的老妇人",
+          "rect": [
+            233,
+            151,
+            239,
+            350
+          ],
+          "text": "我：「您知道他不会回来了。」她：「知道。那一晚我收过那封信。可是，只要我留在这里，我还能记得他。走出去，我连难过都记不住。」她停了一会儿：「若你回得去，替我去看看鸢尾旅店吧。别替我决定我忘了什么。」",
+          "flags": [
+            "c1_farewell"
+          ],
+          "requires": [
+            "c1_truth_proven"
+          ],
+          "remember": true,
+          "feedback": "老妇人选择留下"
+        },
+        {
+          "id": "farewell_chair",
+          "label": "没有人坐的椅子",
+          "rect": [
+            464,
+            211,
+            171,
+            280
+          ],
+          "text": "她依旧把空椅摆在身边。悲伤是她仍然记得那个人的证据。",
+          "flags": [],
+          "requires": [
+            "c1_truth_proven"
+          ],
+          "remember": true
+        },
+        {
+          "id": "back_truth",
+          "label": "‹ 返回",
+          "rect": [
+            25,
+            420,
+            160,
+            52
+          ],
+          "text": "",
+          "requires": [],
+          "goto": "c1_truth",
+          "nav": true,
+          "nav_text": "‹ 返回",
+          "blocked": "还有关键的事情没有查清。"
+        },
+        {
+          "id": "to_returnpath",
+          "label": "告别，沿原路返回 ›",
+          "rect": [
+            780,
+            478,
+            195,
+            52
+          ],
+          "text": "",
+          "requires": [
+            "c1_farewell"
+          ],
+          "goto": "c1_returnpath",
+          "nav": true,
+          "nav_text": "告别，沿原路返回 ›",
+          "blocked": "还有关键的事情没有查清。"
+        }
+      ],
+      "guide_points": [],
+      "npc_profiles": {
+        "farewell_mara": {
+          "eyes": [
+            [
+              335.4024,
+              230.336
+            ],
+            [
+              363.5112,
+              230.336
+            ]
+          ],
+          "mouth": [
+            348.1392,
+            254.98
+          ],
+          "skin": "#be9473",
+          "lip": "#865d50",
+          "mouth_width": 20.74,
+          "blink": 8.296,
+          "speech_speed": 5.2,
+          "face_scale": 0.8784
+        }
+      }
+    },
+    "c1_returnpath": {
+      "title": "21  麦浪没有变",
+      "art": "c1_returnpath.jpg",
+      "intro": "走出小屋，湿润的夜风渐渐平静。我转身回望来过的旧桥和风车。",
+      "hint": "沿已经走过的田埂，认出桥和风车。不需要再次维修。",
+      "chapter": "chapter_1",
+      "location": "麦浪没有变",
+      "purpose": "沿已经走过的田埂，认出桥和风车。不需要再次维修。",
+      "visual_anchors": "麦浪没有变",
+      "hotspots": [
+        {
+          "id": "return_tracks",
+          "label": "泥径上的旧痕",
+          "rect": [
+            490,
+            409,
+            176,
+            120
+          ],
+          "text": "湿泥里旧鞋印的宽底缺角依旧可见。这是刚才从桥走向小屋的同一条路。",
+          "flags": [
+            "c1_return_tracks"
+          ],
+          "remember": true
+        },
+        {
+          "id": "return_landmark",
+          "label": "原来的风车与栈桥",
+          "rect": [
+            260,
+            155,
+            330,
+            242
+          ],
+          "text": "旧风车仍转着，河沟上的两块桥板仍固定在原位置。沿来时的路，可以回到画框。",
+          "flags": [
+            "c1_return_landmark"
+          ],
+          "remember": true
+        },
+        {
+          "id": "return_walk",
+          "label": "沿田埂返回画框",
+          "rect": [
+            675,
+            330,
+            100,
+            90
+          ],
+          "text": "",
+          "flags": [
+            "c1_return_route"
+          ],
+          "requires": [
+            "c1_return_tracks",
+            "c1_return_landmark"
+          ],
+          "goto": "c1_exitframe",
+          "blocked": "这里还不能通过。"
+        },
+        {
+          "id": "back_farewell",
+          "label": "‹ 返回",
+          "rect": [
+            25,
+            420,
+            160,
+            52
+          ],
+          "text": "",
+          "requires": [],
+          "goto": "c1_farewell",
+          "nav": true,
+          "nav_text": "‹ 返回",
+          "blocked": "还有关键的事情没有查清。"
+        },
+        {
+          "id": "to_exitframe",
+          "label": "回到画框 ›",
+          "rect": [
+            780,
+            478,
+            195,
+            52
+          ],
+          "text": "",
+          "flags": [
+            "c1_return_route"
+          ],
+          "requires": [
+            "c1_return_tracks",
+            "c1_return_landmark"
+          ],
+          "goto": "c1_exitframe",
+          "nav": true,
+          "nav_text": "回到画框 ›",
+          "blocked": "还有关键的事情没有查清。"
+        }
+      ],
+      "guide_points": []
+    },
+    "c1_exitframe": {
+      "title": "22  画里的出口",
+      "art": "c1_exitframe.jpg",
+      "intro": "这就是进来时站在麦田里的画框。框中的画室已经变得很淡，原来的月牙缺口还在。",
+      "hint": "蓝玻璃可以显出框上的旧痕。光线要与两处痕迹同时吻合。",
+      "chapter": "chapter_1",
+      "location": "画里的出口",
+      "purpose": "蓝玻璃可以显出框上的旧痕。光线要与两处痕迹同时吻合。",
+      "visual_anchors": "画里的出口",
+      "hotspots": [
+        {
+          "id": "exit_glass",
+          "label": "画框左侧磨痕",
+          "rect": [
+            126,
+            150,
+            117,
+            231
+          ],
+          "text": "木框左边有一个缺角凹槽；像刚进入时见到的月牙。",
+          "flags": [
+            "c1_exit_notch"
+          ],
+          "requires": [
+            "c1_farewell",
+            "c1_return_route"
+          ],
+          "remember": true,
+          "item_variant": {
+            "label": "画框左侧磨痕",
+            "observe_flag": "c1_return_route",
+            "item": "glass",
+            "flags": [
+              "c1_exit_mark_seen"
+            ],
+            "requires": [
+              "c1_farewell",
+              "c1_return_route"
+            ],
+            "text": "透过蓝玻璃，在旧框下缘看见两道原本模糊的磨痕。玻璃卡槽可滑动与转动，试着让光痕落回木框两处刻痕。",
+            "remember": true,
+            "feedback": "蓝玻璃显出旧刻痕",
+            "once": "c1_exit_mark_seen"
+          }
+        },
+        {
+          "id": "exitlight",
+          "label": "木框底部的光学卡槽",
+          "rect": [
+            240,
+            303,
+            205,
+            167
+          ],
+          "text": "两道光痕合入原来的磨痕，墨色像水一样松开。画框另一侧，是现实画室的桌与画架。",
+          "flags": [
+            "c1_exit_open"
+          ],
+          "requires": [
+            "c1_exit_mark_seen",
+            "c1_farewell"
+          ],
+          "remember": true,
+          "puzzle_id": "exitlight",
+          "feedback": "画框出口已打开",
+          "visible_when": "c1_exit_mark_seen",
+          "repeat": "画框出口已打开。"
+        },
+        {
+          "id": "back_returnpath",
+          "label": "‹ 返回",
+          "rect": [
+            25,
+            420,
+            160,
+            52
+          ],
+          "text": "",
+          "requires": [],
+          "goto": "c1_returnpath",
+          "nav": true,
+          "nav_text": "‹ 返回",
+          "blocked": "还有关键的事情没有查清。"
+        },
+        {
+          "id": "to_realstudio",
+          "label": "跨出画框 ›",
+          "rect": [
+            780,
+            478,
+            195,
+            52
+          ],
+          "text": "",
+          "flags": [
+            "c1_exited"
+          ],
+          "requires": [
+            "c1_exit_open",
+            "c1_farewell"
+          ],
+          "goto": "c1_realstudio",
+          "nav": true,
+          "nav_text": "跨出画框 ›",
+          "blocked": "还有关键的事情没有查清。"
+        }
+      ],
+      "guide_points": [],
+      "variants": [
+        {
+          "when": "c1_exit_open",
+          "art": "c1_exitframe_open.jpg"
+        },
+        {
+          "when": "c1_exit_mark_seen",
+          "art": "c1_exitframe_marked.jpg"
+        }
+      ]
+    },
+    "c1_realstudio": {
+      "title": "23  画室里真正的安静",
+      "art": "studio.jpg",
+      "intro": "眼前还是旧街十七号画室。麦田已经回到画布中，屋内木桌、画架和颜料都在原处。",
+      "hint": "仔细想想，照片里的桌子为什么与小屋的一模一样。",
+      "chapter": "chapter_1",
+      "location": "画室里真正的安静",
+      "purpose": "仔细想想，照片里的桌子为什么与小屋的一模一样。",
+      "visual_anchors": "画室里真正的安静",
+      "hotspots": [
+        {
+          "id": "real_canvas",
+          "label": "麦田尽头的月光",
+          "rect": [
+            584,
+            102,
+            376,
+            298
+          ],
+          "text": "画里小屋、麦田与月光静止了。我记得屋内的两套餐具和那位一直等待的老人。",
+          "flags": [
+            "c1_real_canvas_seen"
+          ],
+          "remember": true
+        },
+        {
+          "id": "real_compare",
+          "label": "将照片与画中记忆比对",
+          "rect": [
+            90,
+            305,
+            444,
+            162
+          ],
+          "text": "我拿出旧照片。桌角裂纹、窗的四格和两套餐具，正是画内小屋的生活痕迹。序章玛拉也曾认出照片。画里的人，会不会是现实中的她？",
+          "flags": [
+            "c1_reality_inference"
+          ],
+          "requires": [
+            "c1_real_canvas_seen",
+            "c1_photo_matched",
+            "c1_truth_proven"
+          ],
+          "remember": true,
+          "item": "old_photo",
+          "feedback": "照片和画中生活相印证"
+        },
+        {
+          "id": "to_realinn",
+          "label": "沿旧街返回旅店 ›",
+          "rect": [
+            780,
+            478,
+            195,
+            52
+          ],
+          "text": "",
+          "requires": [
+            "c1_reality_inference"
+          ],
+          "goto": "c1_realinn",
+          "nav": true,
+          "nav_text": "沿旧街返回旅店 ›",
+          "blocked": "还有关键的事情没有查清。"
+        }
+      ],
+      "guide_points": []
+    },
+    "c1_realinn": {
+      "title": "24  旅店里的第二只杯子",
+      "art": "inn.jpg",
+      "intro": "我回到现实的鸢尾旅店。玛拉仍在原来的柜台前，桌上依然放着第二只杯子。",
+      "hint": "把旧照片交给玛拉本人，听她说完自己记得的事情。",
+      "chapter": "chapter_1",
+      "location": "旅店里的第二只杯子",
+      "purpose": "把旧照片交给玛拉本人，听她说完自己记得的事情。",
+      "visual_anchors": "旅店里的第二只杯子",
+      "hotspots": [
+        {
+          "id": "real_mara",
+          "label": "柜台旁的玛拉",
+          "rect": [
+            433,
+            105,
+            204,
+            270
+          ],
+          "text": "玛拉看着空杯子：「我一直一个人住在这里。」",
+          "flags": [],
+          "requires": [
+            "c1_reality_inference"
+          ],
+          "remember": true,
+          "item_variant": {
+            "observe_flag": "c1_reality_inference",
+            "label": "柜台旁的玛拉",
+            "item": "old_photo",
+            "requires": [
+              "c1_truth_proven",
+              "c1_farewell",
+              "c1_reality_inference"
+            ],
+            "flags": [
+              "c1_mara_recognized"
+            ],
+            "text": "我：「这张照片的桌子，我在画里见过。那里的老妇人还在等丈夫。」玛拉望着第二只杯子：「……我曾经有过丈夫吗？我去过旧病院，签过名字。从那天起，我就不再难过了。是我自己答应忘记的。」她抬手指向旧街尽头：「要找旧事，就去那所病院吧。」",
+            "remember": true,
+            "feedback": "玛拉指明了旧病院的方向",
+            "once": "c1_mara_recognized",
+            "repeat": "玛拉仍然记不清丈夫的名字，却记得自己曾经在旧病院签下契约。"
+          }
+        },
+        {
+          "id": "real_cups",
+          "label": "第二只杯子",
+          "rect": [
+            117,
+            389,
+            240,
+            152
+          ],
+          "text": "第二只杯子仍被放在同一位置。她抚过杯沿，却想不起为何这样做。",
+          "flags": [],
+          "remember": true
+        },
+        {
+          "id": "back_realstudio",
+          "label": "‹ 返回画室",
+          "rect": [
+            25,
+            420,
+            160,
+            52
+          ],
+          "text": "",
+          "requires": [],
+          "goto": "c1_realstudio",
+          "nav": true,
+          "nav_text": "‹ 返回画室",
+          "blocked": "还有关键的事情没有查清。"
+        },
+        {
+          "id": "chapter1_done",
+          "label": "完成第一章",
+          "rect": [
+            780,
+            478,
+            195,
+            52
+          ],
+          "text": "玛拉曾主动选择遗忘丈夫。旧病院的来信与她的签字有关；我必须沿旧街去找那所病院。",
+          "flags": [
+            "c1_chapter_done",
+            "ch2_hospital_lead"
+          ],
+          "requires": [
+            "c1_mara_recognized"
+          ],
+          "remember": true,
+          "nav": true,
+          "nav_text": "完成第一章",
+          "blocked": "先把旧照片交给玛拉本人。",
+          "repeat": "旧病院的路线已经记下。"
+        }
+      ],
+      "guide_points": [],
+      "npc_profiles": {
+        "real_mara": {
+          "eyes": [
+            [
+              520,
+              175
+            ],
+            [
+              552,
+              175
+            ]
+          ],
+          "mouth": [
+            534,
+            203
+          ],
+          "skin": "#bf946f",
+          "lip": "#784c46",
+          "mouth_width": 25,
+          "blink": 6.8,
+          "speech_speed": 5.2
+        }
+      },
+      "variants": [
+        {
+          "when": "c1_chapter_done",
+          "art": "inn.jpg",
+          "intro": "玛拉仍记不得丈夫的姓名。她告诉我，旧病院就在旧街尽头。"
         }
       ]
     }
@@ -4277,7 +5118,14 @@
       "rainmemory": "wood",
       "window_wipe": "wood",
       "yard_cloth": "paper",
-      "bedroom_window": "wood"
+      "bedroom_window": "wood",
+      "hidden_curtain": "wood",
+      "hidden_paper": "glass",
+      "truth": "paper",
+      "exit_glass": "glass",
+      "exitlight": "glass",
+      "real_compare": "paper",
+      "real_mara": "paper"
     }
   },
   "combinations": [
@@ -4452,6 +5300,21 @@
     "c1_workshop>c1_bedroom": "我带着已经释放的窗扣回到卧室，将它安放到原来的位置。",
     "c1_bedroom>c1_workshop": "我循着刚才走过的路返回。",
     "c1_bedroom>c1_clock": "复原的月光落到了走廊那座旧钟上。",
-    "c1_clock>c1_bedroom": "我循着刚才走过的路返回。"
+    "c1_clock>c1_bedroom": "我循着刚才走过的路返回。",
+    "c1_clock>c1_rainhall": "停钟之后，门外的雨声沿同一条走廊传来。我走向旧钟旁半开的门。",
+    "c1_rainhall>c1_hiddenroom": "我推开旧钟旁的内门，看到门后那幅布帘。",
+    "c1_hiddenroom>c1_truth": "我拉开帘子，在同一张桌上摆开已经记下的几份证据。",
+    "c1_truth>c1_farewell": "我带着讣告的真相，沿旧钟旁的走廊回到起居室。",
+    "c1_farewell>c1_returnpath": "她选择留在空椅旁。我穿过两件雨衣所在的门廊，走出小屋。",
+    "c1_returnpath>c1_exitframe": "我沿原田埂越过已经修好的旧桥，经过风车，回到麦田入口。",
+    "c1_exitframe>c1_realstudio": "画框中的暖光逐渐清晰。跨过木框的一刻，夜风变成画室里的静默。",
+    "c1_realstudio>c1_realinn": "我从十七号画室走出，沿序章经过的旧街回到鸢尾旅店。",
+    "c1_realinn>c1_realstudio": "我沿旧街返回十七号画室。画作仍在原来的木架上。",
+    "c1_rainhall>c1_clock": "我沿刚才走过的路返回，已留下的线索仍然存在。",
+    "c1_hiddenroom>c1_rainhall": "我沿刚才走过的路返回，已留下的线索仍然存在。",
+    "c1_truth>c1_hiddenroom": "我沿刚才走过的路返回，已留下的线索仍然存在。",
+    "c1_farewell>c1_truth": "我沿刚才走过的路返回，已留下的线索仍然存在。",
+    "c1_returnpath>c1_farewell": "我沿刚才走过的路返回，已留下的线索仍然存在。",
+    "c1_exitframe>c1_returnpath": "我沿刚才走过的路返回，已留下的线索仍然存在。"
   }
 }

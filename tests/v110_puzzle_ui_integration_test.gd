@@ -25,7 +25,7 @@ func run():
  game._click("stage_done",Vector2(850,510));await wait_idle(game)
  check(game.state.scene=="c1_living" and game.state.flags.has("c1_part1_complete"),"legacy kitchen continues new scenes")
  var gm=GM.new();var fixtures=gm.build(game.state.data)
- check(gm.failure.is_empty() and fixtures.size()==35,"fixture route completes")
+ check(gm.failure.is_empty() and fixtures.size()==43,"fixture route completes")
  if not gm.failure.is_empty():game.free();quit(fails);return
  for scene in gm.solved:
   for action in game.state.data.scenes[scene].get("hotspots",[]):
@@ -57,5 +57,8 @@ func run():
    check(not is_instance_valid(game.modal) and game.state.flags.has("puzzle_complete:"+id),"UI valid completion and close "+id)
  game.state.restore(gm.solved.c1_clock.duplicate(true));game.state.flags.erase("c1_part2_complete");game._render()
  game._click("stage2_done",Vector2(850,510));await wait_idle(game)
- check(game.state.flags.has("c1_part2_complete") and is_instance_valid(game.modal),"new final checkpoint appears")
+ check(game.state.flags.has("c1_part2_complete") and game.state.scene=="c1_rainhall" and not is_instance_valid(game.modal),"new story continues from clock")
+ game.state.restore(gm.solved.c1_realinn.duplicate(true));game.state.flags.erase("c1_chapter_done");game._render()
+ game._click("chapter1_done",Vector2(850,510));await wait_idle(game)
+ check(game.state.flags.has("c1_chapter_done") and is_instance_valid(game.modal),"chapter completion appears only at scene 24")
  game.free();await process_frame;quit(fails)

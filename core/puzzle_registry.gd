@@ -2,7 +2,8 @@ extends RefCounted
 ## Only released IDs can load a model/view; no path from save data is executed.
 const MODULES={
  "postmark":"1112","ledger":"1112",
- "workbench":"1314","rainmemory":"1516"
+ "workbench":"1314","rainmemory":"1516",
+ "truth":"1922","exitlight":"1922"
 }
 static func known(id:String)->bool:
  return MODULES.has(id)

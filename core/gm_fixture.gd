@@ -48,7 +48,15 @@ func build(data:Dictionary)->Dictionary:
   ["c1_yard",["yard_well","yard_barrel","yard_cloth","to_workshop"]],
   ["c1_workshop",["workshop_record","puzzle:workbench","to_bedroom"]],
   ["c1_bedroom",["bedroom_window","to_clock"]],
-  ["c1_clock",["clock_note","puzzle:rainmemory","stage2_done"]]
+  ["c1_clock",["clock_note","puzzle:rainmemory","stage2_done"]],
+  ["c1_rainhall",["rain_footprint","rain_envelope","to_hiddenroom"]],
+  ["c1_hiddenroom",["hidden_curtain","use:glass:hidden_paper","to_truth"]],
+  ["c1_truth",["truth_notes","puzzle:truth","to_farewell"]],
+  ["c1_farewell",["farewell_mara","farewell_chair","to_returnpath"]],
+  ["c1_returnpath",["return_tracks","return_landmark","to_exitframe"]],
+  ["c1_exitframe",["use:glass:exit_glass","puzzle:exitlight","to_realstudio"]],
+  ["c1_realstudio",["real_canvas","use:old_photo:real_compare","to_realinn"]],
+  ["c1_realinn",["real_cups","use:old_photo:real_mara","chapter1_done"]]
  ]
  for row in route:
   var scene:String=row[0]

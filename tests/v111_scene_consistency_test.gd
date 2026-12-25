@@ -13,7 +13,7 @@ func hotspot(s,id:String)->Dictionary:
 func run():
  var s=State.new();s.setup("res://content/mvp.json")
  var gm=load("res://core/gm_fixture.gd").new();var e=gm.build(s.data)
- check(gm.failure.is_empty() and e.size()==35,"35 scene paths intact")
+ check(gm.failure.is_empty() and e.size()==43,"43 scene paths intact")
  if not gm.failure.is_empty():print(gm.failure);quit(1);return
  s.restore(e.c1_window.duplicate(true));check(not s.act("window_latch").ok,"latch hidden until wiping")
  check(not s.flags.has("c1_window_view") and not s.act("to_pantry").ok,"latch cannot skip clearing glass")

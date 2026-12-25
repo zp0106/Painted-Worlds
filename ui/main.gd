@@ -130,7 +130,7 @@ func _enter_game(fresh:bool):
 	elif is_instance_valid(cover):
 		var tw=create_tween();tw.tween_property(cover,"modulate:a",0.0,.85);await tw.finished;cover.queue_free()
 	_say(state.current().get("intro",state.notice),false);busy=false
-	if state.scene=="c1_clock" and state.flags.has("c1_part2_complete"):_checkpoint()
+	if state.scene=="c1_realinn" and state.flags.has("c1_chapter_done"):_checkpoint()
 func _title_settings():
 	if busy or gm_active:return
 	_close_modal();_open_modal();var at=(size-Vector2(540,305))/2
@@ -202,7 +202,7 @@ func _layout():
 	tray.sync(state.inventory,state.selected,state.data.items,bag_rect.position,state.archived)
 	# For the studio, keep subtitles above the color pads rather than over them.
 	var notice_y=maxf(10.0,float(safe.t)+7.0) if state.scene!="painting" else size.y-92-float(safe.b)
-	var chapter_landscape=state.scene in ["c1_entry","c1_fork","c1_mill","c1_bridge","c1_path","c1_house"]
+	var chapter_landscape=state.scene in ["c1_entry","c1_fork","c1_mill","c1_bridge","c1_path","c1_house","c1_returnpath","c1_exitframe"]
 	var notice_width=520.0 if state.scene=="painting" else (570.0 if chapter_landscape else 690.0)
 	notice_panel.size.x=notice_width;notice_label.size.x=notice_width-34
 	_fit_notice()
@@ -249,7 +249,7 @@ func _render():
 	if state.scene=="street" and state.flags.has("signs"):
 		for pair in [[365,249,"11"],[580,231,"17"],[814,249,"21"]]:
 			_mark_text(pair[2],Vector2(pair[0],pair[1]),Vector2(50,28),22)
-	if state.scene=="studio":
+	if state.scene in ["studio","c1_realstudio"]:
 		if not state.flags.has("painting_ready"):
 			P.panel(marks,Vector2(748,386),Vector2(49,23),Color("#765f3e"),P.GOLD,4)
 		else:
@@ -372,7 +372,12 @@ func _click(id:String,pos:Vector2):
 			var narrative=state.transition_text(previous,state.scene)
 			state.remember_transition(previous,state.scene);_persist()
 			audio.activate(state.chapter())
-			await bridge.begin(size,narrative)
+			var route_preview:=""
+			if previous=="c1_realstudio" and state.scene=="c1_realinn" or previous=="c1_realinn" and state.scene=="c1_realstudio":route_preview="street.jpg"
+			elif previous=="c1_truth" and state.scene=="c1_farewell":route_preview="c1_clock_rain.jpg"
+			elif previous=="c1_farewell" and state.scene=="c1_returnpath":route_preview="c1_porch_departed.jpg"
+			elif previous=="c1_returnpath" and state.scene=="c1_exitframe":route_preview="c1_mill_free.jpg"
+			await bridge.begin(size,narrative,route_preview)
 			_render()
 			var next_chapter=state.chapter()
 			if next_chapter!=previous_chapter and ChapterTitle.should_show(state,next_chapter):
@@ -393,7 +398,7 @@ func _click(id:String,pos:Vector2):
 	var prefix={"missing_clue":"线索不足","missing_item":"未选道具","wrong_item":"道具不匹配","wrong_order":"顺序不符","wrong_target":"目标不符"}.get(result.get("kind",""),"")
 	_say((str(prefix)+" · " if not str(prefix).is_empty() else "")+result.text+("\n"+feedback if not feedback.is_empty() and not result.text.contains(feedback) else ""),true,id if state.current().get("npc_profiles",{}).has(id) else "")
 	busy=false
-	if not gm_active and state.scene=="c1_clock" and state.flags.has("c1_part2_complete") and id=="stage2_done":
+	if not gm_active and state.scene=="c1_realinn" and state.flags.has("c1_chapter_done") and id=="chapter1_done":
 		_checkpoint()
 func _open_modal():
 	if is_instance_valid(modal):modal.queue_free()
@@ -458,7 +463,7 @@ func _menu():
 	_open_modal()
 	var at=(size-Vector2(540,370))/2
 	P.panel(modal,at,Vector2(540,370),Color("#1b2934"),P.GOLD)
-	var l=P.label(modal,"绘境解谜 · V1.1.2",at+Vector2(15,10),Vector2(510,44),27,P.GOLD);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	var l=P.label(modal,"绘境解谜 · V1.2",at+Vector2(15,10),Vector2(510,44),27,P.GOLD);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	P.button(modal,"查看提示",at+Vector2(25,65),Vector2(235,48)).pressed.connect(func():
 		_close_modal();hints=true;_render();_say(state.current().hint,false))
 	P.button(modal,"操作说明",at+Vector2(280,65),Vector2(235,48)).pressed.connect(func():
@@ -484,9 +489,9 @@ func _checkpoint():
 	_open_modal()
 	var at=(size-Vector2(660,280))/2
 	P.panel(modal,at,Vector2(660,280),Color("#12202dee"),P.GOLD)
-	var l=P.label(modal,"第一章 · 未完",at+Vector2(20,22),Vector2(620,54),34,P.GOLD);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
-	l=P.label(modal,"停住的钟重新指向那场雨夜。",at+Vector2(20,88),Vector2(620,42),24);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
-	l=P.label(modal,"麦田尽头的月光 · 后续待续",at+Vector2(20,143),Vector2(620,42),22,P.GOLD);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	var l=P.label(modal,"第一章 · 完",at+Vector2(20,22),Vector2(620,54),34,P.GOLD);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	l=P.label(modal,"我终于明白，她不愿遗忘的是谁。",at+Vector2(20,88),Vector2(620,42),24);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	l=P.label(modal,"第二章 · 画室里的契约（待续）",at+Vector2(20,143),Vector2(620,42),22,P.GOLD);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	P.button(modal,"返回主菜单",at+Vector2(122,211),Vector2(190,45)).pressed.connect(_show_title)
 	P.button(modal,"继续探索",at+Vector2(348,211),Vector2(190,45)).pressed.connect(_close_modal)
 
