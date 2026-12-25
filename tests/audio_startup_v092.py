@@ -117,6 +117,15 @@ def verify(engine="chromium"):
             assert audio_count(page)==1,"Multiple background loops started"
             assert COUNTS["prologue.ogg"]==0,"Standalone soundtrack still fetched"
             print("PASS actual looping background source while independent request is blocked",flush=True)
+            # In-game toggle must stop a source that is already playing, not
+            # just change a preference before any playback starts.
+            page.touchscreen.tap(956,36);page.wait_for_timeout(450)
+            page.touchscreen.tap(372,242);page.wait_for_timeout(450)
+            assert page.evaluate("window.__pwAudioStops.filter(x=>x.duration>30).length")==1,"Playing soundtrack was not stopped"
+            page.touchscreen.tap(372,242);wait_music(page,2)
+            assert audio_count(page)==2,"Re-enable did not start exactly one replacement source"
+            page.touchscreen.tap(735,365);page.wait_for_timeout(400)
+            print("PASS in-game music off actually stops audio and on starts exactly one loop",flush=True)
             # Test title settings on existing save; avoids scene-overlay positions.
             page.evaluate("navigator.serviceWorker.ready")
             page.wait_for_timeout(1800)
