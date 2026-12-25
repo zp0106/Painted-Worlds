@@ -1,58 +1,42 @@
-const RUNTIME="painted-worlds-engine-4.8-"+"ff9a6dd12862";
-const GAME="painted-worlds-game-"+"1.3.1";
-const ENGINE=["painted-v020.wasm", "painted-v020.js", "painted-v020.audio.worklet.js", "painted-v020.audio.position.worklet.js"];
-const ASSETS=["painted-v131.icon.png", "painted-v131.apple-touch-icon.png", "painted-v131.png", "painted-v131.pck", "audio/prologue.ogg", "apple-touch-icon.png"];
-const root=new URL("./",self.location.href);
-const absolute=name=>new URL(name,root).href;
-const inflight=new Map();
-const pendingStores=new Map();
+importScripts("./"+"resource-cache-764eec39b94e.js");
+const cfg=Object.assign({"runtime":"painted-worlds-engine-4.8-ff9a6dd12862","game":"painted-worlds-game-1.3.2","engine":["painted-v020.wasm","painted-v020.js","painted-v020.audio.worklet.js","painted-v020.audio.position.worklet.js"],"assets":["painted-v132.icon.png","painted-v132.html","painted-v132.png","painted-v132.pck","painted-v132.apple-touch-icon.png","audio/prologue.ogg","apple-touch-icon.png","resource-cache-764eec39b94e.js","manifest.webmanifest","pack-manifest.json"],"manifest":{"name":"painted-v132.pck","size":24088012,"hash":"de415ef4252b51269a8e3b14c8c4c4cef6410f962559418bb41227499c45b3bb","chunks":[{"hash":"d174c2bd2e9ded4e95a624f9512667241fa9047904cc7b14385a309847242ab9","size":664029},{"hash":"f17ac077a429a6c6a33c18cbd65b7ed56d4f89bce4978d75e4bde845edb4f24c","size":141597},{"hash":"6032858fd5bb92afafd194c92c4e7c7ec20438c241dd259b065c56b18b513648","size":382213},{"hash":"a250d73ba36bc12e3c9f6c18c57d119e0393a6c734cdc42208ee0295c1e4cbc6","size":667490},{"hash":"c252b12443a283d281cbfbb6593dd1da05d69136694a82620ddf2b59755137ad","size":131565},{"hash":"f4dd14db983720a8cd931d35c96f40f7013fc9f1087141cfecf576ca2c273027","size":784264},{"hash":"a0d4b2b899eaf950ae18cfba433c2f3d3b502342153d3c6eab646e06f9990ba6","size":389983},{"hash":"5c2fdcc12512f7a4a303bdfd8266c5a4af7b9d439be785dce4c7683d923d1dda","size":172873},{"hash":"94160acebb1b83c5bbcc13f127174d5b13ba598bff08f044a7a7bd77b0c59210","size":167150},{"hash":"b372cce76c2278476ebc87ed8b167857d52f739969d9cbd119ebf677980512f6","size":695551},{"hash":"44a3014b4a3e3f7512f01711781bf8c0b8df97d45d2044dd8ee6c86b75b6ce9e","size":161986},{"hash":"4b8aee9af4ae38f807e89310e338e380fa5a0be47d256e213060ac94625e7e92","size":201976},{"hash":"76bfe3bd519d4fe6aff15c93921cc945ea06175322f7056677d93f68c11cc435","size":504424},{"hash":"a4c8470a0a6e5cfd930c8c9980dc168525adbf450992f570476ba4a1e6ca8459","size":428451},{"hash":"50e5aeb13b31f748c6df901a4407d3c0811ab1c5cdd422af088a169f008db8a5","size":142702},{"hash":"e2ef6db78a4de3746f0d0d517ca532b950f971fc61f3d902ffeb8330715035a3","size":428207},{"hash":"e2895a4d64d0bbd2d9adca800aff29fa4e4e11409b6df44c117012fa8a756231","size":141352},{"hash":"8c3001ec12ef74dedff71083fcfe853cfab602c00d061b311c938dd2c7109eae","size":219856},{"hash":"5ecb621716748248cb194feb1d85601cb34e90e289b07f9d1857ba323d8c761d","size":233238},{"hash":"c4dd76a2fa65a46c44641d3c200e83306114653f61fc83024bcdbee91c843998","size":161844},{"hash":"6e0fab5f39ed6a8700fe3a066a73223bafd049a00a912b226deeafb2d6fccf5f","size":511162},{"hash":"c3da6319f1a92629c53db100a270e36f70ea8ab925a0c14bc9b7d855ded8189c","size":870953},{"hash":"b9af6181a9904f4b6e69c8bf5fa1549d14fba4fccf634ce9207a2a6cab41586f","size":264976},{"hash":"d1ffe93a81752b6f88a27bb44576f3a38045aa6298b965702b5d94c2f1c9ee10","size":144658},{"hash":"91e88378da099096081ca11e24c9cca14613de4e557ecd105b2cfca6a887c445","size":165299},{"hash":"828656d874b66702bcc4a2a4929e142510f3b66fc0f8afcdc421fe7443407872","size":315215},{"hash":"4e36384a09ab0f8056d3953146ec90acc31172f68464d1ccbf871ff45cc4e036","size":150333},{"hash":"77bf4deb86ddadd41cb09447e7a92432caa3abc6ba378e221644db89ab7e5652","size":1039568},{"hash":"fbe99e0c33a06ef2bd805e8c6a724bb62ce267ae887f785128496e5a31769cbc","size":166662},{"hash":"a94c4f61aee23cc4a2be1d2c8fd6542538b1b98fa161fbb4cbe1f08267aa328a","size":789875},{"hash":"39238148d560bde09c3eac45dd7a81010afa8ecc128bbbfcbc3723f5a08cdefc","size":176318},{"hash":"332de019bb499cc4146c0d3c1dd835d264a1907bcfa587b954cfd29d60763579","size":203806},{"hash":"71cb664a73449cd8b438f5ee44b70c6d1c9d62b9f2105c50fa3cb2ffa4322557","size":1041198},{"hash":"012a088510202d676129a03b09640428345c88837ddfd00839651230331e27d1","size":215598},{"hash":"a57c5f9b10c2d94468e53158e0b9a7141c0faed42f254fada724913612973137","size":547783},{"hash":"8ebab1f1db3881e12174dff353d46d7eac4d0bd4784ba733d6a4bef1300cbff9","size":841962},{"hash":"33766201d7572818a56b30aff48e8c5f2d0b3b508e5c5fc0022ce30b27b81482","size":139643},{"hash":"e29f0b20b9ebb3b89e50c5c4343015b4b849ae5c178caa709b5a7afabff32c23","size":460843},{"hash":"35007e5e7c9e6b4ca33164e1978f2ae0549648cf390f31e77248562b69edd31c","size":665881},{"hash":"7f36ce85f8f01a1425e4d85ee119f49da27ac502e6105fe2ba346fb228c846d6","size":229236},{"hash":"a9a86e30bd93eb2d9215aaa6471f4e576da23c1c47fa50adc9240341be3c1425","size":889285},{"hash":"73933d4b70379c1567f678f7bce1a08e3aa72089da49a87ebd9f49a5a96b6d53","size":263968},{"hash":"a9f22e28d2faf886049cd3e9320af74e9efab1036a66158c9f8823cafcb63f19","size":171313},{"hash":"7a3aa8183dd4d2fc830fd772a88c9561bc1844eeca385af702ba5f527d2e416c","size":472144},{"hash":"f1acbe0eb8bbbb6c9e54d1a8e7e23a0ba701d95a4743a3d83dcbb6b161ebafb5","size":524068},{"hash":"29604044de6401dd8a0ce40817f62660f9b3954e28e6571d262e9458edf275da","size":1048576},{"hash":"9834daa8e10494303e0a435e0d68a14355a8ded8d67e31f54714df113386095c","size":323072},{"hash":"ebdfa67bc9c03179cead9991e67ef445fe8cb7dba00c39849b26affcc3145117","size":206555},{"hash":"c37ae341c79e3df4c331a565214de6408af37abcc25003171df453c700b6eda2","size":252727},{"hash":"2e6b8f48eecc2fe0d1b10d547602b0e46084745f217566ce0746208ae11eff4b","size":261760},{"hash":"0b8978252788bbd3ed63d82a4d578930c91c41e0008fcd711a2bb9f5ee9d5e57","size":188143},{"hash":"925143b6b9a38384b54e494c2cbee03ffe8e5c647f0c736bbc453aa42272d6d8","size":201130},{"hash":"4e9289d386356f7c3ebbe12db4b2cbad921b5514bc3b8349bca206ed61fdb4f6","size":229814},{"hash":"5d5fcc1998dfb4f3ce8f3ac00d48ed9bb71031928bfab636519b02526f77d05e","size":149626},{"hash":"5b0ac9576df6107fa931a2ba8a3a069fe2fd70d8820a027b216da17b6af1f9f7","size":250160},{"hash":"dd8ce6b76f03752ad7e76d55325b9f2eac9104b1e71bbaaca624fbb527811f9b","size":763182},{"hash":"3540dcaa9c8c95eac74e211f18f34fdfbbafe6a68c35c910a885c30ea5cd7c8c","size":343568},{"hash":"fe04f7bdbdff61b7abfa248aae62fb3507448b16436b55f7285b6fbb2562ef9d","size":427495},{"hash":"e0209b5a1a0666ade29e43554e902fe48b59aa5dca4fcc270b5f18f0a23c435d","size":545499},{"hash":"4e64603a2d30cd1b789460780c5ad20daef6f6db248fbaf3b1ff28478d46bebc","size":236627},{"hash":"4e14f4547eb9311cbae7812d8fbeb75659ccac0a9a3ca2d0c20238c29703ba24","size":162622},{"hash":"95a0dafed9a870d4ed32de69b4f4190e65f5a84c28dd018529f3720d2ca7729e","size":408030},{"hash":"a86ac8e20b70a513a4c4002cbae08709556a376a389036b9678627000571b318","size":6928}]},"cacheScript":"resource-cache-764eec39b94e.js"},{root:new URL("./",self.location.href).href});
+const absolute=name=>new URL(name,cfg.root).href;
+const network=request=>fetch(request);
 self.addEventListener("install",e=>e.waitUntil(self.skipWaiting()));
 self.addEventListener("activate",e=>e.waitUntil(self.clients.claim()));
-// Cache the small shell after the page obtains a controller; do not hold
-// engine startup hostage to additional network requests or copying old WASM.
 self.addEventListener("message",e=>{
  if(e.data!=="CACHE_SHELL")return;
  e.waitUntil((async()=>{
-  const cache=await caches.open(GAME);
-  const runtime=await caches.open(RUNTIME);
-  const script=ENGINE.find(f=>f.endsWith(".js")&&!f.includes(".audio."));
-  const pack=ASSETS.find(f=>f.endsWith(".pck"));
-  const warm=async(name,bucket,allowOld)=>{
-    if(!name)return;
-    const key=absolute(name);
-    if(pendingStores.has(key))await pendingStores.get(key);
-    if(await bucket.match(key))return;
-    if(allowOld){const hit=await caches.match(key);if(hit){await bucket.put(key,hit);return;}}
-    // The asset already downloaded before the controller changed may have
-    // populated HTTP cache. Only backfill missing entries, never redownload a hit.
-    const r=await fetch(key,{cache:"force-cache"});
-    if(r.ok)await bucket.put(key,r);
-  };
-  await Promise.allSettled([
-    ...["index.html","manifest.webmanifest"].map(async f=>{let r=await fetch(absolute(f),{cache:"reload"});if(r.ok)await cache.put(absolute(f),r);}),
-    warm(script,runtime,true),warm(pack,cache,false)
-  ]);
+  // Successful page-side or worker-side downloads are already in the same
+  // buckets. Backfill only the small shell; never re-fetch the large pack.
+  const cache=await caches.open(cfg.game);
+  await Promise.allSettled(["index.html","manifest.webmanifest",cfg.cacheScript].map(async f=>{
+   if(await cache.match(absolute(f)))return;
+   const r=await fetch(absolute(f),{cache:"force-cache"});if(r.ok)await cache.put(absolute(f),r);
+  }));
+  await PWResourceCache.cleanup(cfg);
  })());
 });
-async function immutable(request,bucket,event){
- const c=await caches.open(bucket);const key=new URL(request.url);key.search="";
- if(pendingStores.has(key.href))await pendingStores.get(key.href);
- const hit=await c.match(key.href);if(hit)return hit;
- function store(response){
-  const saved=c.put(key.href,response.clone()).catch(()=>{}).finally(()=>pendingStores.delete(key.href));
-  pendingStores.set(key.href,saved);event.waitUntil(saved);
- }
- const old=await caches.match(key.href);if(old&&bucket===RUNTIME){store(old);return old;}
- // Deduplicate simultaneous cold requests; track actual pending cache writes
- // so the post-start backfill does not compete with the same streaming download.
- if(!inflight.has(key.href))inflight.set(key.href,(async()=>{let r=await fetch(request);if(r.ok)store(r);return r;})().finally(()=>inflight.delete(key.href)));
- return (await inflight.get(key.href)).clone();
-}
 self.addEventListener("fetch",e=>{
- const u=new URL(e.request.url);if(e.request.method!=="GET"||u.origin!==root.origin||!u.href.startsWith(root.href))return;
- const name=u.pathname.slice(root.pathname.length);
+ const u=new URL(e.request.url);if(e.request.method!=="GET"||u.origin!==new URL(cfg.root).origin||!u.pathname.startsWith(new URL(cfg.root).pathname))return;
  if(e.request.mode==="navigate"){
- e.respondWith((async()=>{const c=await caches.open(GAME);try{const r=await fetch(e.request,{cache:"no-cache"});if(r.ok)await c.put(absolute("index.html"),r.clone());return r;}catch(err){const hit=await c.match(absolute("index.html"));if(hit)return hit;throw err;}})());return;}
- if(ENGINE.includes(name))e.respondWith(immutable(e.request,RUNTIME,e));
- else if(ASSETS.includes(name))e.respondWith(immutable(e.request,GAME,e));
+  e.respondWith((async()=>{
+   const bucket=await caches.open(cfg.game),key=absolute("index.html"),cached=await bucket.match(key);
+   const refresh=fetch(e.request,{cache:"no-cache"}).then(async r=>{
+    if(r.ok){const html=await r.clone().text();if(html.includes(cfg.manifest.name))await bucket.put(key,r.clone());}
+    return r;
+   }).catch(()=>null);
+   e.waitUntil(refresh);
+   const live=await Promise.race([refresh,new Promise(resolve=>setTimeout(()=>resolve(null),2500))]);
+   if(live?.ok)return live;if(cached)return cached;
+   const later=await refresh;if(later)return later;
+   return new Response("网络暂不可用，且没有已保存的游戏。",{status:503});
+  })());return;
+ }
+ if(PWResourceCache.target(e.request,cfg)){
+  e.respondWith(PWResourceCache.get(e.request,cfg,network,{
+   keepAlive:p=>e.waitUntil(p),
+   report:(loaded,total,wire)=>{if(e.clientId)self.clients.get(e.clientId).then(c=>c?.postMessage({type:"PW_CACHE_PROGRESS",loaded,total,wire})).catch(()=>{})}
+  }));
+ }
 });
