@@ -3,7 +3,7 @@
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
-		<title>绘境解谜 · V1.1</title>
+		<title>绘境解谜 · V1.1.1</title>
 		<style>
 html, body, #canvas {
 	margin: 0;
@@ -90,7 +90,7 @@ body {
 	z-index: 1;
 }
 		</style>
-		<link id="-gd-engine-icon" rel="icon" type="image/png" href="painted-v110.icon.png" />
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="painted-v111.icon.png" />
 <link rel="apple-touch-icon" href="apple-touch-icon.png"/>
 
 	<meta name="apple-mobile-web-app-capable" content="yes">
@@ -190,7 +190,7 @@ window.pwFullscreen=function(){const el=document.documentElement;const fn=el.req
 // A versioned worker URL forces a real upgrade even if the prior worker
 // was registered recently on the same origin. Never clear saved games or
 // shared engine caches, and don't block the playing title on registration.
-const pwWorkerURL=new URL('./sw.js?v='+"1.1",document.baseURI).href;
+const pwWorkerURL=new URL('./sw.js?v='+"1.1.1",document.baseURI).href;
 window.pwCurrentWorker=()=>('serviceWorker' in navigator)&&navigator.serviceWorker.controller?.scriptURL===pwWorkerURL;
 window.pwWarmRequested=false;
 window.pwWarmCache=()=>{
@@ -219,7 +219,7 @@ window.pwCacheReady=(async()=>{if(!('serviceWorker' in navigator))return;
 		</noscript>
 
 		<div id="status"><div id="pw-loading">绘境解谜<small>正在准备游戏程序…</small></div><button id="pw-startup-retry" type="button" hidden>重新加载（保留存档）</button>
-			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="painted-v110.png" alt="">
+			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="painted-v111.png" alt="">
 			<progress id="status-progress"></progress>
 			<div id="status-notice"></div>
 		</div>
@@ -256,7 +256,7 @@ window.pwStartup=(()=>{
 </script>
 <script src="painted-v020.js" onerror="window.pwStartup.fail()"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"painted-v020","mainPack":"painted-v110.pck","experimentalVK":false,"fileSizes":{"painted-v110.pck":18901556,"painted-v020.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"painted-v020","mainPack":"painted-v111.pck","experimentalVK":false,"fileSizes":{"painted-v111.pck":20437020,"painted-v020.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = typeof Engine === "undefined" ? null : new Engine(GODOT_CONFIG);
 
