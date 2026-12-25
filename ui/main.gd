@@ -161,7 +161,8 @@ func _layout():
 	var chapter_landscape=state.scene in ["c1_entry","c1_fork","c1_mill","c1_bridge","c1_path","c1_house"]
 	var notice_width=520.0 if state.scene=="painting" else (570.0 if chapter_landscape else 690.0)
 	notice_panel.size.x=notice_width;notice_label.size.x=notice_width-34
-	notice_panel.size.y=100 if current_notice.contains("\n") else 75;notice_label.size.y=notice_panel.size.y-9
+	_fit_notice()
+	if state.scene=="painting":notice_y=size.y-notice_panel.size.y-17-float(safe.b)
 	var notice_x=(size.x-notice_width)/2
 	if chapter_landscape:
 		# Keep the moon and warm window unobstructed. The path scene's moon sits at left.
@@ -223,6 +224,14 @@ func _render():
 			b.text=object.label;b.add_theme_stylebox_override("normal",P.style(Color("#182839aa"),P.GOLD))
 		b.pressed.connect(_click.bind(id,Vector2(r[0]+r[2]/2.0,r[1]+r[3]/2.0)))
 	_layout()
+func _fit_notice():
+	# Font line metrics include wrapped lines as well as explicit newlines.
+	# Keep all feedback inside the panel at any supported aspect ratio.
+	var lines=maxi(1,notice_label.get_line_count())
+	var needed=float(lines*notice_label.get_line_height())+20.0
+	notice_panel.size.y=maxf(75.0,needed)
+	notice_label.size.y=notice_panel.size.y-12.0
+	if state.scene=="painting":notice_panel.position.y=size.y-notice_panel.size.y-17-float(safe.get("b",0))
 func _say(value:String,temporary:=true,person:=""):
 	npc.stop()
 	if not person.is_empty():npc.speak(person,clampf(value.length()*.11,3.5,8.5))
@@ -230,7 +239,7 @@ func _say(value:String,temporary:=true,person:=""):
 	notice_seq+=1
 	var stamp=notice_seq
 	notice_label.text=value
-	notice_panel.size.y=100 if value.contains("\n") else 75;notice_label.size.y=notice_panel.size.y-9
+	_fit_notice()
 	notice_panel.visible=not value.is_empty()
 	if temporary:
 		await get_tree().create_timer(clampf(value.length()*.11,3.5,8.5)).timeout

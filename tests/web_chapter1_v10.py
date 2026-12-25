@@ -44,10 +44,22 @@ def run(name,w,h,mobile):
   start();tap(tx+170,ty+163,5800,False);initial=page.evaluate(READ);assert initial,'old save not created'
   # A completed previous-version checkpoint uses prior schema and objects, never fabricated future flags.
   f=initial['data'];f.update(scene='crossing',inventory=['letter','glass','old_photo'],archived=['key','card','moon_seal','photo_left','photo_right','repair_key','lamp_lens','brass_ring','mirror_plate','optical_reflector'],flags=['complete','painting_ready','studio_open','pigment_seen','photo_shown','mara_album_departed','cross_voice_seen','cross_mark_seen','prologue_complete'],sequence=[],journal=[],mechanisms={});page.evaluate(WRITE,{'name':initial['name'],'store':initial['store'],'key':initial['key'],'data':f})
-  active=NEW;start('?v=10');assert 'painted-v10.pck' in page.content();title_continue();expect_scene('crossing');assert state()['inventory']==['letter','glass','old_photo']
+  notice_only=bool(os.environ.get('PW_NOTICE_ONLY'))
+  if notice_only:
+   f['scene']='c1_kitchen';f['flags']+=['c1_porch_entered','c1_porch_coats','c1_table_seen','inspected:old_photo:front'];page.evaluate(WRITE,{'name':initial['name'],'store':initial['store'],'key':initial['key'],'data':f})
+  active=NEW;start('?v=10');assert 'painted-v10.pck' in page.content();title_continue()
+  if notice_only:
+   expect_scene('c1_kitchen');choose(2);tap(486,345,2200);flag('c1_photo_matched');snap('notice-fit');assert not errors,errors;print(name,'PASS final notice layout and unchanged photo interaction',flush=True);browser.close();return
+  expect_scene('crossing');assert state()['inventory']==['letter','glass','old_photo']
   page.wait_for_function('window.__music.some(x=>x.d>200&&x.d<210&&x.ctx.state==="running")',timeout=20000)
   go(855,505,'c1_entry');page.wait_for_function('window.__music.some(x=>x.d>230&&x.d<245&&x.ctx.state==="running")',timeout=15000)
   print(name,'chapter music started',page.evaluate('window.__music.map(x=>({d:x.d,state:x.ctx.state}))'),flush=True)
+  if name=='wide' and os.environ.get('PW_WIDE_SMOKE'):
+   im=Image.open(OUT/(name+'-c1_entry.png')).convert('RGB')
+   for x in (3,w-6):
+    assert sum(ImageStat.Stat(im.crop((x,h//3,x+3,h*2//3))).stddev)>10, 'blank edge'
+   assert not errors,errors
+   print(name,'PASS old save chapter entry, panoramic side art and correct looping music',flush=True);browser.close();return
   tap(850,505);assert state()['scene']=='c1_entry'
   tap(105,195);tap(466,390);go(850,505,'c1_fork')
   tap(560,300);assert state()['scene']=='c1_fork'

@@ -246,7 +246,7 @@ def kitchen(matched=False):
  path('M153 274Q204 213 254 274V391H153Z','#353832','#62563f',3);ellipse(204,360,52,43,'#d18e47',op=.24);path('M185 373Q169 346 198 312Q200 341 213 332Q237 346 222 373Z','#cf945a',op=.7);path('M129 193H278V205H129Z','#705033','#46362a',2)
  rect(317,105,253,12,'#755237');forx=[336,374,421,473,524]
  for x in forx:
-  h=R.uniform(28,49);path(f'M{x+5} {105-h}h15v8q7 5 7 17v{h-25:.1f}q-12 5 -25 0v{-h+25:.1f}q0 -12 4 -17Z','#a49a7c','#635442',1.5);ellipse(x+12,105-h,8,2.7,'#c0ad87');rect(x+5,105-h+16,15,10,'#c4b18e',op='') if False else None
+  h=R.uniform(28,49);path(f'M{x+5} {105-h}h15v8q7 5 7 17v{h-25:.1f}q-12 5 -25 0v{-h+25:.1f}q0 -12 4 -17Z','#a49a7c','#635442',1.5);ellipse(x+12,105-h,8,2.7,'#c0ad87')
  # Chairs sit on near/far side. Preserve full furniture silhouettes.
  chair(238,339,.93,1);chair(789,378,1.04,-1)
  ellipse(498,489,291,30,'#3d342d',op=.45)
