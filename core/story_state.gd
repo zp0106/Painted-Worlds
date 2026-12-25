@@ -1,6 +1,7 @@
 extends RefCounted
 ## Data-driven interaction engine: scene, item, flag, sequence, save.
 const SCHEMA := 1
+const PuzzleRegistry=preload("res://core/puzzle_registry.gd")
 var data: Dictionary = {}
 var scene: String = ""
 var inventory: Array = []
@@ -9,6 +10,7 @@ var flags: Array = []
 var sequence: Array = []
 var journal: Array = []
 var mechanisms: Dictionary = {}
+var puzzle_progress: Dictionary = {}
 var selected: String = ""
 var notice: String = ""
 func setup(path: String):
@@ -23,6 +25,7 @@ func reset():
 	sequence = []
 	journal = []
 	mechanisms = {}
+	puzzle_progress = {}
 	selected = ""
 	notice = current().get("intro","")
 func _visible(action:Dictionary)->bool:
@@ -157,6 +160,12 @@ func act(id: String) -> Dictionary:
 		return _result(false,"还没有选中道具。" if selected.is_empty() else "这件道具与目标不匹配。","missing_item" if selected.is_empty() else "wrong_item")
 	if action.get("wrong",false):
 		return _result(false,action.get("text","似乎不对。"),"wrong_target")
+	if action.has("puzzle_id"):
+		var puzzle_id:String=action.puzzle_id
+		if flags.has("puzzle_complete:"+puzzle_id):return _result(true,action.get("repeat","这件事已经完成。"))
+		if PuzzleRegistry.model(puzzle_id)==null:return _result(false,"机关暂不可用。","wrong_target")
+		var launch=_result(true,action.get("prompt","仔细观察。"),"puzzle");launch["puzzle_id"]=puzzle_id
+		return launch
 	if action.has("mechanism"):
 		var mode:Dictionary=action.mechanism
 		var group:String=mode.group;var slot:String=mode.slot
@@ -182,6 +191,43 @@ func act(id: String) -> Dictionary:
 		if sequence.size() != target.size():
 			return _result(true,"色盘：%s / %s" % [sequence.size(),target.size()],"progress")
 		sequence.clear()
+	return _apply_action(action,id)
+
+func _puzzle_action(puzzle_id:String)->Dictionary:
+	for candidate in current().get("hotspots",[]):
+		if candidate.get("puzzle_id","")==puzzle_id and _visible(candidate):return candidate
+	return {}
+func _puzzle_requirements_met(action:Dictionary)->bool:
+	if action.is_empty():return false
+	for requirement in action.get("requires",[]):
+		if not flags.has(requirement):return false
+	if action.has("item") and selected!=action.item:return false
+	return true
+func puzzle_state(puzzle_id:String)->Dictionary:
+	var model=PuzzleRegistry.model(puzzle_id)
+	if model==null:return {}
+	var initial:Dictionary=model.initial(puzzle_id)
+	var saved=puzzle_progress.get(puzzle_id,{})
+	if PuzzleRegistry.valid_progress(saved):
+		for key in initial:
+			if saved.has(key) and (typeof(initial[key])==typeof(saved[key]) or (typeof(initial[key]) in [TYPE_INT,TYPE_FLOAT] and typeof(saved[key]) in [TYPE_INT,TYPE_FLOAT])):
+				initial[key]=saved[key]
+	return initial.duplicate(true)
+func update_puzzle(puzzle_id:String,progress:Dictionary)->bool:
+	if not _puzzle_requirements_met(_puzzle_action(puzzle_id)) or flags.has("puzzle_complete:"+puzzle_id) or not PuzzleRegistry.valid_progress(progress) or PuzzleRegistry.model(puzzle_id)==null:return false
+	puzzle_progress[puzzle_id]=progress.duplicate(true)
+	return true
+func complete_puzzle(puzzle_id:String,progress:Dictionary)->Dictionary:
+	var action=_puzzle_action(puzzle_id)
+	if not _puzzle_requirements_met(action):return _result(false,"还缺少关键线索。","missing_clue")
+	if flags.has("puzzle_complete:"+puzzle_id):return _result(true,action.get("repeat","这件事已经完成。"))
+	var model=PuzzleRegistry.model(puzzle_id)
+	if model==null or not PuzzleRegistry.valid_progress(progress) or not model.check(puzzle_id,progress):return _result(false,"机关没有产生预期变化。","wrong_order")
+	puzzle_progress[puzzle_id]=progress.duplicate(true)
+	flags.append("puzzle_complete:"+puzzle_id)
+	return _apply_action(action,str(action.id))
+
+func _apply_action(action:Dictionary,id:String)->Dictionary:
 	for flag in action.get("flags",[]):
 		if not flags.has(flag):
 			flags.append(flag)
@@ -230,7 +276,7 @@ func _retire(id: String):
 		if not archived.has(id): archived.append(id)
 	if selected == id: selected=""
 func snapshot() -> Dictionary:
-	return {"schema":SCHEMA,"scene":scene,"inventory":inventory.duplicate(),"archived":archived.duplicate(),"flags":flags.duplicate(),"sequence":sequence.duplicate(),"journal":journal.duplicate(true),"mechanisms":mechanisms.duplicate(true)}
+	return {"schema":SCHEMA,"scene":scene,"inventory":inventory.duplicate(),"archived":archived.duplicate(),"flags":flags.duplicate(),"sequence":sequence.duplicate(),"journal":journal.duplicate(true),"mechanisms":mechanisms.duplicate(true),"puzzle_progress":puzzle_progress.duplicate(true)}
 func restore(saved: Dictionary) -> bool:
 	if saved.get("schema") != SCHEMA or not data.get("scenes",{}).has(saved.get("scene","")):
 		return false
@@ -313,7 +359,26 @@ func restore(saved: Dictionary) -> bool:
 				if a.id=="portrait":entry.text=a.text
 		if entry.id=="item:old_photo:back" and flags.has("inspected:old_photo:back"):
 			entry.text=data.items.old_photo.back_description
+	puzzle_progress={}
+	if saved.get("puzzle_progress",{}) is Dictionary:
+		for puzzle_id in saved.get("puzzle_progress",{}):
+			if puzzle_id is String and PuzzleRegistry.known(puzzle_id) and PuzzleRegistry.valid_progress(saved.puzzle_progress[puzzle_id]):
+				puzzle_progress[puzzle_id]=_normalize_puzzle_numbers(saved.puzzle_progress[puzzle_id])
 	sequence = saved.sequence.duplicate()
 	selected = ""
 	notice = current().get("intro","")
 	return true
+
+# Godot JSON decodes all numbers as floats. Puzzle inputs are discrete steps;
+# restore whole numbers losslessly so reopened states compare and render exactly.
+func _normalize_puzzle_numbers(v:Variant)->Variant:
+	if v is float and is_finite(v) and v==floor(v):return int(v)
+	if v is Array:
+		var out:Array=[]
+		for item in v:out.append(_normalize_puzzle_numbers(item))
+		return out
+	if v is Dictionary:
+		var out:Dictionary={}
+		for key in v:out[key]=_normalize_puzzle_numbers(v[key])
+		return out
+	return v

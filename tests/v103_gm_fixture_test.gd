@@ -12,8 +12,9 @@ func run():
  var state=State.new();state.setup("res://content/mvp.json")
  var original=state.snapshot();var generator=gm.new()
  var fixtures=generator.build(state.data)
- check(fixtures.size()==state.data.scenes.size(),"all released scene fixtures")
- check(generator.solved.size()==state.data.scenes.size(),"all released solved fixtures")
+ if not generator.failure.is_empty():print("GM replay failure: ",generator.failure)
+ check(fixtures.size()==35 and fixtures.size()==state.data.scenes.size(),"all released scene fixtures")
+ check(generator.solved.size()==35 and generator.solved.size()==state.data.scenes.size(),"all released solved fixtures")
  check(state.snapshot()==original,"generator does not alter source normal state")
  for scene in generator.solved:
   var completed=State.new();completed.setup("res://content/mvp.json")
@@ -21,6 +22,8 @@ func run():
  check(generator.solved.studio.flags.has("painting_ready"),"studio free preview fully solved")
  check(generator.solved.c1_mill_inside.flags.has("c1_wind_free"),"mill free preview fully solved")
  check(generator.solved.c1_kitchen.flags.has("c1_part1_complete"),"kitchen free preview fully solved")
+ check(generator.solved.get("c1_clock",{}).get("flags",[]).has("c1_part2_complete"),"final scene free preview fully solved")
+ check(not fixtures.get("c1_clock",{}).get("flags",[]).has("c1_part2_complete"),"final scene replay remains unsolved")
  for scene in fixtures:
   var test_state=State.new();test_state.setup("res://content/mvp.json")
   check(test_state.restore(fixtures[scene]) and test_state.scene==scene,"valid fixture for "+scene)

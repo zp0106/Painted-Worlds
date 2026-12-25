@@ -1,5 +1,6 @@
 extends Control
 const State=preload("res://core/story_state.gd")
+const PuzzleRegistry=preload("res://core/puzzle_registry.gd")
 const GMFixture=preload("res://core/gm_fixture.gd")
 const GMPanel=preload("res://ui/gm_panel.gd")
 const SaveStore=preload("res://core/save_store.gd")
@@ -38,6 +39,7 @@ var tray:Control
 var notice_panel:Panel
 var notice_label:Label
 var modal:Control
+var active_puzzle_id:=""
 var busy:=false
 var hints:=false
 var current_notice:=""
@@ -128,7 +130,7 @@ func _enter_game(fresh:bool):
 	elif is_instance_valid(cover):
 		var tw=create_tween();tw.tween_property(cover,"modulate:a",0.0,.85);await tw.finished;cover.queue_free()
 	_say(state.current().get("intro",state.notice),false);busy=false
-	if state.scene=="c1_kitchen" and state.flags.has("c1_part1_complete"):_checkpoint()
+	if state.scene=="c1_clock" and state.flags.has("c1_part2_complete"):_checkpoint()
 func _title_settings():
 	if busy or gm_active:return
 	_close_modal();_open_modal();var at=(size-Vector2(540,305))/2
@@ -168,7 +170,9 @@ func _layout():
 			r.texture=edge
 			if y==0 and x!=0:
 				var side:="left" if x<0 else "right"
-				var path="res://assets/margins/"+state.scene+"-"+side+".jpg"
+				var variant_name=str(state.current().get("art",state.scene+".jpg")).get_basename()
+				var path="res://assets/margins/"+variant_name+"-"+side+".jpg"
+				if not ResourceLoader.exists(path):path="res://assets/margins/"+state.scene+"-"+side+".jpg"
 				if ResourceLoader.exists(path):
 					var side_tex:Texture2D=load(path)
 					var crop_w=minf(side_tex.get_width(),dim.x/scene_scale)
@@ -210,7 +214,9 @@ func _layout():
 		if state.scene=="c1_path":notice_x=size.x-notice_width-maxf(12.0,float(safe.get("r",0))+8.0)
 	notice_panel.position=Vector2(notice_x,notice_y)
 	if is_instance_valid(modal):
+		var changed_size=modal.size!=size
 		modal.position=Vector2.ZERO;modal.size=size
+		if changed_size and not active_puzzle_id.is_empty():call_deferred("_resize_puzzle",active_puzzle_id)
 	if is_instance_valid(title_screen):title_screen.setup(size,has_save,safe)
 	if is_instance_valid(exit_screen):_draw_exit_screen()
 func _mark_text(value:String,pos:Vector2,dim:Vector2,fs:=24):
@@ -311,6 +317,8 @@ func _click(id:String,pos:Vector2):
 	var previous=state.scene;var previous_chapter=state.chapter();var item=state.selected;var old_inv=state.inventory.duplicate()
 	var result:Dictionary=state.act(id)
 	has_save=_persist() or has_save
+	if result.ok and result.kind=="puzzle":
+		busy=false;_open_puzzle(str(result.puzzle_id));return
 	if result.ok:
 		audio.action(id)
 		if not item.is_empty() and item!=state.selected:
@@ -385,14 +393,41 @@ func _click(id:String,pos:Vector2):
 	var prefix={"missing_clue":"线索不足","missing_item":"未选道具","wrong_item":"道具不匹配","wrong_order":"顺序不符","wrong_target":"目标不符"}.get(result.get("kind",""),"")
 	_say((str(prefix)+" · " if not str(prefix).is_empty() else "")+result.text+("\n"+feedback if not feedback.is_empty() and not result.text.contains(feedback) else ""),true,id if state.current().get("npc_profiles",{}).has(id) else "")
 	busy=false
-	if not gm_active and state.scene=="c1_kitchen" and state.flags.has("c1_part1_complete") and id=="stage_done":
+	if not gm_active and state.scene=="c1_clock" and state.flags.has("c1_part2_complete") and id=="stage2_done":
 		_checkpoint()
 func _open_modal():
 	if is_instance_valid(modal):modal.queue_free()
 	modal=Control.new();modal.size=size;modal.mouse_filter=Control.MOUSE_FILTER_STOP;add_child(modal)
 	var shade=ColorRect.new();shade.color=Color(0.03,.05,.08,.75);shade.size=size;modal.add_child(shade)
 func _close_modal():
+	active_puzzle_id=""
 	if is_instance_valid(modal):modal.queue_free();modal=null
+func _resize_puzzle(id:String):
+	if active_puzzle_id==id and is_instance_valid(modal):_open_puzzle(id)
+func _open_puzzle(id:String):
+	var script=PuzzleRegistry.view(id)
+	if script==null:
+		_close_modal();_say("机关暂不可用。",true);return
+	var puzzle_action=state._puzzle_action(id)
+	if not state._puzzle_requirements_met(puzzle_action):return
+	_close_modal();notice_panel.hide();npc.stop();_open_modal();active_puzzle_id=id
+	var view=script.new();modal.add_child(view)
+	view.changed.connect(func(puzzle_id:String,progress:Dictionary):
+		if active_puzzle_id==puzzle_id and state.update_puzzle(puzzle_id,progress):has_save=_persist() or has_save)
+	view.completed.connect(func(puzzle_id:String,progress:Dictionary):
+		if active_puzzle_id!=puzzle_id:return
+		var result=state.complete_puzzle(puzzle_id,progress)
+		if result.ok:
+			has_save=_persist() or has_save
+			audio.action(str(puzzle_action.get("id","")))
+		else:
+			if state.update_puzzle(puzzle_id,progress):has_save=_persist() or has_save
+		_close_modal();_render();_say(result.text,true))
+	view.closed.connect(func():
+		if active_puzzle_id==id:_close_modal())
+	var context={"flags":state.flags.duplicate(),"journal":state.journal.duplicate(true),"facts":state.journal.duplicate(true),"title":puzzle_action.get("label",state.current().get("title",""))}
+	view.setup(id,size,state.puzzle_state(id),context)
+
 func _bag():
 	if busy:return
 	audio.activate(state.chapter());npc.stop();notice_panel.hide()
@@ -423,7 +458,7 @@ func _menu():
 	_open_modal()
 	var at=(size-Vector2(540,370))/2
 	P.panel(modal,at,Vector2(540,370),Color("#1b2934"),P.GOLD)
-	var l=P.label(modal,"绘境解谜 · V1.0.3",at+Vector2(15,10),Vector2(510,44),27,P.GOLD);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	var l=P.label(modal,"绘境解谜 · V1.1",at+Vector2(15,10),Vector2(510,44),27,P.GOLD);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	P.button(modal,"查看提示",at+Vector2(25,65),Vector2(235,48)).pressed.connect(func():
 		_close_modal();hints=true;_render();_say(state.current().hint,false))
 	P.button(modal,"操作说明",at+Vector2(280,65),Vector2(235,48)).pressed.connect(func():
@@ -450,7 +485,7 @@ func _checkpoint():
 	var at=(size-Vector2(660,280))/2
 	P.panel(modal,at,Vector2(660,280),Color("#12202dee"),P.GOLD)
 	var l=P.label(modal,"第一章 · 未完",at+Vector2(20,22),Vector2(620,54),34,P.GOLD);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
-	l=P.label(modal,"我认出了这张桌子，却不知道她在等谁。",at+Vector2(20,88),Vector2(620,42),24);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	l=P.label(modal,"停住的钟重新指向那场雨夜。",at+Vector2(20,88),Vector2(620,42),24);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	l=P.label(modal,"麦田尽头的月光 · 后续待续",at+Vector2(20,143),Vector2(620,42),22,P.GOLD);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	P.button(modal,"返回主菜单",at+Vector2(122,211),Vector2(190,45)).pressed.connect(_show_title)
 	P.button(modal,"继续探索",at+Vector2(348,211),Vector2(190,45)).pressed.connect(_close_modal)

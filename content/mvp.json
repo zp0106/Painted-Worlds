@@ -3163,24 +3163,23 @@
         },
         {
           "id": "stage_done",
-          "label": "继续调查 ›",
+          "label": "去起居室 ›",
           "rect": [
             780,
             478,
             195,
             52
           ],
-          "text": "我认出了这张桌子，却仍不知道老妇人等待的人是谁。",
+          "text": "炉火在隔壁轻轻作响。",
           "requires": [
             "c1_photo_matched"
           ],
           "nav": true,
-          "nav_text": "继续调查 ›",
-          "once": "c1_part1_complete",
+          "nav_text": "去起居室 ›",
           "flags": [
             "c1_part1_complete"
           ],
-          "repeat": "第一章后续仍在制作中。"
+          "goto": "c1_living"
         }
       ],
       "guide_points": [],
@@ -3407,6 +3406,736 @@
           ]
         }
       ]
+    },
+    "c1_living": {
+      "title": "09  壁炉旁的人",
+      "art": "c1_living.jpg",
+      "intro": "炉火照着老妇人膝上的旧毯。另一把扶手椅空着。",
+      "hint": "听听老妇人为什么一直等候。",
+      "chapter": "chapter_1",
+      "location": "壁炉旁的人",
+      "purpose": "她的话与这里的生活遗痕，哪些地方不能同时成立？",
+      "visual_anchors": "壁炉旁的证言",
+      "hotspots": [
+        {
+          "id": "living_mara",
+          "label": "壁炉旁的老妇人",
+          "rect": [
+            340,
+            176,
+            190,
+            300
+          ],
+          "text": "老妇人：「这两只杯子是我和丈夫的。以前饭凉了，我到窗边看一眼，就知道他快到家了。……今天怎么这样慢呢？」",
+          "flags": [
+            "c1_husband_waiting"
+          ],
+          "remember": true
+        },
+        {
+          "id": "living_empty_chair",
+          "label": "那张空椅",
+          "rect": [
+            530,
+            225,
+            145,
+            250
+          ],
+          "text": "第二只杯子摆好却积着旧渍；椅垫早已回弹。门廊那件大雨衣也积了长久未动的尘。",
+          "flags": [
+            "c1_waiting_evidence"
+          ],
+          "remember": true
+        },
+        {
+          "id": "back_kitchen",
+          "label": "‹ 返回",
+          "rect": [
+            25,
+            420,
+            160,
+            52
+          ],
+          "text": "",
+          "goto": "c1_kitchen",
+          "nav": true,
+          "nav_text": "‹ 返回",
+          "requires": [],
+          "blocked": "还有关键的事情没有查清。"
+        },
+        {
+          "id": "to_window",
+          "label": "去窗边调查 ›",
+          "rect": [
+            780,
+            478,
+            195,
+            52
+          ],
+          "text": "",
+          "goto": "c1_window",
+          "nav": true,
+          "nav_text": "去窗边调查 ›",
+          "requires": [
+            "c1_husband_waiting"
+          ],
+          "blocked": "还有关键的事情没有查清。"
+        }
+      ],
+      "guide_points": [],
+      "npc_profiles": {
+        "living_mara": {
+          "eyes": [
+            [
+              419.92,
+              228.8
+            ],
+            [
+              442.96,
+              228.8
+            ]
+          ],
+          "mouth": [
+            430.36,
+            249.0
+          ],
+          "skin": "#be9473",
+          "lip": "#865d50",
+          "mouth_width": 17,
+          "blink": 6.8,
+          "speech_speed": 5.2,
+          "face_scale": 0.72
+        }
+      }
+    },
+    "c1_window": {
+      "title": "10  窗外的一道缺席",
+      "art": "c1_window.jpg",
+      "intro": "窗上薄雾遮住了屋内与田埂的联系。找到她往日的观望位置。",
+      "hint": "玻璃外沿的雾气挡住了视野。",
+      "chapter": "chapter_1",
+      "location": "窗外的一道缺席",
+      "purpose": "开窗方向、遮挡物和视域不是同一件事。",
+      "visual_anchors": "窗外的视线",
+      "hotspots": [
+        {
+          "id": "window_latch",
+          "label": "磨损的右窗扣",
+          "rect": [
+            670,
+            235,
+            55,
+            48
+          ],
+          "text": "右侧窗扣磨得发亮。顺着这扇窗望去，田埂通向远处的风车。",
+          "flags": [
+            "c1_window_view"
+          ],
+          "remember": true,
+          "visible_when": "c1_window_clear"
+        },
+        {
+          "id": "window_wipe",
+          "label": "蒙雾的玻璃",
+          "rect": [
+            285,
+            115,
+            385,
+            288
+          ],
+          "text": "我把雾气拭开，透过常开的右窗，恰好能看到田埂上的路。这里是她一再等待的位置。",
+          "flags": [
+            "c1_window_clear",
+            "c1_window_view"
+          ],
+          "once": "c1_window_clear",
+          "repeat": "玻璃已经擦清。",
+          "remember": true,
+          "visible_unless": [
+            "c1_window_clear"
+          ],
+          "feedback": "雾气散开"
+        },
+        {
+          "id": "back_living",
+          "label": "‹ 返回",
+          "rect": [
+            25,
+            420,
+            160,
+            52
+          ],
+          "text": "",
+          "goto": "c1_living",
+          "nav": true,
+          "nav_text": "‹ 返回",
+          "requires": [],
+          "blocked": "还有关键的事情没有查清。"
+        },
+        {
+          "id": "to_pantry",
+          "label": "回屋寻找来信 ›",
+          "rect": [
+            780,
+            478,
+            195,
+            52
+          ],
+          "text": "",
+          "goto": "c1_pantry",
+          "nav": true,
+          "nav_text": "回屋寻找来信 ›",
+          "requires": [
+            "c1_window_view"
+          ],
+          "blocked": "还有关键的事情没有查清。"
+        }
+      ],
+      "guide_points": [],
+      "variants": [
+        {
+          "when": "c1_window_view",
+          "art": "c1_window_clear.jpg"
+        }
+      ]
+    },
+    "c1_pantry": {
+      "title": "11  破碎的邮戳",
+      "art": "c1_pantry.jpg",
+      "intro": "收信篮里是几片被潮气泡坏的纸，原有邮戳断成了几段。",
+      "hint": "复原纸边与墨迹，找出这封信何时来到小屋。",
+      "chapter": "chapter_1",
+      "location": "破碎的邮戳",
+      "purpose": "复原纸边与墨迹，找出这封信何时来到小屋。",
+      "visual_anchors": "破碎的邮戳",
+      "hotspots": [
+        {
+          "id": "pantry_pages",
+          "label": "散落账页",
+          "rect": [
+            260,
+            358,
+            105,
+            60
+          ],
+          "text": "面粉账和零碎便条之间是习惯性收信的地方。",
+          "flags": [
+            "c1_pantry_evidence"
+          ],
+          "remember": true
+        },
+        {
+          "id": "postmark",
+          "label": "复原信篮里的碎纸",
+          "rect": [
+            380,
+            325,
+            155,
+            90
+          ],
+          "text": "纸边和墨迹重新吻合。十月二十四日的邮戳、送往这间小屋的地址清晰可见，落款仍不完整。",
+          "puzzle_id": "postmark",
+          "requires": [],
+          "flags": [
+            "c1_envelope_unfolded",
+            "c1_postmark_proven"
+          ],
+          "remember": true,
+          "feedback": "完整邮戳已记入线索"
+        },
+        {
+          "id": "back_window",
+          "label": "‹ 返回",
+          "rect": [
+            25,
+            420,
+            160,
+            52
+          ],
+          "text": "",
+          "goto": "c1_window",
+          "nav": true,
+          "nav_text": "‹ 返回",
+          "requires": [],
+          "blocked": "还有关键的事情没有查清。"
+        },
+        {
+          "id": "to_desk",
+          "label": "去书桌核对记录 ›",
+          "rect": [
+            780,
+            478,
+            195,
+            52
+          ],
+          "text": "",
+          "goto": "c1_desk",
+          "nav": true,
+          "nav_text": "去书桌核对记录 ›",
+          "requires": [
+            "c1_postmark_proven"
+          ],
+          "blocked": "还有关键的事情没有查清。"
+        }
+      ],
+      "guide_points": [],
+      "variants": [
+        {
+          "when": "c1_postmark_proven",
+          "art": "c1_pantry_reconstructed.jpg"
+        }
+      ]
+    },
+    "c1_desk": {
+      "title": "12  三天的记录",
+      "art": "c1_desk.jpg",
+      "intro": "家用账簿、邮资记录和月历互相补充，却没有一份记下完整经过。",
+      "hint": "对照各份记录，排出三件事的日期与时刻。",
+      "chapter": "chapter_1",
+      "location": "三天的记录",
+      "purpose": "对照各份记录，排出三件事的日期与时刻。",
+      "visual_anchors": "三天的记录",
+      "hotspots": [
+        {
+          "id": "desk_ledger",
+          "label": "家用账簿",
+          "rect": [
+            156,
+            279,
+            339,
+            138
+          ],
+          "text": "账页记着：合餐在来信前一日，单份购粮在来信后一日的晨间；散工在下午五点之后。蜡烛和点灯记在另一本簿。",
+          "flags": [
+            "c1_ledger_seen"
+          ],
+          "remember": true
+        },
+        {
+          "id": "ledger",
+          "label": "核对月历与账簿",
+          "rect": [
+            579,
+            93,
+            293,
+            144
+          ],
+          "text": "不同记录共同确定：二十三日十九点共餐，二十四日二十一点来信，二十五日晨间只买一份粮。她仍重复那一夜的等待。",
+          "puzzle_id": "ledger",
+          "requires": [
+            "c1_postmark_proven"
+          ],
+          "flags": [
+            "c1_dates_linked",
+            "c1_timetable_proven"
+          ],
+          "remember": true,
+          "feedback": "三份记录已形成唯一的时间关系"
+        },
+        {
+          "id": "back_pantry",
+          "label": "‹ 返回",
+          "rect": [
+            25,
+            420,
+            160,
+            52
+          ],
+          "text": "",
+          "goto": "c1_pantry",
+          "nav": true,
+          "nav_text": "‹ 返回",
+          "requires": [],
+          "blocked": "还有关键的事情没有查清。"
+        },
+        {
+          "id": "to_yard",
+          "label": "去后院查看雨痕 ›",
+          "rect": [
+            780,
+            478,
+            195,
+            52
+          ],
+          "text": "",
+          "goto": "c1_yard",
+          "nav": true,
+          "nav_text": "去后院查看雨痕 ›",
+          "requires": [
+            "c1_dates_linked"
+          ],
+          "blocked": "还有关键的事情没有查清。"
+        }
+      ],
+      "guide_points": []
+    },
+    "c1_yard": {
+      "title": "13  屋后的潮湿花布",
+      "art": "c1_yard.jpg",
+      "intro": "院里看起来久未下雨，花布却依然潮湿。屋檐导水装置留有旧雨痕。",
+      "hint": "院子里的水迹和这块布为何不同？",
+      "chapter": "chapter_1",
+      "location": "屋后的潮湿花布",
+      "purpose": "让水沿真实结构流动，重现这里的反常雨迹。",
+      "visual_anchors": "不会干的花布",
+      "hotspots": [
+        {
+          "id": "yard_well",
+          "label": "干燥井沿",
+          "rect": [
+            55,
+            335,
+            150,
+            135
+          ],
+          "text": "井口和井沿没有刚落下的水迹。",
+          "flags": [
+            "c1_yard_dry"
+          ],
+          "remember": true
+        },
+        {
+          "id": "yard_barrel",
+          "label": "雨水桶",
+          "rect": [
+            225,
+            320,
+            113,
+            140
+          ],
+          "text": "桶中的水位很高，桶旁的花布还有新湿痕。",
+          "flags": [
+            "c1_yard_barrel_seen"
+          ],
+          "remember": true
+        },
+        {
+          "id": "yard_cloth",
+          "label": "潮湿花布",
+          "rect": [
+            420,
+            142,
+            240,
+            248
+          ],
+          "text": "井沿和石阶已经干透，花布却湿着。我收下它，后面的工作间门露了出来。这个地方似乎记得不止一个时刻。",
+          "flags": [
+            "c1_laundry_moved"
+          ],
+          "remember": true,
+          "once": "c1_laundry_moved",
+          "repeat": "花布已经收好。",
+          "visible_unless": [
+            "c1_laundry_moved"
+          ],
+          "feedback": "花布已收起"
+        },
+        {
+          "id": "back_desk",
+          "label": "‹ 返回",
+          "rect": [
+            25,
+            420,
+            160,
+            52
+          ],
+          "text": "",
+          "goto": "c1_desk",
+          "nav": true,
+          "nav_text": "‹ 返回",
+          "requires": [],
+          "blocked": "还有关键的事情没有查清。"
+        },
+        {
+          "id": "to_workshop",
+          "label": "去工作间 ›",
+          "rect": [
+            780,
+            478,
+            195,
+            52
+          ],
+          "text": "",
+          "goto": "c1_workshop",
+          "nav": true,
+          "nav_text": "去工作间 ›",
+          "requires": [
+            "c1_laundry_moved"
+          ],
+          "blocked": "还有关键的事情没有查清。"
+        }
+      ],
+      "guide_points": [],
+      "variants": [
+        {
+          "when": "c1_laundry_moved",
+          "art": "c1_yard_clear.jpg"
+        }
+      ]
+    },
+    "c1_workshop": {
+      "title": "14  没有完成的活计",
+      "art": "c1_workshop.jpg",
+      "intro": "木工台上旧窗扣卡在一套联动的夹具里，似乎有人做到一半就离开了。",
+      "hint": "观察互相牵动的滑轨，恢复窗扣真实的卡位。",
+      "chapter": "chapter_1",
+      "location": "没有完成的活计",
+      "purpose": "观察互相牵动的滑轨，恢复窗扣真实的卡位。",
+      "visual_anchors": "没有完成的活计",
+      "hotspots": [
+        {
+          "id": "workshop_record",
+          "label": "最后的工作记事",
+          "rect": [
+            245,
+            255,
+            170,
+            94
+          ],
+          "text": "最后一项活计是调整朝田埂的窗扣。来信之后，再没有任何新的记事。夹具会带动相邻的滑轨。",
+          "flags": [
+            "c1_work_record_seen"
+          ],
+          "remember": true
+        },
+        {
+          "id": "workbench",
+          "label": "松开联动夹具",
+          "rect": [
+            442,
+            262,
+            190,
+            89
+          ],
+          "text": "相互咬合的滑轨回到正确位置，缺口对齐，卡住的窗扣释放出来。我带着修好的窗扣走回卧室。",
+          "puzzle_id": "workbench",
+          "requires": [
+            "c1_work_record_seen",
+            "c1_window_view",
+            "c1_dates_linked"
+          ],
+          "flags": [
+            "c1_work_interrupted",
+            "c1_latch_repaired"
+          ],
+          "remember": true,
+          "feedback": "窗扣已经从夹具释放"
+        },
+        {
+          "id": "back_yard",
+          "label": "‹ 返回",
+          "rect": [
+            25,
+            420,
+            160,
+            52
+          ],
+          "text": "",
+          "goto": "c1_yard",
+          "nav": true,
+          "nav_text": "‹ 返回",
+          "requires": [],
+          "blocked": "还有关键的事情没有查清。"
+        },
+        {
+          "id": "to_bedroom",
+          "label": "回卧室安放窗扣 ›",
+          "rect": [
+            780,
+            478,
+            195,
+            52
+          ],
+          "text": "",
+          "goto": "c1_bedroom",
+          "nav": true,
+          "nav_text": "回卧室安放窗扣 ›",
+          "requires": [
+            "c1_latch_repaired"
+          ],
+          "blocked": "还有关键的事情没有查清。"
+        }
+      ],
+      "guide_points": []
+    },
+    "c1_bedroom": {
+      "title": "15  一张始终未收起的床",
+      "art": "c1_bedroom.jpg",
+      "intro": "我安放好窗扣，窗扇不再自行合上。床边一只枕头平整得仿佛从未被人使用。",
+      "hint": "打开修好的窗扇，看看月光会落到哪里。",
+      "chapter": "chapter_1",
+      "location": "一张始终未收起的床",
+      "purpose": "调整实际遮挡，让月光的影形与墙上留下的痕迹吻合。",
+      "visual_anchors": "错位的月光",
+      "hotspots": [
+        {
+          "id": "bedroom_window",
+          "label": "旧窗扇",
+          "rect": [
+            682,
+            80,
+            210,
+            202
+          ],
+          "text": "修好的窗扣落在真实卡位，我把窗扇推开。月光越过床边，落向走廊里那座旧钟。",
+          "flags": [
+            "c1_window_fixed"
+          ],
+          "remember": true,
+          "once": "c1_window_fixed",
+          "repeat": "窗扇已固定，月光仍指向旧钟。",
+          "feedback": "窗扇已打开"
+        },
+        {
+          "id": "bedroom_pillows",
+          "label": "两只枕头",
+          "rect": [
+            274,
+            190,
+            204,
+            95
+          ],
+          "text": "一边反复睡过，另一边却积了薄尘。",
+          "flags": [],
+          "remember": true
+        },
+        {
+          "id": "back_workshop",
+          "label": "‹ 返回",
+          "rect": [
+            25,
+            420,
+            160,
+            52
+          ],
+          "text": "",
+          "goto": "c1_workshop",
+          "nav": true,
+          "nav_text": "‹ 返回",
+          "requires": [],
+          "blocked": "还有关键的事情没有查清。"
+        },
+        {
+          "id": "to_clock",
+          "label": "循光查看停钟 ›",
+          "rect": [
+            780,
+            478,
+            195,
+            52
+          ],
+          "text": "",
+          "goto": "c1_clock",
+          "nav": true,
+          "nav_text": "循光查看停钟 ›",
+          "requires": [
+            "c1_window_fixed"
+          ],
+          "blocked": "还有关键的事情没有查清。"
+        }
+      ],
+      "guide_points": [],
+      "variants": [
+        {
+          "when": "c1_window_fixed",
+          "art": "c1_bedroom_fixed.jpg"
+        }
+      ]
+    },
+    "c1_clock": {
+      "title": "16  重演那场雨夜",
+      "art": "c1_clock_open.jpg",
+      "intro": "停钟的旁边叠着一张便条；走廊仍有月光，却像随时会变成雨。",
+      "hint": "根据已确认的旧证据重演一系列事件，而不是机械地调整一个钟点。",
+      "chapter": "chapter_1",
+      "location": "重演那场雨夜",
+      "purpose": "根据已确认的旧证据重演一系列事件，而不是机械地调整一个钟点。",
+      "visual_anchors": "重演那场雨夜",
+      "hotspots": [
+        {
+          "id": "clock_note",
+          "label": "钟旁的便条",
+          "rect": [
+            190,
+            330,
+            145,
+            88
+          ],
+          "text": "她留下几行话：一直在窗边等待；门外来信后，灯熄了。她在那个时刻让钟停住。",
+          "flags": [
+            "c1_clock_note_seen"
+          ],
+          "remember": true
+        },
+        {
+          "id": "rainmemory",
+          "label": "重演屋内的记忆",
+          "rect": [
+            460,
+            66,
+            220,
+            419
+          ],
+          "text": "旧日的光影、来信与静止的钟逐一回到原位。窗外的麦浪变成雨，记忆回到那一夜。",
+          "puzzle_id": "rainmemory",
+          "requires": [
+            "c1_clock_note_seen",
+            "c1_timetable_proven",
+            "c1_window_fixed",
+            "c1_work_interrupted"
+          ],
+          "flags": [
+            "c1_dusk_reconstructed",
+            "c1_rainmemory_proven"
+          ],
+          "remember": true,
+          "feedback": "雨夜情境已完整重演"
+        },
+        {
+          "id": "back_bedroom",
+          "label": "‹ 返回",
+          "rect": [
+            25,
+            420,
+            160,
+            52
+          ],
+          "text": "",
+          "goto": "c1_bedroom",
+          "nav": true,
+          "nav_text": "‹ 返回",
+          "requires": [],
+          "blocked": "还有关键的事情没有查清。"
+        },
+        {
+          "id": "stage2_done",
+          "label": "继续调查 ›",
+          "rect": [
+            780,
+            478,
+            195,
+            52
+          ],
+          "text": "窗外雨声越来越近。等来的到底是谁？",
+          "requires": [
+            "c1_dusk_reconstructed"
+          ],
+          "nav": true,
+          "nav_text": "继续调查 ›",
+          "flags": [
+            "c1_part2_complete"
+          ],
+          "once": "c1_part2_complete",
+          "repeat": "门外的来信仍未揭晓。"
+        }
+      ],
+      "guide_points": [],
+      "variants": [
+        {
+          "when": "c1_dusk_reconstructed",
+          "art": "c1_clock_rain.jpg"
+        }
+      ]
     }
   },
   "audio": {
@@ -3461,7 +4190,17 @@
       "inside_brake": "wood",
       "inside_note": "paper",
       "mill_enter": "wood",
-      "inside_exit": "wood"
+      "inside_exit": "wood",
+      "testimony": "paper",
+      "sight": "glass",
+      "postmark": "paper",
+      "rainflow": "wood",
+      "workbench": "wood",
+      "shadow": "glass",
+      "rainmemory": "wood",
+      "window_wipe": "wood",
+      "yard_cloth": "paper",
+      "bedroom_window": "wood"
     }
   },
   "combinations": [
@@ -3620,6 +4359,22 @@
     "c1_porch>c1_kitchen": "屋里有细小的木柴响声，空气里仿佛有茶的气息。",
     "c1_kitchen>c1_porch": "我回到门廊，雨衣依旧挂在那里。",
     "c1_mill>c1_mill_inside": "木门吱呀一声。风车里的木香和干草气息迎面而来。",
-    "c1_mill_inside>c1_mill": "我走出风车，又听见了麦浪的声音。"
+    "c1_mill_inside>c1_mill": "我走出风车，又听见了麦浪的声音。",
+    "c1_kitchen>c1_living": "我沿炉火的光走到起居室。",
+    "c1_living>c1_kitchen": "我循着刚才走过的路返回。",
+    "c1_living>c1_window": "我循门廊来到那扇朝向田埂的窗。",
+    "c1_window>c1_living": "我循着刚才走过的路返回。",
+    "c1_window>c1_pantry": "我回屋查看储物间的旧收信篮。",
+    "c1_pantry>c1_window": "我循着刚才走过的路返回。",
+    "c1_pantry>c1_desk": "我将邮戳的日期记下，走向记事的书桌。",
+    "c1_desk>c1_pantry": "我循着刚才走过的路返回。",
+    "c1_desk>c1_yard": "时间之间存在空隙，我去后院找雨留下的痕迹。",
+    "c1_yard>c1_desk": "我循着刚才走过的路返回。",
+    "c1_yard>c1_workshop": "湿布后露出与小屋相通的工作间。",
+    "c1_workshop>c1_yard": "我循着刚才走过的路返回。",
+    "c1_workshop>c1_bedroom": "我带着已经释放的窗扣回到卧室，将它安放到原来的位置。",
+    "c1_bedroom>c1_workshop": "我循着刚才走过的路返回。",
+    "c1_bedroom>c1_clock": "复原的月光落到了走廊那座旧钟上。",
+    "c1_clock>c1_bedroom": "我循着刚才走过的路返回。"
   }
 }

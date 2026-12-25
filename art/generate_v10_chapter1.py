@@ -185,6 +185,12 @@ for x,y in [(350,551),(368,511),(389,474),(409,443),(432,409),(454,387),(475,363
   line(f'M{xx:.1f} {yy:.1f}Q{xx+dx*.4:.1f} {yy-height*.5:.1f} {xx+dx:.1f} {yy-height:.1f}',col,.6+q*.7,.87)
   for side in (-1,1):
    line(f'M{xx+dx:.1f} {yy-height:.1f}l{side*(1.3+q*3):.1f} {-1.8-q*4:.1f}',R.choice(['#d9b96f','#b48a48','#e0bd73']),.7+q*.52,.84)
+# The near view places its tall cypress left of the mill and the little lit
+# cottage far beyond its right shoulder. At approach scale they must already
+# exist in this landscape. Preserve lateral ordering, tapered dimensions, and
+# the same distinctive silhouettes; their bases sit on the distant wheat ridge.
+cypress(493,242,.19)
+distant_home(690,234,.105)
 # Destination: same distant mill tower and sails as the next playable scene.
 P.append('<g transform="translate(596 252) scale(.61)">')
 ellipse(1,6,48,9,'#655c45',op=.43)
