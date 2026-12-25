@@ -55,6 +55,32 @@ def run(name,w,h,mobile):
    tap(cx+360,cy+350,2400,False);assert result in state()['inventory'],state()['inventory'];snap('combined-'+result)
    tap(cx+615,cy+400,900,False);tap(dx+610,dy+354,900,False)
   start();tap(tx+170,ty+163,7000,False);initial=page.evaluate(READ);assert initial,'old save not created'
+  if os.environ.get('PW_POLISH_ONLY')=='1':
+   active=NEW
+   def panel(x,y):
+    k=min(1.,(W-14)/970,(H-14)/526)
+    tap((W-970*k)/2+x*k,(H-526*k)/2+y*k,900,False)
+   def seed(scene,items,flags):
+    f=initial['data'].copy();f.update(scene=scene,inventory=items,archived=[],flags=flags,sequence=[],journal=[],mechanisms={},puzzle_progress={},rules_version='1.3')
+    page.evaluate(WRITE,{'name':initial['name'],'store':initial['store'],'key':initial['key'],'data':f})
+    start('?v=130');title_continue();expect_scene(scene)
+   if os.environ.get('PW_TRUTH_ONLY')=='1':
+    seed('c1_truth',['letter','old_photo','dry_notice','flat_driver'],['prologue_complete','c1_lamp_lit','c1_words_found','c1_rain_print','c1_rain_letter','c1_timetable_proven','c1_photo_matched','chapter_title_seen:chapter_1'])
+    snap('final-truth-light')
+    tap(585,320);panel(185,116);panel(805,114);panel(520,355);panel(185,304);panel(520,236);panel(805,355);panel(864,498);flag('c1_truth_proven')
+    snap('final-truth-solved');assert not errors,errors
+    print(name,'PASS final exact build: same illuminated desk and true evidence puzzle',flush=True);browser.close();return
+   seed('cabinet',['letter'],['letter_seen','mara_spoke','chapter_title_seen:prologue'])
+   tap(230,220);snap('polish-register')
+   panel(670,213);panel(670,321);panel(864,498);flag('deposit')
+   seed('album',['letter','photo_left'],['desk_note','chapter_title_seen:prologue'])
+   choose('photo_left');tap(300,330);snap('polish-fragment-initial')
+   panel(775,186);panel(686,300);snap('polish-fragment-aligned');panel(864,498);flag('photo_joined')
+   seed('c1_hiddenroom',['letter','old_photo','dry_notice'],['prologue_complete','c1_curtain_open','chapter_title_seen:chapter_1'])
+   tap(880,291,1500);flag('c1_matches_taken');choose('matchbox');tap(397,290,1300);flag('c1_lamp_lit');snap('polish-lamp')
+   choose('dry_notice');tap(560,350,1500);flag('c1_words_found')
+   assert not errors,errors
+   print(name,'PASS polished new interactions and visual feedback',flush=True);browser.close();return
   f=initial['data'];f.update(scene='c1_clock',inventory=['letter','glass','old_photo'],archived=['key','card','moon_seal','photo_left','photo_right','repair_key','lamp_lens','brass_ring','mirror_plate','optical_reflector'],flags=['complete','painting_ready','studio_open','pigment_seen','photo_shown','mara_album_departed','prologue_complete','c1_entry_tracks','c1_fork_tracks','c1_fork_proven','c1_wind_free','c1_bridge_fixed','c1_path_proven','c1_house_found','c1_porch_coats','c1_porch_entered','c1_photo_matched','c1_part1_complete','c1_porch_departed','c1_husband_waiting','c1_window_clear','c1_window_view','c1_postmark_proven','c1_dates_linked','c1_timetable_proven','c1_work_interrupted','c1_latch_repaired','c1_window_fixed','c1_clock_note_seen','c1_dusk_reconstructed','c1_rainmemory_proven','c1_part2_complete','puzzle_complete:rainmemory','chapter_title_seen:prologue','chapter_title_seen:chapter_1'],sequence=[],journal=[],mechanisms={})
   page.evaluate(WRITE,{'name':initial['name'],'store':initial['store'],'key':initial['key'],'data':f})
   active=NEW;start('?v=130');assert 'painted-v130.pck' in page.content();title_continue();expect_scene('c1_clock')

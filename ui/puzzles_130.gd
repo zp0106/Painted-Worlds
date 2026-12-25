@@ -41,7 +41,7 @@ func _render():
  var img=load("res://art/cabinet.jpg" if puzzle_id=="deposit_deduction" else "res://art/c1_path.jpg")
  P.texture(left,img,Vector2(15,46),Vector2(335,125))
  for i in 3:
-  _label(left,cfg.facts[i],Vector2(15,175+i*65),Vector2(335,62),17)
+  _label(left,cfg.facts[i],Vector2(15,174+i*68),Vector2(330,65),19)
  for i in 2:
   var y=62+i*196
   var card=P.panel(root,Vector2(397,y),Vector2(554,186),Color("#30404a"),Color("#857256"))

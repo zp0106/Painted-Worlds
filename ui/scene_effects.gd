@@ -72,10 +72,16 @@ func _draw():
 			var y=250.0-fposmod(t*5.0+i*6.0,26.)
 			draw_arc(Vector2(x,y),6.0,-2.0,1.0,8,Color(.95,.88,.72,.12),1.4,true)
 
-	if scene=="c1_hiddenroom" and flags.has("c1_lamp_lit"):
+	if scene in ["c1_hiddenroom","c1_truth"] and flags.has("c1_lamp_lit"):
+		# The truth view is literally a 1.25x crop of the same illuminated desk.
+		if scene=="c1_truth":draw_set_transform(Vector2(-200,-140),0,Vector2.ONE*1.25)
 		for i in range(9):
 			draw_circle(Vector2(397,290),12+i*11,Color(.99,.73,.33,(.025+.005*sin(t*2.1))*(9-i)/4.0))
-		draw_circle(Vector2(397,308),3.6,Color(.99,.87,.57,.8))
+		var tip=Vector2(397+sin(t*3.4)*1.5,291.0)
+		draw_colored_polygon(PackedVector2Array([Vector2(391,308),Vector2(391,301),tip,Vector2(404,301),Vector2(403,308),Vector2(397,311)]),Color(.99,.77,.34,.82))
+		draw_colored_polygon(PackedVector2Array([Vector2(395,308),Vector2(397,299),Vector2(400,307),Vector2(397,310)]),Color(1.,.96,.72,.94))
+		draw_colored_polygon(PackedVector2Array([Vector2(397,314),Vector2(483,340),Vector2(658,375),Vector2(506,382)]),Color(.99,.80,.40,.08))
+		draw_set_transform(Vector2.ZERO)
 	# Identical subtle light rhythm across interactable alternatives; not a solution hint.
 	for i in guide_points.size():
 		var g:Array=guide_points[i]
