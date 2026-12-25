@@ -30,6 +30,10 @@ func run():
   check(not game.gm_active,"six clicks do not enter GM")
   version.pressed.emit()
   check(game.gm_active and game.state!=normal and game.gm_entrances.size()==game.state.data.scenes.size(),"seven clicks activate independent test state and every scene")
+  var next_page=find_button(game.modal,"下一页")
+  check(next_page!=null and not next_page.disabled,"touch-friendly picker pages available")
+  next_page.pressed.emit();next_page.pressed.emit();await process_frame
+  check(find_button(game.modal,"一 · 16  重演那场雨夜")!=null,"last released scene reachable by page buttons")
   game.audio.music_on=false
   game._gm_jump("studio",true);await process_frame
   check(game.state.flags.has("painting_ready"),"direct solved scene jump")

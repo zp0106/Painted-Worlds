@@ -33,27 +33,18 @@ with sync_playwright() as p:
   def dial(im):return im.crop(tuple(round(v*scale) for v in (ox+512,oy+102,ox+628,oy+218)))
   for _ in range(7):tap(60,H-23,110)
   pg.wait_for_timeout(600)
-  # Scroll all the way to last row. Mobile swipe sends genuine touch events.
-  if mobile:
-   session=c.new_cdp_session(pg)
-   for i in range(4):
-    x=(px+430)*scale;start=(py+395)*scale;end=(py+165)*scale
-    session.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':start}]})
-    for j in range(1,9):
-     session.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x,'y':start+(end-start)*j/8}]})
-     pg.wait_for_timeout(20)
-    session.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});pg.wait_for_timeout(250)
-  else:
-   pg.mouse.move((px+430)*scale,(py+285)*scale);pg.mouse.wheel(0,3000);pg.wait_for_timeout(700)
-  snap('picker-bottom')
-  # Last row is bedroom / rain-memory scene. Solved preview must show rain.
-  tap(px+430,py+399,1000);solved=snap('rainmemory-gm-solved')
+  # Page buttons are tappable; all 35 scenes are available without swipe.
+  tap(px+535,py+109,500);tap(px+535,py+109,500)
+  snap('picker-last-page')
+  # Page 3 has 11 scenes; clock is second column on the fourth row.
+  tap(px+430,py+349,1000);solved=snap('rainmemory-gm-solved')
   assert not pg.evaluate(READ),'GM created normal save unexpectedly'
   tap(W-43,36,600);tap(px+34+2.5*202.5,py+460,800);initial=snap('rainmemory-gm-replay')
   assert ImageStat.Stat(ImageChops.difference(solved,initial)).mean[0]>.02,'replay did not restore pre-rain state'
-  scene(260,374);scene(570,180,700);snap('rainmemory-gm-puzzle')
+  scene(260,374);scene(570,180,700);puzzle=snap('rainmemory-gm-puzzle')
+  assert ImageStat.Stat(ImageChops.difference(initial,puzzle)).mean[0]>8,'actual replay puzzle did not open'
   assert not pg.evaluate(READ) and not errors,errors
-  print(name,'PASS GM scroll/replay scene 35 / independent puzzle opens / no normal save',flush=True)
+  print(name,'PASS GM pages/replay scene 35 / independent puzzle opens / no normal save',flush=True)
   c.close()
  b.close()
 server.shutdown()
