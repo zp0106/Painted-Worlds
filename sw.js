@@ -1,7 +1,7 @@
 const RUNTIME="painted-worlds-engine-4.8-"+"ff9a6dd12862";
-const GAME="painted-worlds-game-"+"1.0";
+const GAME="painted-worlds-game-"+"1.0.1";
 const ENGINE=["painted-v020.wasm", "painted-v020.js", "painted-v020.audio.worklet.js", "painted-v020.audio.position.worklet.js"];
-const ASSETS=["painted-v10.apple-touch-icon.png", "painted-v10.png", "painted-v10.icon.png", "painted-v10.pck", "audio/prologue.ogg", "apple-touch-icon.png"];
+const ASSETS=["painted-v101.png", "painted-v101.pck", "painted-v101.icon.png", "painted-v101.apple-touch-icon.png", "audio/prologue.ogg", "apple-touch-icon.png"];
 const root=new URL("./",self.location.href);
 const absolute=name=>new URL(name,root).href;
 const inflight=new Map();
