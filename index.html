@@ -3,7 +3,7 @@
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
-		<title>绘境解谜 · V0.7</title>
+		<title>绘境解谜 · V0.8</title>
 		<style>
 html, body, #canvas {
 	margin: 0;
@@ -90,7 +90,7 @@ body {
 	z-index: 1;
 }
 		</style>
-		<link id="-gd-engine-icon" rel="icon" type="image/png" href="painted-v070.icon.png" />
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="painted-v080.icon.png" />
 <link rel="apple-touch-icon" href="apple-touch-icon.png"/>
 
 	<meta name="apple-mobile-web-app-capable" content="yes">
@@ -105,6 +105,14 @@ html,body{background:#182535!important;overscroll-behavior:none;--pw-l:env(safe-
 #status-progress{accent-color:#d5b677}
 #pw-loading{position:absolute;top:38%;left:0;right:0;text-align:center;color:#edd6a8;font-family:serif;font-size:clamp(20px,4vw,40px);letter-spacing:.14em}
 #pw-loading small{display:block;font-size:14px;letter-spacing:.05em;color:#c7bca9;margin-top:12px}
+#pw-install-guide{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:#101b29df;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));font-family:serif;color:#e9d6b0}
+#pw-install-guide[hidden]{display:none}
+#pw-install-guide section{max-width:520px;max-height:90dvh;overflow:auto;background:#20313d;border:1px solid #b99b6b;border-radius:12px;padding:clamp(12px,3vw,24px);box-shadow:0 12px 38px #0005}
+#pw-install-guide h1{font-size:clamp(20px,4vw,26px);margin:0 0 8px;color:#efce90}
+#pw-install-guide p,#pw-install-guide li{font-size:clamp(13px,2.5vw,17px);line-height:1.4;margin:4px 0}
+#pw-install-guide ol{margin:6px 0;padding-left:24px}
+#pw-install-guide button{width:100%;margin-top:9px;padding:9px 10px;border:1px solid #b99b6b;border-radius:8px;background:#2f4450;color:#f0d8a5;font:700 16px serif;touch-action:manipulation}
+
 </style>
 <script>
 window.pwSafeArea=function(){
@@ -112,6 +120,15 @@ window.pwSafeArea=function(){
  const p=n=>parseFloat(c.getPropertyValue(n))||0;
  return JSON.stringify({l:p('--pw-l'),r:p('--pw-r'),t:p('--pw-t'),b:p('--pw-b'),w:innerWidth,h:innerHeight,standalone:!!navigator.standalone||matchMedia('(display-mode: standalone)').matches,ios:/iPhone|iPad|iPod/.test(navigator.userAgent)});
 };
+window.pwStandalone=function(){return !!navigator.standalone||matchMedia('(display-mode: standalone)').matches;};
+window.pwIsIOS=function(){return /iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);};
+window.addEventListener('DOMContentLoaded',()=>{
+ const guide=document.querySelector('#pw-install-guide');if(!guide||!pwIsIOS()||pwStandalone())return;
+ let seen=false;try{seen=localStorage.getItem('painted-worlds-install-guide-seen')==='1'}catch(e){}
+ if(seen)return;
+ guide.hidden=false;
+ document.querySelector('#pw-guide-skip').addEventListener('click',()=>{try{localStorage.setItem('painted-worlds-install-guide-seen','1')}catch(e){}guide.hidden=true;});
+});
 window.pwFullscreen=function(){const el=document.documentElement;const fn=el.requestFullscreen||el.webkitRequestFullscreen;if(fn){try{Promise.resolve(fn.call(el)).catch(()=>{});}catch(e){}}};
 window.pwCacheReady=(async()=>{if(!('serviceWorker' in navigator))return;
  try{const reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});await navigator.serviceWorker.ready;
@@ -121,7 +138,7 @@ window.pwCacheReady=(async()=>{if(!('serviceWorker' in navigator))return;
 })();
 </script>
 </head>
-	<body>
+	<body><div id="pw-install-guide" hidden><section role="dialog" aria-labelledby="pw-guide-title"><h1 id="pw-guide-title">让画面填满屏幕</h1><p>想体验更沉浸的横屏？在 iPhone 上可将游戏作为独立网页 App 打开。</p><ol><li>在 Safari 打开当前网址。</li><li>点分享，选择添加到主屏幕。</li><li>如有「作为网页 App 打开」选项，请打开；随后从桌面图标进入。</li></ol><p>这不是安装要求，也可以直接试玩。</p><button id="pw-guide-skip" type="button">直接试玩</button></section></div>
 		<canvas id="canvas">
 			Your browser does not support the canvas tag.
 		</canvas>
@@ -131,14 +148,14 @@ window.pwCacheReady=(async()=>{if(!('serviceWorker' in navigator))return;
 		</noscript>
 
 		<div id="status"><div id="pw-loading">绘境解谜<small>正在打开画中的世界…</small></div>
-			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="painted-v070.png" alt="">
+			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="painted-v080.png" alt="">
 			<progress id="status-progress"></progress>
 			<div id="status-notice"></div>
 		</div>
 
 		<script src="painted-v020.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"painted-v020","mainPack":"painted-v070.pck","experimentalVK":false,"fileSizes":{"painted-v070.pck":1741328,"painted-v020.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"painted-v020","mainPack":"painted-v080.pck","experimentalVK":false,"fileSizes":{"painted-v080.pck":2598780,"painted-v020.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
