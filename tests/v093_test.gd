@@ -34,4 +34,22 @@ func run():
  s.scene="studies";check("prior solved study save can continue",s.restore(s.snapshot()) and s.act("to_portal").ok and s.scene=="portal")
  s.scene="desk";s.flags=["portrait_seen"];s.journal=[{"id":"action:portrait","title":"无名习作","text":"旧的空椅描述"}]
  check("old journal migrates current narrative meaning",s.restore(s.snapshot()) and s.journal[0].text.contains("等待"))
+ check_font_coverage()
  print("V093 failures ",fails);quit(1 if fails else 0)
+
+func check_font_coverage():
+ var primary:FontFile=load("res://font/NotoSerifSC_subset.otf")
+ var extra:FontFile=load("res://font/V091_extra.otf")
+ var files:PackedStringArray=["res://project.godot"]
+ for folder in ["res://content","res://ui","res://core"]:
+  for file in DirAccess.get_files_at(folder):
+   if file.ends_with(".json") or file.ends_with(".gd"):files.append(folder+"/"+file)
+ var required:Dictionary={}
+ for file in files:
+  for ch in FileAccess.get_file_as_string(file):
+   var cp:int=ch.unicode_at(0)
+   if cp>127:required[cp]=ch
+ var missing:PackedStringArray=[]
+ for cp in required:
+  if not primary.has_char(cp) and not extra.has_char(cp):missing.append(required[cp])
+ check("all source text has a bundled font glyph: "+str(required.size())+" non-ASCII characters; missing "+str(missing),missing.is_empty())
