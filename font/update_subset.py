@@ -14,6 +14,9 @@ base=set(TTFont(primary).getBestCmap()); prior=set(TTFont(extra).getBestCmap())
 files=[root/'project.godot',*[p for folder in ('content','ui','core') for p in (root/folder).glob('*') if p.suffix in ('.json','.gd')]]
 required={ord(ch) for f in files for ch in f.read_text(encoding='utf-8') if ord(ch)>127}
 needed=prior|(required-base)
+if needed==prior:
+ print(f"{len(required)} unique source characters covered; already complete")
+ raise SystemExit(0)
 if source.suffix.lower()=='.ttc':
  collection=TTCollection(source,lazy=True)
  i=next(i for i,f in enumerate(collection.fonts) if f['name'].getDebugName(1)=='Noto Serif CJK SC')

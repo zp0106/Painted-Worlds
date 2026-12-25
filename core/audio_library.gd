@@ -44,9 +44,12 @@ func activate(chapter:=""):
   var previous=music;music=outgoing;outgoing=previous
   outgoing.volume_db=MUSIC_DB
   music.stream=stream;music.volume_db=SILENT_DB;music.play()
-  active_fade=create_tween().set_parallel(true)
-  active_fade.tween_property(outgoing,"volume_db",SILENT_DB,2.6)
-  active_fade.tween_property(music,"volume_db",MUSIC_DB,2.6)
+  active_fade=create_tween()
+  var incoming_player=music;var retiring_player=outgoing
+  # Equal-power curve prevents the thin, near-silent midpoint of a linear dB fade.
+  active_fade.tween_method(func(progress:float):
+   incoming_player.volume_db=MUSIC_DB+linear_to_db(maxf(.0178,sin(progress*PI/2.0)))
+   retiring_player.volume_db=MUSIC_DB+linear_to_db(maxf(.0178,cos(progress*PI/2.0))),0.0,1.0,2.6)
   var old_player=outgoing
   active_fade.finished.connect(func():old_player.stop();old_player.stream=null)
  else:
@@ -73,5 +76,10 @@ func toggle_effects():
  effects_on=not effects_on
  if not effects_on:effects.stop()
  _save()
+func _exit_tree():
+ if active_fade and active_fade.is_valid():active_fade.kill()
+ active_fade=null
+ for player in [music,outgoing,effects]:
+  if is_instance_valid(player):player.stop();player.stream=null
 func _save():
  var p=ConfigFile.new();p.set_value("audio","music",music_on);p.set_value("audio","effects",effects_on);p.save(PREFS)

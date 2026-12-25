@@ -6,7 +6,7 @@ def obj(id,label,rect,text='',**kw):return dict(id=id,label=label,rect=rect,text
 def nav(id,label,rect,dest,requires=(),text=''):
  return obj(id,label,rect,text,goto=dest,nav=True,nav_text=label,requires=list(requires),blocked='这里还有没有核对的线索。')
 def back(id,dest,label='‹ 返回'):
- return nav(id,label,[25,466,160,52],dest)
+ return nav(id,label,[25,420,160,52],dest)
 def forward(id,dest,label,req=()):return nav(id,label,[780,478,195,52],dest,req)
 def obs(id,label,rect,text,*flags):return obj(id,label,rect,text,flags=list(flags),remember=True)
 def scene(id,num,title,intro,hint,hotspots,**kw):
@@ -19,7 +19,7 @@ scene('c1_entry',1,'画框的另一侧','麦浪在风里微微起伏。一条泥
  obs('entry_wheat','麦穗',[690,285,190,125],'麦穗擦过我的手，竟然有温度。'),
  back('back_crossing','crossing','‹ 回望门槛'),forward('to_fork','c1_fork','沿田径前行 ›',['c1_entry_frame','c1_entry_tracks'])])
 scene('c1_fork',2,'田间的三岔路','泥路在眼前分成三股。远处，那棵树仍然立在麦田里。','脚印不只是一种形状，还记录走过的方向。',[
- obs('fork_left','左侧石墙小径',[55,236,223,200],'左边的痕迹在石墙前中断了。','c1_fork_left'),
+ obs('fork_left','左侧石墙小径',[55,236,223,170],'左边的痕迹在石墙前中断了。','c1_fork_left'),
  obs('fork_right','右侧水洼',[700,237,220,190],'这一路有动物留下的浅印，脚印后来消失在水里。','c1_fork_right'),
  obs('fork_tracks','交会的泥地',[414,380,215,80],'两组成人脚印一直并行，在岔口往坡上收窄。','c1_fork_tracks'),
  obj('fork_center','通往风车的泥径',[486,249,137,109],'成对的脚印还延伸向那座坡。',goto='c1_mill',requires=['c1_fork_left','c1_fork_right','c1_fork_tracks'],flags=['c1_fork_proven'],blocked='还需要核对三条泥路上的痕迹。',remember=True),back('back_entry','c1_entry')])

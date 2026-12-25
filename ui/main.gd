@@ -158,10 +158,16 @@ func _layout():
 	tray.sync(state.inventory,state.selected,state.data.items,bag_rect.position,state.archived)
 	# For the studio, keep subtitles above the color pads rather than over them.
 	var notice_y=maxf(10.0,float(safe.t)+7.0) if state.scene!="painting" else size.y-92-float(safe.b)
-	var notice_width=520.0 if state.scene=="painting" else 690.0
+	var chapter_landscape=state.scene in ["c1_entry","c1_fork","c1_mill","c1_bridge","c1_path","c1_house"]
+	var notice_width=520.0 if state.scene=="painting" else (570.0 if chapter_landscape else 690.0)
 	notice_panel.size.x=notice_width;notice_label.size.x=notice_width-34
 	notice_panel.size.y=100 if current_notice.contains("\n") else 75;notice_label.size.y=notice_panel.size.y-9
-	notice_panel.position=Vector2((size.x-notice_width)/2,notice_y)
+	var notice_x=(size.x-notice_width)/2
+	if chapter_landscape:
+		# Keep the moon and warm window unobstructed. The path scene's moon sits at left.
+		notice_x=maxf(12.0,float(safe.get("l",0))+8.0)
+		if state.scene=="c1_path":notice_x=size.x-notice_width-maxf(12.0,float(safe.get("r",0))+8.0)
+	notice_panel.position=Vector2(notice_x,notice_y)
 	if is_instance_valid(modal):
 		modal.position=Vector2.ZERO;modal.size=size
 	if is_instance_valid(title_screen):title_screen.setup(size,has_save,safe)

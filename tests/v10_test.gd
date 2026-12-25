@@ -37,5 +37,5 @@ func run():
  check("chapter music map",s.data.audio.music.get("chapter_1","")=="chapter_1.ogg")
  var a=load("res://core/audio_library.gd").new();root.add_child(a);a.setup(s.data.audio);a.music_on=true;a.activate("prologue");a.activate("chapter_1");await process_frame
  check("crossfade targets chapter one",a.requested_chapter=="chapter_1" and a.music.stream.resource_path.ends_with("chapter_1.ogg"))
- a.action("box_left");check("effects never reset chapter music",a.requested_chapter=="chapter_1");a.toggle_music();check("mute stops current player",not a.music.playing);a.queue_free();await process_frame
+ a.action("box_left");check("effects never reset chapter music",a.requested_chapter=="chapter_1");a.toggle_music();check("mute stops current player",not a.music.playing);a.queue_free();a=null;await process_frame;await create_timer(.18).timeout
  print("V10 failures ",fails);quit(1 if fails else 0)
