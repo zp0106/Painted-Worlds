@@ -1,4 +1,4 @@
-name: Publish Painted Worlds V0.7
+name: Publish Painted Worlds V0.8
 on:
   workflow_dispatch:
   push:
@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 'fbd282c681b54cf582ae23d6ea7b8a3415234e8a'
+          ref: '1416047f2184cda8bbc3c3d007eb400e0f4979aa'
       - name: Install official Godot 4.8 and no-threads web template
         shell: bash
         run: |
@@ -54,12 +54,13 @@ jobs:
           "$GODOT" --headless --script tests/v05_layout_test.gd
           "$GODOT" --headless --script tests/v06_test.gd
           "$GODOT" --headless --script tests/v07_test.gd
+          "$GODOT" --headless --script tests/v08_test.gd
           "$GODOT" --headless --script tests/audio_npc_test.gd
           mkdir -p dist
-          "$GODOT" --headless --export-release Web dist/painted-v070.html
-          python web/postprocess.py dist painted-v070 0.7.0
+          "$GODOT" --headless --export-release Web dist/painted-v080.html
+          python web/postprocess.py dist painted-v080 0.8.0
           test -s dist/painted-v020.wasm
-          test -s dist/painted-v070.pck
+          test -s dist/painted-v080.pck
           test -s dist/audio/prologue.ogg
           test -s dist/index.html
           test -s dist/sw.js
@@ -86,9 +87,9 @@ jobs:
           fi
           git rm -rf --ignore-unmatch .
           cp -a "$GITHUB_WORKSPACE/dist/." .
-          printf '%s\n' '{"version":"0.7.0","source_commit":"fbd282c681b54cf582ae23d6ea7b8a3415234e8a","format":"Godot 4.8 Web"}' > version.json
+          printf '%s\n' '{"version":"0.8.0","source_commit":"1416047f2184cda8bbc3c3d007eb400e0f4979aa","format":"Godot 4.8 Web"}' > version.json
           git add -A
           if ! git diff --cached --quiet; then
-            git commit -m "Publish V0.7 runtime files"
+            git commit -m "Publish V0.8 runtime files"
             git push origin HEAD:gh-pages
           fi
