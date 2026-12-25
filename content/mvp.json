@@ -1900,10 +1900,10 @@
           "id": "take_lens",
           "label": "灯罩透镜",
           "rect": [
-            193,
-            299,
-            155,
-            61
+            231,
+            326,
+            90,
+            65
           ],
           "text": "已拾取灯罩透镜。",
           "gain": [
@@ -1968,10 +1968,10 @@
         {
           "item": "lamp_lens",
           "rect": [
-            193,
-            299,
-            155,
-            61
+            231,
+            326,
+            90,
+            65
           ],
           "unless": "lamp_lens_taken",
           "when": "repair_box_open"
@@ -2113,7 +2113,7 @@
             83,
             75
           ],
-          "text": "已拾取缺角铜环。",
+          "text": "拾取缺角圆环。蓝玻璃已经完成滤光用途，收进已发现的线索。",
           "gain": [
             "brass_ring"
           ],
@@ -3657,7 +3657,9 @@
           "remember": true,
           "gain": [
             "mill_note"
-          ]
+          ],
+          "once": "c1_inside_note",
+          "repeat": "松落的维修页已经收好，台上的维修图仍然可查看。"
         },
         {
           "id": "inside_rope",
@@ -4115,7 +4117,13 @@
           "flags": [
             "c1_pantry_evidence"
           ],
-          "remember": true
+          "remember": true,
+          "state_variants": [
+            {
+              "when": "blotter_taken",
+              "text": "账页还在桌边，干净的吸水纸已经取走。"
+            }
+          ]
         },
         {
           "id": "postmark",
@@ -4535,6 +4543,11 @@
       "guide_points": [],
       "variants": [
         {
+          "when": "window_latch_taken",
+          "art": "c1_workshop_released.jpg",
+          "intro": "窗扣已经取走，木工台安静了下来。"
+        },
+        {
           "when": "c1_latch_repaired",
           "art": "c1_workshop_released.jpg",
           "intro": "滑轨已对齐，旧窗扣可以从木工台拾取。"
@@ -4791,7 +4804,9 @@
           "remember": true,
           "gain": [
             "wet_notice"
-          ]
+          ],
+          "once": "c1_rain_letter",
+          "repeat": "封套还留在小桌上，潮湿的内页已经取走。"
         },
         {
           "id": "rain_inner_door",
@@ -4915,9 +4930,14 @@
             "remember": true,
             "feedback": "公函残字已可辨",
             "once": "c1_words_found",
-            "repeat": "旧字仍清晰可见。"
+            "repeat": "旧字仍清晰可见。",
+            "blocked": "先用火柴点亮煤油灯，再借光查看吸干的公函。"
           },
           "state_variants": [
+            {
+              "when": "c1_words_found",
+              "text": "灯光下，公函的残字已清晰可辨。"
+            },
             {
               "when": "c1_lamp_lit",
               "text": "煤油灯已经亮了。将吸干的公函放在光下，便能辨认残留墨痕。"
@@ -4974,10 +4994,15 @@
               "remember": true,
               "feedback": "公函残字已可辨",
               "once": "c1_words_found",
-              "repeat": "旧字仍清晰可见。"
+              "repeat": "旧字仍清晰可见。",
+              "blocked": "先用火柴点亮煤油灯，再借光查看吸干的公函。"
             }
           ],
           "state_variants": [
+            {
+              "when": "c1_words_found",
+              "text": "灯光下，公函的残字已清晰可辨。"
+            },
             {
               "when": "c1_lamp_lit",
               "text": "灯芯稳稳燃烧，温暖的斜光足以辨认纸上的墨痕。"
