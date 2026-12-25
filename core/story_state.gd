@@ -28,7 +28,11 @@ func reset():
 func current() -> Dictionary:
 	var base:Dictionary=data.get("scenes",{}).get(scene,{})
 	for variant in base.get("variants",[]):
-		if not flags.has(variant.get("when","")):continue
+		var matches:=true
+		if variant.has("when") and not flags.has(variant.when):matches=false
+		for required in variant.get("when_all",[]): 
+			if not flags.has(required):matches=false
+		if not matches:continue
 		var view:Dictionary=base.duplicate()
 		for key in ["art","intro"]:
 			if variant.has(key):view[key]=variant[key]
@@ -116,7 +120,7 @@ func _result(ok: bool, text: String, kind: String="") -> Dictionary:
 func act(id: String) -> Dictionary:
 	var action: Dictionary = {}
 	for object in current().get("hotspots",[]):
-		if object.get("id") == id:
+		if object.get("id") == id and (not object.has("visible_when") or flags.has(object.visible_when)):
 			action = object
 			break
 	if action.is_empty():

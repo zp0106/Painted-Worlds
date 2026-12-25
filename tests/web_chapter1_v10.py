@@ -1,4 +1,4 @@
-"""Actual 0.9.3 -> 1.0 same-origin save upgrade, chapter-one real clicks and audio.
+"""Actual V0.9.3/V1.0 -> V1.0.1 same-origin save upgrade, chapter-one real clicks and audio.
 The old completed checkpoint is a fixture of the actual V0.9.3 save format; no claim
 of re-playing the prologue from zero in this particular focused test.
 """
@@ -39,17 +39,24 @@ def run(name,w,h,mobile):
   def title_continue():tap(tx+170,ty+219,1600,False)
   def open_bag():tap(42,H-40,600,False)
   dx=(W-720)/2;dy=(H-390)/2;mx=(W-660)/2;my=(H-470)/2
-  def choose(i):open_bag();tap(dx+97+170*i,dy+120,700,False)
-  def inspect(i):open_bag();tap(dx+97+170*i,dy+174,700,False);snap('inspect-'+str(i));tap(mx+562,my+421,700,False);tap(dx+610,dy+354,700,False)
+  def card_x(i):return dx+(87+135*i if len(state()['inventory'])==5 else 97+170*i)
+  def choose(i):open_bag();tap(card_x(i),dy+120,700,False)
+  def inspect(i):open_bag();tap(card_x(i),dy+174,700,False);snap('inspect-'+str(i));tap(mx+562,my+421,700,False);tap(dx+610,dy+354,700,False)
+  def combine_rope_hook():
+   open_bag();tap(dx+377,dy+28,700,False)
+   cx=(W-720)/2;cy=(H-430)/2
+   tap(cx+82+136*3,cy+94,700,False);tap(cx+82+136*4,cy+94,700,False)
+   tap(cx+360,cy+350,1700,False);assert 'mill_pull' in state()['inventory'];snap('rope-hook-combined')
+   tap(cx+615,cy+400,700,False);tap(dx+610,dy+354,700,False)
   start();tap(tx+170,ty+163,5800,False);initial=page.evaluate(READ);assert initial,'old save not created'
   # A completed previous-version checkpoint uses prior schema and objects, never fabricated future flags.
   f=initial['data'];f.update(scene='crossing',inventory=['letter','glass','old_photo'],archived=['key','card','moon_seal','photo_left','photo_right','repair_key','lamp_lens','brass_ring','mirror_plate','optical_reflector'],flags=['complete','painting_ready','studio_open','pigment_seen','photo_shown','mara_album_departed','cross_voice_seen','cross_mark_seen','prologue_complete'],sequence=[],journal=[],mechanisms={});page.evaluate(WRITE,{'name':initial['name'],'store':initial['store'],'key':initial['key'],'data':f})
   notice_only=bool(os.environ.get('PW_NOTICE_ONLY'))
   if notice_only:
    f['scene']='c1_kitchen';f['flags']+=['c1_porch_entered','c1_porch_coats','c1_table_seen','inspected:old_photo:front'];page.evaluate(WRITE,{'name':initial['name'],'store':initial['store'],'key':initial['key'],'data':f})
-  active=NEW;start('?v=10');assert os.environ.get('PW_EXPECT_PACK','painted-v10.pck') in page.content();title_continue()
+  active=NEW;start('?v=101');assert os.environ.get('PW_EXPECT_PACK','painted-v101.pck') in page.content();title_continue()
   if notice_only:
-   expect_scene('c1_kitchen');choose(2);tap(486,345,2200);flag('c1_photo_matched');snap('notice-fit');assert not errors,errors;print(name,'PASS final notice layout and unchanged photo interaction',flush=True);browser.close();return
+   expect_scene('c1_kitchen');tap(391,278);tap(790,330);choose(2);tap(486,345,2200);flag('c1_photo_matched');snap('notice-fit');assert not errors,errors;print(name,'PASS final notice layout and unchanged photo interaction',flush=True);browser.close();return
   expect_scene('crossing');assert state()['inventory']==['letter','glass','old_photo']
   page.wait_for_function('window.__music.some(x=>x.d>200&&x.d<210&&x.ctx.state==="running")',timeout=20000)
   go(855,505,'c1_entry');page.wait_for_function('window.__music.some(x=>x.d>230&&x.d<245&&x.ctx.state==="running")',timeout=15000)
@@ -63,24 +70,29 @@ def run(name,w,h,mobile):
   tap(850,505);assert state()['scene']=='c1_entry'
   tap(105,195);tap(466,390);go(850,505,'c1_fork')
   tap(560,300);assert state()['scene']=='c1_fork'
-  tap(180,300);tap(820,335);tap(505,420);go(560,300,'c1_mill')
-  tap(566,182);tap(412,355);tap(538,353,2100);flag('c1_wind_free');snap('mill-released')
+  tap(180,300);tap(820,335);tap(505,420);tap(315,385);assert state()['scene']=='c1_fork';tap(688,432);assert state()['scene']=='c1_fork';go(560,300,'c1_mill')
+  tap(566,182);tap(412,355);tap(490,380);tap(850,505);assert state()['scene']=='c1_mill'
+  go(560,350,'c1_mill_inside');tap(264,320);tap(692,230,2400);tap(432,336,2400)
+  assert 'mill_rope_item' in state()['inventory'] and 'mill_hook' in state()['inventory']
+  tap(620,280);inspect(3);inspect(4);combine_rope_hook();choose(3);tap(620,280,2400)
+  flag('c1_wind_free');assert 'mill_pull' not in state()['inventory'];snap('mill-inside-fixed')
+  go(876,310,'c1_mill');snap('mill-released')
   go(100,447,'c1_fork');flag('c1_wind_free');go(560,300,'c1_mill');flag('c1_wind_free')
   go(850,505,'c1_bridge');tap(520,330);tap(320,444,2400);assert 'wood_wedge' in state()['inventory']
   # Observe then use actual same bridge support, not a separate unlabeled pixel.
   choose(3);tap(520,330,1200);assert 'c1_bridge_fixed' not in state()['flags']
   choose(3);inspect(3);choose(3);tap(520,330,2600);flag('c1_bridge_fixed');assert 'wood_wedge' not in state()['inventory'];snap('bridge-fixed')
-  tap(730,250);go(850,505,'c1_path');tap(245,100);tap(420,370);tap(756,225);tap(300,300);assert state()['scene']=='c1_path'
-  go(575,340,'c1_house');tap(490,441);tap(738,295);go(510,320,'c1_porch')
-  tap(275,220);tap(635,300);go(850,505,'c1_kitchen');tap(462,350);tap(410,269);tap(812,340);inspect(2);choose(2);tap(486,345,2600);flag('c1_photo_matched');assert 'old_photo' in state()['inventory'];snap('photo-matched')
+  tap(690,245);go(850,505,'c1_path');tap(245,100);tap(370,300);tap(756,225);tap(310,365);assert state()['scene']=='c1_path'
+  go(538,400,'c1_house');tap(490,441);tap(738,295);go(510,320,'c1_porch')
+  tap(275,220);tap(635,300);go(850,505,'c1_kitchen');tap(462,350);tap(391,278);tap(790,340);inspect(2);choose(2);tap(486,345,2600);flag('c1_photo_matched');assert 'old_photo' in state()['inventory'];snap('photo-matched')
   tap(850,505,1600);flag('c1_part1_complete');snap('stage-done')
   print(name,'music loop starts',page.evaluate('window.__music.map(x=>({d:x.d,state:x.ctx.state}))'),flush=True)
   assert page.evaluate('window.__music.filter(x=>x.d>230&&x.d<245).length')==1,(name,'music restarted between scenes')
   assert not errors,errors
   # reload at saved chapter end; the correct music starts directly, and offline remains playable.
-  start('?v=10');title_continue();flag('c1_part1_complete');assert state()['scene']=='c1_kitchen';page.wait_for_function('window.__music.some(x=>x.d>230&&x.d<245&&x.ctx.state==="running")',timeout=20000);snap('resumed')
-  page.evaluate('navigator.serviceWorker.ready');page.wait_for_timeout(1200);ctx.set_offline(True);start('?v=10');title_continue();flag('c1_part1_complete');page.wait_for_function('window.__music.some(x=>x.d>230&&x.d<245&&x.ctx.state==="running")',timeout=20000);snap('offline-resumed');assert state()['scene']=='c1_kitchen'
-  print(name,'PASS 8 scenes, old checkpoint, backtracking, actual score, reload and offline resume',flush=True);browser.close()
+  start('?v=101');title_continue();flag('c1_part1_complete');assert state()['scene']=='c1_kitchen';page.wait_for_function('window.__music.some(x=>x.d>230&&x.d<245&&x.ctx.state==="running")',timeout=20000);snap('resumed')
+  page.evaluate('navigator.serviceWorker.ready');page.wait_for_timeout(1200);ctx.set_offline(True);start('?v=101');title_continue();flag('c1_part1_complete');page.wait_for_function('window.__music.some(x=>x.d>230&&x.d<245&&x.ctx.state==="running")',timeout=20000);snap('offline-resumed');assert state()['scene']=='c1_kitchen'
+  print(name,'PASS 8 principal scenes + windmill interior, old checkpoint, backtracking, actual score, reload and offline resume',flush=True);browser.close()
 try:
  for args in [('phone',844,390,True),('desktop',1280,800,False),('wide',1536,559,True)]:
   if len(sys.argv)==1 or args[0]==sys.argv[1]:run(*args)

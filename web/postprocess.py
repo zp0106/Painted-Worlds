@@ -60,6 +60,8 @@ window.addEventListener('DOMContentLoaded',()=>{
  guide.hidden=false;
  document.querySelector('#pw-guide-skip').addEventListener('click',()=>{try{localStorage.setItem('painted-worlds-install-guide-seen','1')}catch(e){}guide.hidden=true;});
 });
+window.pwIsMobile=function(){return pwIsIOS()||/Android|Mobile|Windows Phone/.test(navigator.userAgent)||(navigator.userAgentData&&navigator.userAgentData.mobile===true);};
+window.pwLeaveFullscreen=function(){const fn=document.exitFullscreen||document.webkitExitFullscreen;if(fn&&(document.fullscreenElement||document.webkitFullscreenElement)){try{Promise.resolve(fn.call(document)).catch(()=>{});}catch(e){}}};
 window.pwFullscreen=function(){const el=document.documentElement;const fn=el.requestFullscreen||el.webkitRequestFullscreen;if(fn){try{Promise.resolve(fn.call(el)).catch(()=>{});}catch(e){}}};
 // iOS standalone may report a landscape viewport shorter than the physical
 // screen (WebKit #313800). Only use the real viewport for the Godot canvas:

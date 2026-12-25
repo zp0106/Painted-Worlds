@@ -4,7 +4,7 @@ crops in one projection, not independently smeared or stretched assets. No image
 """
 from pathlib import Path
 from PIL import Image
-import math,random,subprocess,tempfile
+import math,random,subprocess,tempfile,os
 BASE=Path(__file__).resolve().parent
 # Reuse previous approved brush / anatomy helpers, not their baked scenes.
 exec((BASE/'generate_v093_mara.py').read_text().split('# Inn: preserve layout')[0])
@@ -23,6 +23,9 @@ def speckled_polygon(d,c,pal,bounds,n=400,ang=.2):paint(d,c,pal,bounds,n,ang,(3,
 def glow_at(x,y,r,colour='#e9bc69',op=.35):
  global C;C+=1;g=f'halo{C}';P.append(f'<defs><radialGradient id="{g}"><stop stop-color="{colour}" stop-opacity="{op}"/><stop offset=".44" stop-color="{colour}" stop-opacity="{op*.42}"/><stop offset="1" stop-color="{colour}" stop-opacity="0"/></radialGradient></defs>');ellipse(x,y,r,r,f'url(#{g})')
 def render(name,variant=False):
+ # Targeted regeneration avoids changing unrelated approved scenes.
+ only=os.environ.get("PW_CH1_RENDER_ONLY","")
+ if only and name not in only.split(","):return
  with tempfile.TemporaryDirectory() as tmp:
   ss=Path(tmp)/'scene.svg';pp=Path(tmp)/'scene.png';ss.write_text(''.join(P)+'</svg>',encoding='utf-8');subprocess.run(['inkscape',str(ss),'--export-filename='+str(pp)],check=True,stderr=subprocess.DEVNULL,stdout=subprocess.DEVNULL)
   im=Image.open(pp).convert('RGB');assert im.size==(1720,560),im.size
@@ -70,6 +73,34 @@ def footprints(x,y,s,ang=0,deep=True):
 def track_line(points):
  for x,y,s in points:
   footprints(x,y,s,-18,True);footprints(x+s*24,y+s*5,s*.76,-17,False)
+def trace_shoe(x,y,s,angle,wide=False,chipped=False,shallow=False):
+ # Actual two-part boot impression. A missing HEEL corner remains bare mud;
+ # same chipped right boot repeats only on the paired trail in Entry and Fork.
+ P.append(f'<g transform="translate({x:.1f} {y:.1f}) rotate({angle}) scale({s:.3f})">')
+ edge='#af9b74' if not shallow else '#9e8c6e';ink='#494738' if wide else '#756850';opacity=.92 if wide else .75
+ if wide:
+  # broad squared toe, deep sole and slightly pointed instep
+  toe='M-7 3Q-10 -6 -8 -17Q-4 -23 4 -22Q9 -20 9 -15L7 -3Q5 4 -7 3Z'
+  heel='M-7 7H8V11L2 11L2 18H-7Z' if chipped else 'M-7 7H8V18H-7Z'
+  path(toe,ink,edge,.9,opacity);path(heel,ink,edge,.9,opacity)
+  # Two faint tread lines in the broad sole, and a deeper narrow inner wall.
+  for yy in [-16,-10,-4]:line(f'M-5 {yy}H5','#938565',1.0,.65)
+  if chipped:line('M8 11H2V18','#c2af83',1.25,.86)
+  else:line('M-4 12H5','#807052',.8,.52)
+ else:
+  path('M-4 3Q-6 -5 -4 -14Q0 -20 4 -15L5 -1Q1 4 -4 3Z',ink,edge,.7,opacity)
+  path('M-3 7H4L3 14H-4Z',ink,edge,.65,.72)
+ P.append('</g>')
+def evidence_tracks(points):
+ for x,y,s in points:
+  trace_shoe(x-s*10,y-s*13,s,-18,wide=True)
+  trace_shoe(x+s*10,y,s,-18,wide=True,chipped=True)
+  # A thinner, shallower traveller with toes turning slightly inward.
+  trace_shoe(x+s*33,y-s*9,s*.85,-4,shallow=True)
+  trace_shoe(x+s*47,y+s*6,s*.85,-28,shallow=True)
+def old_single(x,y,s,angle):
+ # A single weathered set at the wall, with full rounded heels, never the paired chipped track.
+ trace_shoe(x,y,s,angle,shallow=True)
 def cypress(x,y,s):
  P.append(f'<g transform="translate({x} {y}) scale({s})">')
  path('M-11 4Q-4 -51 -6 -125Q-5 -164 4 -212Q10 -147 19 -108L12 -47L14 3Z','#453d33','#262f2e',2)
@@ -83,23 +114,110 @@ def distant_home(x,y,s):
 night(1001,moon=(753,91),h=260)
 mud('M360 560Q362 439 448 353Q535 302 663 272L686 275Q556 321 516 368Q480 430 558 560Z',(330,270,700,560))
 cypress(272,321,1.06);distant_home(697,246,.40)
-track_line([(610,300,.30),(565,322,.40),(522,349,.55),(478,392,.72),(445,430,.9),(424,479,1.16),(421,535,1.38)])
-# standing plane beyond left foreground; visible wood and transparent warm border
-path('M55 312L54 117L164 98L165 291Z','#293d4b','#94745a',5,.62);line('M61 309V123L160 105V289','#d9b981',3,.9);glow_at(105,201,75,'#e7c295',.21);line('M56 312L37 327M165 291L184 303','#5c493b',2,.8)
+evidence_tracks([(610,300,.30),(565,322,.40),(522,349,.55),(478,392,.72),(445,430,.9),(424,479,1.16),(421,535,1.38)])
+# A real, impossible standing threshold: thick painted timbers, feet in the soil,
+# and the studio visible through a distinct perspective plane. Not a flat glass icon.
+ellipse(121,342,104,15,'#3e3d32',op=.48);path('M35 345L196 307L228 321L75 359Z','#503d32',op=.50)
+# far timber faces and the doorway's interior opening
+path('M48 124L189 95L211 107V308L188 325L49 351L36 337V127Z','#594936','#45362b',2.7)
+speckled_polygon('M48 124L189 95V325L49 351Z','#997951',ROOF+['#c3a371','#6c4e36'],(47,95,191,355),320,1.38)
+path('M189 95L211 107V308L188 325Z','#624a37','#463a2f',2.0)
+line('M199 110V313','#9c7e55',2.2,.72)
+# interior is clipped to the inset trapezoid: a recognizable rear studio beyond.
+C+=1;cid=f'entryPortal{C}';opening='M67 141L170 119V301L67 322Z'
+P.append(f'<defs><clipPath id="{cid}"><path d="{opening}"/></clipPath></defs><g clip-path="url(#{cid})">')
+path(opening,'#354b52')
+speckled_polygon('M61 122L178 112V265L61 282Z','#475b5e',['#31434d','#576c66','#758379','#5d655c'],(55,111,180,282),210,-.14)
+path('M59 274L179 254V333L58 348Z','#74563d','#423b31',1)
+for xx in [50,74,102,128,157,190]:
+ line(f'M125 255L{xx} 345','#4d3f33',1.5,.66)
+# rear easel holds a complete little moonlit painting, with the familiar three studies behind.
+for x,y in [(76,167),(101,162)]:
+ path(f'M{x} {y}l20 -4v24l-20 5Z','#987351','#4e4638',1.3);path(f'M{x+3} {y+3}l14 -3v15l-14 3Z','#35577a');path(f'M{x+3} {y+14}l14 -3v7l-14 3Z','#b19b59')
+path('M128 153L162 146V211L128 216Z','#a08056','#3f3e36',2.3)
+path('M132 157L158 151V204L132 210Z','#294d70');ellipse(151,166,3.8,3.8,'#e1cc88');path('M132 187L158 177V204L132 210Z','#b5a05d')
+line('M136 215L132 251M157 212L164 247','#92734f',2.7)
+# actual wooden workroom table, paint dishes and softly lit timber floor
+path('M70 253L113 235L137 254L79 277Z','#9c754b','#4a3d2e',1.4)
+path('M79 277L137 254V260L79 284Z','#6a4c34');line('M84 281v23M132 264v22','#5c4431',3)
+for xx,yy,col in [(89,260,'#547d94'),(108,251,'#c3a667'),(122,253,'#668361')]:ellipse(xx,yy,5.4,2.1,col,'#ba9d68',.7)
+P.append('</g>')
+# deeply beveled front timbers, separate inner lip and four grounded feet.
+line(opening,'#493b2d',7,.9);line('M68 141L170 119V301L68 322Z','#e3bc78',2.5,.93)
+for d in ['M52 128L187 100','M54 135L56 342','M177 113L178 309','M56 338L181 313']:
+ line(d,'#caa36c',2,.74)
+path('M46 338L69 332L80 351L40 361L29 351Z','#66513a','#473b2d',1.5)
+path('M183 310L210 305L225 321L188 335Z','#755c40','#473b2d',1.5)
+glow_at(116,213,103,'#e9c481',.20)
+line('M67 141L170 119V301L67 322','#f2d193',1.2,.72)
+# wheat immediately in front makes the feet part of the same ground plane.
+for x,y in [(34,360),(53,357),(72,356),(183,338),(207,333),(220,327)]:
+ for j in range(5):
+  xx=x+j*2.7;line(f'M{xx} {y+3}q5 -11 9 -24',R.choice(WHEAT),1.1,.78)
 render('c1_entry')
-# 02: branching terrain, one continuous paired track. Real perspective and water at right.
+# 02: three distinct routes. Rock, wet mud, water and footprints describe the ground truth.
 night(1002,moon=(763,90),h=252);cypress(643,269,.48);distant_home(855,244,.28)
-mud('M370 560L643 560Q608 478 561 396Q559 338 609 272L579 259Q520 295 499 342Q381 281 164 276L124 306Q339 336 439 405Q385 438 145 508L41 560Z',(0,245,690,560))
-mud('M464 413Q628 341 786 320L908 295L937 330Q775 365 622 445L541 481Z',(450,285,950,480))
-# Dry stacked stone wall stops left route; low realistic height, individual blocks.
+# Main trail from foreground to high central slope. Left leads to the blocked wall,
+# right bends away toward a depression holding a puddle.
+mud('M369 560L668 560Q615 480 560 400Q548 347 611 272L578 257Q519 297 492 348Q448 415 420 480Z',(365,250,675,560))
+mud('M495 377Q386 306 252 294L121 284L66 320Q252 324 354 383L441 425Z',(57,272,505,432))
+mud('M506 398Q620 341 741 320Q821 302 906 289L946 324Q780 357 665 415L553 467Z',(494,283,950,473))
+# Bank edges follow all three paths; a few grass blades cross them naturally.
+for x,y in [(392,489),(430,440),(453,410),(465,382),(520,333),(563,285),(353,374),(302,351),(241,330),(177,319),(595,442),(642,405),(703,372),(752,349),(804,337)]:
+ for j in range(6):line(f'M{x+j*3} {y}q-3 -8 4 -16',R.choice(LEAF+WHEAT),.95,.77)
+# A dry-stone wall physically blocks the left trail: rough stones, alternating joints,
+# clear irregular crown, bevel side planes, dusty joints and moss at the contact edge.
+path('M42 320L249 302L289 321L78 343Z','#4b4b3b',op=.53)
+# wall end visible from the right, top surface projects in foreshortening
+path('M59 265L235 246L273 258L270 310L66 334Z','#676959','#424b42',2.3)
+path('M235 246L273 258L270 310L236 305Z','#555b50','#39443d',1.8)
+palette_stone=['#929082','#777d72','#a0a08e','#84887a','#696f65','#b2ad95','#888c80']
 for j in range(3):
- for i in range(6):
-  x=65+i*38+(j%2)*12;y=260+j*17;path(f'M{x} {y}l34 -3l5 16l-38 4Z',R.choice(['#747770','#656c64','#93938a','#83877b']),'#4a534e',1.2)
-ellipse(832,343,74,28,'#506c78','#717764',2,.92)
-for i in range(34):brush(R.uniform(780,883),R.uniform(326,356),-.02,R.uniform(6,38),R.uniform(.7,2.5),R.choice(['#78939b','#324d5f','#aaa48a']),.72)
-track_line([(554,296,.29),(541,320,.39),(528,350,.50),(506,390,.72),(488,435,.95),(477,500,1.2)])
-for x,y,z in [(350,376,.7),(290,352,.55),(230,324,.45)]:footprints(x,y,z,-52,True)
-for i in range(8):ellipse(669+i*19,416-i*10,3.5,2,'#5d574a',op=.78);ellipse(676+i*19,410-i*10,2.1,2,'#5d574a',op=.78)
+ y=263+j*18
+ xs=[59,95,136,176,215,244] if j!=1 else [58,77,117,159,197,244]
+ for i in range(len(xs)-1):
+  x1,x2=xs[i],xs[i+1]; yy=y-(x1-59)*.085;yr=y-(x2-59)*.085
+  d=f'M{x1+1} {yy+R.uniform(-2,1):.1f}L{x2-2} {yr+R.uniform(-2,1):.1f}L{x2+R.uniform(-1,2):.1f} {yr+15:.1f}L{x1+R.uniform(-1,2):.1f} {yy+18:.1f}Z'
+  speckled_polygon(d,R.choice(palette_stone),palette_stone,(x1-3,yr-4,x2+3,yy+21),24,0.12)
+  line(d,'#424a41',1.1,.84)
+  line(f'M{x1+3} {yy+2:.1f}L{x2-4} {yr+2:.1f}','#c1b7a0',.8,.65)
+# capstones: overlapping, irregular crown and edges
+for i,(x1,x2) in enumerate(zip([54,84,124,167,207,236],[84,124,167,207,236,265])):
+ yy=260-(x1-54)*.09;yr=260-(x2-54)*.09
+ path(f'M{x1} {yy:.1f}L{x1+5} {yy-8-R.uniform(0,3):.1f}L{x2-2} {yr-9:.1f}L{x2} {yr:.1f}Z',R.choice(palette_stone),'#555e50',1)
+for i in range(38):
+ x=R.uniform(65,268);y=334-(x-65)*.1+R.uniform(-4,6)
+ brush(x,y,-.4,R.uniform(3,8),R.uniform(1,3),R.choice(['#576247','#9d9b61','#4e5945','#7b7f51']),.8)
+# True shallow muddy depression: irregular edge, wet silt banks, reflected sky and
+# a narrow broken moon sheen, not a circular blue icon.
+bank='M743 327Q755 311 797 307Q843 301 879 310Q913 322 906 337Q902 353 875 364Q843 373 810 363Q779 365 758 350Q738 343 743 327Z'
+speckled_polygon(bank,'#615950',['#495655','#6e6958','#8d805d','#9f8a64'],(738,300,920,378),145,.05)
+water='M753 330Q763 316 803 315Q842 310 874 318Q901 325 895 337Q884 351 862 357Q831 363 803 354Q776 359 759 344Q749 338 753 330Z'
+speckled_polygon(water,'#405e6b',['#294b5c','#6c8990','#547581','#556b70','#91a29a','#7d7864'],(750,309,903,365),280,-.055)
+line(water,'#9b8d69',1.3,.77)
+for x,y,w in [(789,327,23),(814,322,40),(833,331,46),(845,339,34),(819,344,63),(855,350,17),(778,339,29),(867,325,16)]:
+ line(f'M{x-w/2} {y}q{w/2} -2 {w} 0','#a9b3a2',.85,.65)
+for x,y in [(756,330),(763,348),(786,356),(839,363),(883,356),(902,334)]:
+ line(f'M{x-2} {y+1}q3 -9 5 -15',R.choice(LEAF+WHEAT),1.1,.75)
+# Distant windmill silhouette on the center route, readable but correctly small.
+P.append('<g transform="translate(600 248) scale(.27)">')
+path('M-24 4L-12 -89H12L30 4Z','#8d8067','#4d564d',2);path('M-17 -89L0 -122L20 -89Z','#62574a','#485049',2)
+line('M0 -86L-47 -128M0 -86L45 -43M0 -86L-40 -40M0 -86L39 -130','#564d43',7,.86)
+ellipse(0,-86,7,7,'#a58b61');P.append('</g>')
+# Existing two parallel adult tracks retained. Left set physically turns back at wall;
+# right prints are unmistakable small paw-pad+toe impressions, ending in water.
+evidence_tracks([(554,296,.29),(541,320,.39),(528,350,.50),(506,390,.72),(488,435,.95),(477,500,1.2)])
+for i,(x,y,z) in enumerate([(414,384,.72),(382,369,.65),(351,351,.57),(321,337,.52),(293,327,.45),(268,318,.40)]):
+ old_single(x+(i%2)*5,y,z,-57)
+for i,(x,y,z) in enumerate([(272,330,.40),(301,340,.46),(330,355,.53),(363,370,.60),(394,390,.67),(427,409,.72)]):
+ old_single(x-(i%2)*4,y,z,126)
+def paw(x,y,s,a):
+ P.append(f'<g transform="translate({x} {y}) rotate({a}) scale({s})">')
+ ellipse(0,3,4.9,3.7,'#4c5145','#a09372',.55,.88)
+ for xx,yy in [(-5,-2),(-2,-6),(2,-6),(5,-2)]:ellipse(xx,yy,1.7,2.05,'#434c43',op=.86)
+ P.append('</g>')
+for i,(x,y,z) in enumerate([(641,408,.78),(666,393,.72),(693,379,.67),(720,367,.61),(743,354,.55),(769,344,.47),(790,337,.43)]):
+ paw(x,y,z,55);paw(x+10*z,y+7*z,z*.92,55)
 render('c1_fork')
 # 03: a believable wooden tower, working shaft and brake. Dynamic blades isolated.
 def mill(free=False):
@@ -108,15 +226,23 @@ def mill(free=False):
  speckled_polygon('M492 162L636 162L679 401H457Z','#8f7961',ROOF,(458,157,681,407),1000,.73)
  path('M636 162L702 194L730 399L679 401Z','#6a6256','#49463e',2);speckled_polygon('M477 162L563 95L654 162Z','#594d48',ROOF,(476,94,654,164),400,-.15)
  for yy in range(183,398,23):line(f'M{491-(yy-180)*.13:.1f} {yy}L{637+(yy-180)*.16:.1f} {yy+1}','#584d42',1.7,.77)
- path('M533 402V319Q533 303 550 299H582V402Z','#544638','#443a32',1.5);line('M549 305V399M566 305V399','#806344',2,.7)
+ # Sturdy arched entrance into the tower. Functional hardware, broad jamb,
+ # door meets the stone threshold; no loose plank covers its opening.
+ path('M524 403V318Q524 292 557 291Q590 292 590 318V403Z','#5c4b3b','#4b4033',2.7)
+ path('M533 399V319Q533 301 557 300Q581 301 581 319V399Z','#6e543b','#3f382e',1.8)
+ for x in [542,556,570]:line(f'M{x} {308 if x==556 else 317}V398','#ab885a',1.5,.75)
+ line('M533 320Q533 301 557 300Q581 301 581 319','#c1a574',2,.75)
+ for y in [332,377]:path(f'M536 {y}H545V{y+6}H536Z','#41443b','#a69975',.8)
+ ellipse(574,354,4.5,5.5,'#b7a477','#4d4330',1.2);path('M515 400H596L604 409H506Z','#a08c70','#655747',1.8)
+ line('M515 402H596','#d0b88f',1.3,.75)
  rect(586,227,33,43,'#384b50','#b29b77',2);line('M602 227V270M586 247H619','#78654a',2)
  # Small mechanism mounted to tower. Brake rod goes from collar to ground fixture.
  ellipse(566,178,19,19,'#71543b','#433a31',3);ellipse(566,178,7,7,'#b99667','#493f33',1.5)
  line('M499 298Q455 318 421 338Q405 347 418 370','#af9871',4,.85);line('M424 369Q429 393 403 398','#b29a73',3,.84)
  if free:
-  path('M507 371L606 368L606 382L506 386Z','#b89566','#493c2f',2);track_line([(687,425,.5),(711,471,.8),(730,524,1.1)])
+  path('M475 386L510 371L514 377L479 395Z','#a48158','#4e4134',1.5);track_line([(687,425,.5),(711,471,.8),(730,524,1.1)])
  else:
-  path('M485 393L550 321L562 330L497 405Z','#b89566','#493c2f',2)
+  path('M471 392L511 347L520 354L483 405Z','#b89566','#493c2f',2)
   # stationary blades share same geometric drawing as dynamic variant
   P.append('<g transform="translate(566 178) rotate(27)">');blades();P.append('</g>')
  render('c1_mill_free' if free else 'c1_mill',free)
@@ -131,6 +257,120 @@ def blades():
 mill(False);mill(True)
 # Save reusable blades as local vector overlay, not an external image.
 start(1003);P[0]='<svg xmlns="http://www.w3.org/2000/svg" width="280" height="280" viewBox="-140 -140 280 280">';blades();(BASE.parent/'assets/items/c1_mill_blades.svg').write_text(''.join(P)+'</svg>',encoding='utf-8')
+# 03b: inside the mill. All five states share one locked seed and identical background.
+# The repair clue on the bench, a short hanging rope, an iron hook, and the actual brake
+# are grounded physical objects. Collection states differ only where their object was.
+def mill_interior(mode='base'):
+ wide_start(1013)
+ grad('mill_room',['#363e3d','#746451','#b49a72']);rect(-360,0,1720,560,'url(#mill_room)')
+ # Deep timber tower, perspective runs to the back wall and floor seam.
+ speckled_polygon('M-360 0H1360V424H-360Z','#766a55',WALL+['#56594e','#795d45','#584b3b'],(-360,0,1360,424),3700,.18)
+ speckled_polygon('M-360 424L1360 416V560H-360Z','#63503c',wood+EARTH,(-360,416,1360,560),2600,lambda x,y:math.atan2(y-401,x-531))
+ for x in range(-1600,2600,168):line(f'M531 400L{x} 560','#3d392e',1.7,.71)
+ for y in [441,475,515,550]:line(f'M-360 {y}H1360','#493d31',1.9,.65)
+ # Thick wall sill and beam cage, structural post ends enter floor and ceiling.
+ path('M-360 0H1360V29L-360 40Z','#574737','#302f29',2.4)
+ line('M-360 32L1360 22','#b18d60',2.4,.65)
+ path('M-360 401L1360 393V417L-360 426Z','#5c4934','#40382d',2)
+ for xx in [-289,64,782,1200]:
+  path(f'M{xx} -2H{xx+24}L{xx+20} 418L{xx-5} 423Z','#5a4838','#3e352c',2)
+  for i in range(6):line(f'M{xx+6+i*2} 9L{xx+2+i*2} 408',R.choice(ROOF),.85,.53)
+ # Window at left, cool moonlight over the bench, slight amber working light.
+ arch_window(112,88,166,155,False);glow_at(197,153,174,'#bcbf9b',.32)
+ path('M112 246L289 238L304 251L98 260Z','#9b8464','#544b3a',1.7)
+ path('M191 246L248 246L455 431L301 437Z','#c9bd91',op=.09)
+ # Timber crossbeam and shaft with mounted collars: load-bearing from wall post to post,
+ # no floating gears. Vertical spindle drives a real large cog.
+ speckled_polygon('M289 70L774 67V105L289 111Z','#71563a',wood+ROOF,(289,66,774,111),370,.03)
+ line('M296 77L766 72','#b18c62',2.2,.76)
+ path('M312 110L342 109L317 207L295 208Z M732 105L758 104L764 203L742 209Z','#6d5237','#49392c',2)
+ # rear axial shaft and collar, raking light creates solid radius.
+ path('M515 103L554 101L562 284L521 291Z','#674e36','#473b2c',2)
+ line('M522 106L529 280','#b29364',3,.68);line('M548 106L554 282','#3e3528',2)
+ ellipse(538,128,27,12,'#4d4e41','#a59a75',2);ellipse(539,115,27,12,'#797a68','#4c5046',1.7)
+ # full large wood gear appears attached to axle, with irregular individual teeth and spokes.
+ cx,cy=538,222;r=91
+ for k in range(20):
+  P.append(f'<g transform="translate({cx} {cy}) rotate({k*18})">')
+  path('M-9 -88L-10 -105L10 -105L9 -88Z','#a08154','#53412e',1.2);line('M-8 -102H8','#c7a87a',.8,.72);P.append('</g>')
+ ellipse(cx+5,cy+7,96,92,'#302c24',op=.50)
+ ellipse(cx,cy,r,r,'#85663e','#4d3d2b',2.8)
+ ellipse(cx,cy,r-12,r-12,'#685337','#b29566',1.7)
+ ellipse(cx,cy,r-24,r-24,'#3c4438','#56412c',1.7)
+ for k in range(8):
+  P.append(f'<g transform="translate({cx} {cy}) rotate({k*45})">')
+  path('M-8 -68H10L12 -17H-12Z','#a08355','#5b442c',1.5)
+  line('M-4 -64L-4 -18','#d0ad74',1.15,.64);P.append('</g>')
+ ellipse(cx,cy,36,36,'#8a6c47','#4b3a2b',2.6)
+ ellipse(cx,cy,19,19,'#596156','#a6a386',2)
+ ellipse(cx,cy,7,7,'#baaa84','#584c37',1.3)
+ # timber strut directly under the gear assembly, tied to a solid floor bearing.
+ path('M517 283H557L561 400L516 402Z','#72573a','#413427',2.2)
+ path('M494 396L577 390L603 411L487 419Z','#8d7351','#48382a',1.8)
+ for k in range(5):line(f'M{523+k*6} 289V394','#9c7850',1,.55)
+ # authentic small brake block presses on wheel rim. Pivot lever and real metal catch
+ # live at its right-hand side, accessible from the room floor.
+ path('M594 258L627 266L618 294L590 290Z','#594834','#443528',2.3)
+ ellipse(615,279,7,7,'#b5a581','#504b38',1.6)
+ if mode=='fixed':
+  path('M610 280L650 329L640 338L600 296Z','#ad8658','#4c3a2b',2.2)
+  line('M642 330Q659 348 656 374Q655 391 636 402','#baa170',6.5,.93)
+  line('M643 330Q659 348 656 374Q655 391 636 402','#ddd2a3',1.6,.85)
+  path('M636 402q-6 11 -16 6q-6 -5 0 -11','none','#b2b8a6',4.2)
+  ellipse(618,404,5.5,4.4,'none','#5c6c60',2)
+ else:
+  path('M610 280L651 299L647 312L605 296Z','#ad8658','#4c3a2b',2.2)
+  line('M650 302q10 5 15 15','#aa936a',2.4,.62)
+ line('M610 285L642 304','#d2ae79',1.8,.65)
+ # workbench top and real cabinet legs under it, with a folded repair note and tool.
+ ellipse(309,460,207,19,'#322e27',op=.45)
+ speckled_polygon('M171 291L417 281L506 344L136 358Z','#9b7448',wood+['#b99562','#be9e70','#856541'],(136,280,509,360),780,.04)
+ path('M136 358L506 344V369L136 384Z','#795637','#483827',2.5)
+ path('M151 382L183 381L175 475H146Z M448 368L481 366V471L450 475Z','#664a32','#453427',2)
+ line('M157 386V470M455 374V470','#a37a51',1.8,.69)
+ # repair notebook on left; plain worn writing and diagram of the mechanism, no direct arrows.
+ d='M185 306L316 298L354 335L212 347Z'
+ path(d,'#c7b78c','#65553e',1.7)
+ path('M185 306L316 298L319 302L188 310Z','#dec99a');line('M247 303L275 342','#9b875f',1.35)
+ for i in range(5):line(f'M{198+i*2} {315+i*4}l37 -3','#736b53',.85,.67)
+ ellipse(292,315,12,7,'none','#77684b',1);line('M292 315L314 326M286 309L298 326','#7d6d50',1)
+ # a small iron hook sits on the tabletop, removed only after acquisition.
+ if mode not in ('hook_taken','both_taken','fixed'):
+  path('M427 335Q440 340 442 334Q444 328 438 324Q432 321 427 327L420 339Q415 349 429 352Q440 352 449 346','none','#424e47',5.8)
+  path('M427 334Q440 339 442 333Q444 327 438 323Q432 320 427 326L420 338Q415 348 429 351Q440 351 449 345','none','#a8b2a1',2.3)
+  line('M427 351L448 345','#c3c3a1',1,.6)
+ # hanging rope, coiled and suspended from a hook mounted to the timber wall.
+ path('M655 152H739V165H655Z','#684f36','#463729',1.4)
+ ellipse(689,161,4.4,4.4,'#9b8d65','#514b36',1)
+ path('M689 164q9 11 13 2','none','#5a6254',3.8)
+ if mode not in ('rope_taken','both_taken','fixed'):
+  for k in range(4):
+   dx=k*3.5
+   path(f'M{690+dx} 172Q{660+dx} 190 {665+dx} 236Q{672+dx} 261 {700+dx} 244Q{716+dx} 223 {700+dx} 177Z','none','#7a6241',6.7)
+   path(f'M{690+dx} 172Q{660+dx} 190 {665+dx} 236Q{672+dx} 261 {700+dx} 244Q{716+dx} 223 {700+dx} 177Z','none','#bda371',3.2)
+  path('M698 242q15 18 5 42q-2 5 2 12','none','#af9364',6)
+  line('M698 242q15 18 5 42q-2 5 2 12','#d2b986',1.6,.8)
+ # right door returns to the moonlit hill. Wooden frame, clear sill and handle.
+ path('M820 420V204Q820 174 879 163Q937 174 937 204V420Z','#4b3d30','#a18a66',4)
+ path('M831 417V208Q831 184 879 177Q927 184 927 208V417Z','#74573d','#40342a',2)
+ for x in [844,862,880,898,916]:line(f'M{x} {190 if x==880 else 206}V415','#a17b55',1.7,.73)
+ path('M832 249H924V264H832Z M832 366H924V382H832Z','#89633f','#55402d',1.4)
+ path('M838 265L912 366L907 373L832 274Z','#94714a','#59422c',1.6)
+ line('M831 206Q831 184 879 177Q927 184 927 208','#cab08a',2.1,.78)
+ ellipse(916,316,6,7,'#bfac78','#50452f',1.8)
+ line('M927 211V415','#c6bc91',2.6,.45)
+ path('M813 418H942L954 434H804Z','#94846b','#564a39',2)
+ # A small corner lantern and shadow, subtle warm ambience; no clutter in puzzle areas.
+ path('M359 150V202H388V150Z','#62513f','#433b2f',1.5);path('M361 150h25l7 9h-36Z','#514839','#b49b70',1.3)
+ rect(363,160,22,33,'#e0b46c','#7d623f',1.3);line('M374 160V193','#80613d',1)
+ line('M373 150Q371 134 390 134','#77705a',2.4);glow_at(374,178,112,'#f1c67c',.26)
+ # Floor scratches, straw in corners and worn timber grain add tactile detail.
+ for x,y in [(89,409),(759,409),(981,422),(-40,442),(1096,434)]:
+  for j in range(16):
+   xx=x+R.uniform(-15,22);yy=y+R.uniform(-4,7)
+   line(f'M{xx:.1f} {yy:.1f}l{R.uniform(4,19):.1f} {R.uniform(-9,3):.1f}',R.choice(WHEAT),.9,.64)
+ render('c1_mill_inside' if mode=='base' else 'c1_mill_inside_'+mode,mode!='base')
+for state in ('base','rope_taken','hook_taken','both_taken','fixed'):mill_interior(state)
 # 04: same stream and bridge geometry in the before/after states, wedge is removed from mud.
 def bridge(mode):
  night(1004,moon=(741,92),h=240);cypress(178,269,.62);distant_home(858,227,.30)

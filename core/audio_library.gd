@@ -76,10 +76,15 @@ func toggle_effects():
  effects_on=not effects_on
  if not effects_on:effects.stop()
  _save()
-func _exit_tree():
+func stop_playback():
  if active_fade and active_fade.is_valid():active_fade.kill()
  active_fade=null
  for player in [music,outgoing,effects]:
   if is_instance_valid(player):player.stop();player.stream=null
+ started=false
+ if is_instance_valid(music):music.volume_db=MUSIC_DB
+ if is_instance_valid(outgoing):outgoing.volume_db=SILENT_DB
+func _exit_tree():
+ stop_playback()
 func _save():
  var p=ConfigFile.new();p.set_value("audio","music",music_on);p.set_value("audio","effects",effects_on);p.save(PREFS)

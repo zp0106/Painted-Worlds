@@ -14,6 +14,8 @@ const Notes=preload("res://ui/notebook.gd")
 const Inspector=preload("res://ui/item_inspector.gd")
 const SafeView=preload("res://ui/safe_view.gd")
 const TitleScreen=preload("res://ui/title_screen.gd")
+const SceneHitbox=preload("res://ui/scene_hitbox.gd")
+const ClickFeedback=preload("res://ui/click_feedback.gd")
 const BASE=Vector2(1000,560)
 var state=State.new()
 var scene_layer:Control
@@ -26,6 +28,8 @@ var audio:Node
 var safe:Dictionary={}
 var marks:Control
 var hotspots:Control
+var click_feedback:Control
+var exit_screen:Control
 var hud:Control
 var tray:Control
 var notice_panel:Panel
@@ -55,6 +59,7 @@ func _ready():
 	marks=Control.new();marks.mouse_filter=Control.MOUSE_FILTER_IGNORE;scene_layer.add_child(marks)
 	mechanism_layer=Mechanisms.new();mechanism_layer.size=BASE;mechanism_layer.mouse_filter=Control.MOUSE_FILTER_IGNORE;scene_layer.add_child(mechanism_layer)
 	hotspots=Control.new();hotspots.size=BASE;hotspots.mouse_filter=Control.MOUSE_FILTER_IGNORE;scene_layer.add_child(hotspots)
+	click_feedback=ClickFeedback.new();click_feedback.size=BASE;scene_layer.add_child(click_feedback)
 	hud=Control.new();hud.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(hud)
 	tray=Inventory.new();tray.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(tray)
 	tray.choose.connect(_select);tray.inspect.connect(_inspect);tray.open_requested.connect(_bag);tray.close_requested.connect(_close_modal);tray.journal_requested.connect(_notebook);tray.combine_requested.connect(_combine)
@@ -74,6 +79,7 @@ func _show_title():
 	title_screen.begin_new.connect(_new_game)
 	title_screen.resume.connect(_resume_game)
 	title_screen.options.connect(_title_settings)
+	title_screen.exit_requested.connect(_exit_game)
 func _new_game():
 	if has_save:
 		var d=ConfirmationDialog.new();d.title="开始新游戏";d.dialog_text="覆盖现有存档，从车站重新开始？";d.ok_button_text="开始新游戏";d.cancel_button_text="取消";add_child(d)
@@ -172,6 +178,7 @@ func _layout():
 	if is_instance_valid(modal):
 		modal.position=Vector2.ZERO;modal.size=size
 	if is_instance_valid(title_screen):title_screen.setup(size,has_save,safe)
+	if is_instance_valid(exit_screen):_draw_exit_screen()
 func _mark_text(value:String,pos:Vector2,dim:Vector2,fs:=24):
 	var p=P.panel(marks,pos,dim,Color("#77624b"),Color("#d2ab73"),3)
 	var l=P.label(p,value,Vector2.ZERO,dim,fs,P.PALE);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
@@ -211,18 +218,22 @@ func _render():
 		if object.has("visible_when") and not state.flags.has(object.visible_when):continue
 		var id:String=object.id
 		var r:Array=object.rect
-		var b=P.button(hotspots,"",Vector2(r[0],r[1]),Vector2(r[2],r[3]))
-		var empty=P.style(Color(0,0,0,0),Color(0,0,0,0),0,0)
-		b.add_theme_stylebox_override("normal",empty)
-		b.add_theme_stylebox_override("hover",P.style(Color(.92,.8,.56,.045),Color(.91,.77,.49,.35),5,1))
-		b.add_theme_stylebox_override("pressed",P.style(Color(.92,.8,.56,.10),Color(.91,.77,.49,.55),5,2))
-		b.add_theme_stylebox_override("focus",P.style(Color(0,0,0,0),Color(P.GOLD,.6),5,1))
-		if object.get("nav",false):
-			b.text=object.get("nav_text","‹ 返回" if id.begins_with("back") else "旧街 ›")
-			b.add_theme_stylebox_override("normal",P.style(Color("#405346ed") if state.flags.has(object.get("unlocked_flag","")) else Color("#302c27dc"),Color("#e3c17e") if state.flags.has(object.get("unlocked_flag","")) else Color("#b89665")))
-		elif hints:
-			b.text=object.label;b.add_theme_stylebox_override("normal",P.style(Color("#182839aa"),P.GOLD))
-		b.pressed.connect(_click.bind(id,Vector2(r[0]+r[2]/2.0,r[1]+r[3]/2.0)))
+		var b:Button
+		if object.get("nav",false) or hints:
+			b=P.button(hotspots,"",Vector2(r[0],r[1]),Vector2(r[2],r[3]))
+			if object.get("nav",false):
+				b.text=object.get("nav_text","‹ 返回" if id.begins_with("back") else "旧街 ›")
+				b.add_theme_stylebox_override("normal",P.style(Color("#405346ed") if state.flags.has(object.get("unlocked_flag","")) else Color("#302c27dc"),Color("#e3c17e") if state.flags.has(object.get("unlocked_flag","")) else Color("#b89665")))
+			else:
+				b.text=object.label;b.add_theme_stylebox_override("normal",P.style(Color("#182839aa"),P.GOLD))
+			b.pressed.connect(_click.bind(id,Vector2(r[0]+r[2]/2.0,r[1]+r[3]/2.0)))
+		else:
+			var hit=SceneHitbox.new()
+			hit.position=Vector2(r[0],r[1]);hit.size=Vector2(r[2],r[3]);hotspots.add_child(hit)
+			hit.pressed.connect(func():
+				if not busy and not is_instance_valid(modal):
+					click_feedback.pulse(hit.position+hit.click_at)
+					_click(id,hit.position+hit.size/2))
 	_layout()
 func _fit_notice():
 	# Font line metrics include wrapped lines as well as explicit newlines.
@@ -379,6 +390,7 @@ func _menu():
 	P.button(modal,"重新开始",at+Vector2(280,182),Vector2(235,48)).pressed.connect(_confirm_reset)
 	P.button(modal,"返回主菜单",at+Vector2(25,248),Vector2(235,44)).pressed.connect(_show_title)
 	P.button(modal,"继续探索",at+Vector2(280,248),Vector2(235,44)).pressed.connect(_close_modal)
+	if SafeView.desktop():P.button(modal,"退出游戏",at+Vector2(150,304),Vector2(240,44)).pressed.connect(_exit_game)
 func _confirm_reset():
 	_close_modal()
 	var d=ConfirmationDialog.new();d.title="重新开始";d.dialog_text="清除当前试玩进度，返回车站？";d.ok_button_text="重新开始";d.cancel_button_text="取消";add_child(d)
@@ -394,3 +406,27 @@ func _checkpoint():
 	l=P.label(modal,"麦田尽头的月光 · 后续待续",at+Vector2(20,143),Vector2(620,42),22,P.GOLD);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	P.button(modal,"返回主菜单",at+Vector2(122,211),Vector2(190,45)).pressed.connect(_show_title)
 	P.button(modal,"继续探索",at+Vector2(348,211),Vector2(190,45)).pressed.connect(_close_modal)
+
+func _exit_game():
+	if busy or not SafeView.desktop() or is_instance_valid(exit_screen):return
+	# Progress is saved at every completed action/inspection. Do not replace
+	# a valid saved game with a new empty state just because title Exit was used.
+	_close_modal();notice_panel.hide();npc.stop();notice_seq+=1
+	audio.stop_playback()
+	SafeView.leave_fullscreen()
+	if not OS.has_feature("web"):
+		get_tree().quit();return
+	if is_instance_valid(title_screen):title_screen.queue_free();title_screen=null
+	scene_layer.hide();hud.hide();tray.hide()
+	exit_screen=Control.new();exit_screen.mouse_filter=Control.MOUSE_FILTER_STOP;add_child(exit_screen)
+	_draw_exit_screen()
+func _draw_exit_screen():
+	clear(exit_screen);exit_screen.size=size
+	var bg=ColorRect.new();bg.color=Color("#101b29");bg.size=size;bg.mouse_filter=Control.MOUSE_FILTER_IGNORE;exit_screen.add_child(bg)
+	var at=(size-Vector2(440,220))/2
+	var panel=P.panel(exit_screen,at,Vector2(440,220),Color("#1b2934"),Color("#ad9065"),10)
+	var l=P.label(panel,"游戏已退出",Vector2(20,24),Vector2(400,52),30,P.GOLD);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	l=P.label(panel,"可返回主菜单，继续探索。",Vector2(20,82),Vector2(400,44),22);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	P.button(panel,"返回主菜单",Vector2(105,151),Vector2(230,46)).pressed.connect(func():
+		exit_screen.queue_free();exit_screen=null
+		scene_layer.show();hud.show();tray.show();_show_title())

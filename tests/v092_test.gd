@@ -6,7 +6,7 @@ func check(label:String,ok:bool):
 func run():
  var s=load("res://core/story_state.gd").new();s.setup("res://content/mvp.json")
  check("exact prologue length",s.data.scenes.keys().filter(func(id):return not str(id).begins_with("c1_")).size()==18)
- check("no extra cross chapter items",s.data.items.keys().filter(func(id):return id!="wood_wedge").size()==13)
+ check("no extra cross chapter items",s.data.items.keys().filter(func(id):return s.data.items[id].get("chapter","prologue")=="prologue").size()==13)
  check("no unnecessary hat or bandage",not s.data.scenes.desk.hotspots[0].text.contains("帽") and not s.data.scenes.desk.hotspots[0].text.contains("绷带"))
  check("lamp physical mount hotspot",s.data.scenes.lamp_repair.hotspots[1].rect.map(func(v):return int(v))==[548,89,86,112])
  check("tools drawer on storage unit",s.data.scenes.tools.hotspots[1].rect.map(func(v):return int(v))==[531,338,389,88])

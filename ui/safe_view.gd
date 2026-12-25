@@ -13,3 +13,11 @@ static func read(canvas_size:Vector2)->Dictionary:
 static func fullscreen():
 	if OS.has_feature("web"):JavaScriptBridge.eval("window.pwFullscreen && window.pwFullscreen()")
 	else:DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+
+static func desktop()->bool:
+	if OS.has_feature("web"):
+		return bool(JavaScriptBridge.eval("typeof window.pwIsMobile==='function'?!window.pwIsMobile():!/Android|iPhone|iPad|iPod|Mobile/.test(navigator.userAgent)&&!(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)"))
+	return not OS.has_feature("mobile")
+static func leave_fullscreen():
+	if OS.has_feature("web"):JavaScriptBridge.eval("window.pwLeaveFullscreen && window.pwLeaveFullscreen()")
+	elif DisplayServer.window_get_mode()==DisplayServer.WINDOW_MODE_FULLSCREEN or DisplayServer.window_get_mode()==DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN:DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)

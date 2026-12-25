@@ -59,4 +59,68 @@ for name,aid,flag in [('c1_bridge','bridge_board','c1_bridge_seen'),('c1_kitchen
 d['items']['wood_wedge']={'name':'木楔','symbol':'楔','description':'一截小木楔，尖端的磨损符合长期敲入支座的痕迹。','back':'wood_wedge','back_description':'宽端残留潮湿的泥，尖端已经被压得发亮。','archive_visible':False}
 for a,b,v in [('c1_entry','crossing','我回望刚刚跨过的门槛。'),('c1_entry','c1_fork','我沿泥径走到分岔的路口。'),('c1_fork','c1_entry','我循着来时的痕迹回到画框边。'),('c1_fork','c1_mill','两组脚印爬过一座小坡。那里有一座旧风车。'),('c1_mill','c1_fork','我下了小坡，回到三岔路。'),('c1_mill','c1_bridge','麦浪让开一线，河沟上的木桥出现在眼前。'),('c1_bridge','c1_mill','我沿着沟边回望风车。'),('c1_bridge','c1_path','两组脚印越过小桥，在月下的田埂重新出现。'),('c1_path','c1_bridge','我回到沟边，观察刚刚走过的桥。'),('c1_path','c1_house','那道真实的泥痕一直延伸到暖光的小屋。'),('c1_house','c1_path','我转身走回月光下的田埂。'),('c1_house','c1_porch','门开了。老妇人把湿披肩挂在门边，请我进去。'),('c1_porch','c1_house','我走出门廊，回到屋前的月光中。'),('c1_porch','c1_kitchen','屋里有细小的木柴响声，空气里仿佛有茶的气息。'),('c1_kitchen','c1_porch','我回到门廊，雨衣依旧挂在那里。')]:T[a+'>'+b]=v
 d['audio']['music']['chapter_1']='chapter_1.ogg';d['audio']['items']['wood_wedge']='wood';d['audio']['actions'].update({'mill_brake':'wood','bridge_board':'wood','house_knock':'wood','kitchen_table':'paper'})
+# V1.0.1 adult exploration redraft; preserve V1.0 flags and solved saves.
+def action(scene_id,id):return next(a for a in S[scene_id]['hotspots'] if a['id']==id)
+action('c1_entry','entry_frame').update(label='画境之门',rect=[31,94,199,270],text='框内仍有画室的暖光，边缘却像水面般轻轻浮动。那是我来时的门。')
+action('c1_entry','entry_tracks').update(rect=[360,300,215,255],text='泥地留下两种鞋印：一双鞋底宽，后跟缺了一角；另一双鞋印浅，前端微微向内。')
+action('c1_fork','fork_left').update(text='矮石墙堵住泥路。墙前的湿泥中，一串旧脚印转了回来。',rect=[52,237,230,137])
+action('c1_fork','fork_right').update(text='水洼边缘有细小的爪印，宽鞋底和缺角鞋跟的痕迹都不在这里。',rect=[700,286,223,125])
+action('c1_fork','fork_tracks').update(rect=[414,374,203,166],text='一深一浅两组鞋印并行；深鞋印的后跟缺了一小角。')
+action('c1_fork','fork_center').update(text='鞋印与入口的痕迹吻合。我循着它们走上坡。',requires=['c1_entry_tracks','c1_fork_left','c1_fork_right','c1_fork_tracks'],blocked='我还不能确定这条路上的足迹是谁留下的。')
+S['c1_fork']['hotspots'].insert(4,obj('fork_left_route','左侧泥路',[207,360,183,57],'路走到石墙就断了。我没有找到能继续的痕迹。',wrong=True))
+S['c1_fork']['hotspots'].insert(5,obj('fork_right_route','右侧泥路',[620,410,154,45],'这里的浅印不是人的鞋印，不能据此判断去向。',wrong=True))
+S['c1_fork']['hint']='入口处见过的鞋印，到了岔路又留下了什么细节？'
+S['c1_mill']['intro']='风吹弯了麦子，坡上的旧风车却纹丝不动。木门虚掩着。'
+S['c1_mill']['hint']='外侧看不出轮轴为什么停下。也许需要看看风车里面。'
+a=action('c1_mill','mill_brake')
+a.clear();a.update(obs('mill_brake','外侧刹杆',[468,348,49,61],'木杆斜卡在轮轴下，外侧断绳已经失去拉力。','c1_mill_brake_seen'))
+# Door uses a physical object hotspot rather than a floating arrow.
+S['c1_mill']['hotspots'].insert(3,obj('mill_enter','虚掩的木门',[518,287,85,124],'里面传来木轮轻微的响声。',goto='c1_mill_inside'))
+action('c1_mill','mill_rope').update(rect=[391,306,86,98],text='外墙的绳尾已经断开，剩下一点麻丝。')
+action('c1_mill','to_bridge').update(label='沿河沟前行 ›',nav_text='沿河沟前行 ›',blocked='风车前的麦浪遮住了沟沿；先弄清风车停下的原因。')
+scene('c1_mill_inside',3,'旧风车内部','木梁和齿轮在昏暗的房间里投下厚重的影子。桌上留着一份旧维修记录。','观察木轮下的铁眼和旧维修记录，再判断缺少的东西。',[
+ obs('inside_note','旧维修记录',[178,291,180,63],'记录写着：刹杆上的铁眼磨得发亮，旧绳的结已经松了。末页还有两行字：雨停后，沿木桥回去，晚饭别凉了。','c1_inside_note'),
+ obj('inside_rope','备用短绳',[652,159,84,140],'一条备用短绳，绳端还打着旧结。',gain=['mill_rope_item'],flags=['c1_rope_taken'],once='c1_rope_taken',repeat='短绳已经取走。',remember=True),
+ obj('inside_hook','桌上铁钩',[391,313,90,56],'一个弯曲的铁钩，尾端有固定绳结的小孔。',gain=['mill_hook'],flags=['c1_hook_taken'],once='c1_hook_taken',repeat='铁钩已经取走。',remember=True),
+ obj('inside_brake','木轮刹杆',[578,247,96,88],'刹杆的铁眼空着，木轮被卡住。单凭手拉不动这根杆。',flags=['c1_inside_brake_seen'],remember=True,
+     item_variant={'label':'木轮刹杆','text':'铁钩扣进磨亮的铁眼。我拉住绳子，刹杆回到原位，木轮缓慢转动。','item':'mill_pull','observe_flag':'c1_inside_brake_seen','requires':['c1_inside_note','c1_inside_brake_seen'],'flags':['c1_wind_free'],'retire':['mill_pull'],'remember':True,'remember_id':'c1_mill_fixed','feedback':'刹杆已复位'}),
+ obj('inside_brake_fixed','复位的刹杆',[578,247,96,88],'刹杆已经复位，绳子和铁钩牢牢固定在铁眼里。',visible_when='c1_wind_free'),
+ obj('inside_exit','门外的麦田',[812,160,145,278],'我推开门，回到风车外。',goto='c1_mill'),
+ back('inside_back','c1_mill','‹ 风车外')],variants=[
+  {'when':'c1_wind_free','art':'c1_mill_inside_fixed.jpg','hide_hotspots':['inside_rope','inside_hook','inside_brake']},
+  {'when':'combined:mill_pull_build','art':'c1_mill_inside_both_taken.jpg','hide_hotspots':['inside_rope','inside_hook']},
+  {'when':'c1_rope_taken','art':'c1_mill_inside_rope_taken.jpg','hide_hotspots':['inside_rope']},
+  {'when':'c1_hook_taken','art':'c1_mill_inside_hook_taken.jpg','hide_hotspots':['inside_hook']}])
+# When both components are in inventory (before the combination), display both removed.
+S['c1_mill_inside']['variants'].insert(2,{'when_all':['c1_rope_taken','c1_hook_taken'],'art':'c1_mill_inside_both_taken.jpg','hide_hotspots':['inside_rope','inside_hook']})
+# Later kitchen evidence has distinct physical targets; require all before matching.
+action('c1_kitchen','kitchen_table')['item_variant']['requires']=['c1_table_seen','c1_kitchen_cups','c1_kitchen_chairs','inspected:old_photo:front']
+action('c1_kitchen','kitchen_table').update(text='桌角的细裂纹分成两支，四格窗的光落在桌边。')
+action('c1_kitchen','kitchen_cups').update(text='两个杯子都在，一只杯垫有新水痕，另一只留着淡淡的旧茶渍。')
+action('c1_kitchen','kitchen_chair').update(text='靠近窗的椅背光滑发亮，另一把椅子却积了薄尘。')
+S['c1_kitchen']['hint']='相片里的摆设和眼前有什么相同？两个人留下的生活痕迹又有什么不同？'
+# Actual visible footprints and shadow occupy the painted ground, not sky or wheat.
+action('c1_bridge','bridge_tracks').update(rect=[644,213,148,55])
+action('c1_bridge','bridge_wedge').update(rect=[285,425,75,42])
+action('c1_path','path_shadow').update(rect=[345,260,47,92],label='木桩与影子',text='木桩的影子斜落在田埂上，随远处的光线稍稍移位。')
+action('c1_path','false_track').update(rect=[252,340,173,50])
+action('c1_path','real_track').update(rect=[460,328,180,216])
+action('c1_house','house_shoes').update(rect=[416,412,182,115])
+action('c1_kitchen','kitchen_table').update(rect=[230,294,502,119])
+action('c1_kitchen','kitchen_cups').update(rect=[366,262,54,32])
+S['c1_kitchen']['hotspots'].insert(2,obs('kitchen_cup_right','另一只茶杯',[529,246,56,43],'两只杯子对着摆放。一边有新水痕，另一边却只剩旧茶渍。','c1_kitchen_cups'))
+
+d['items'].update({
+ 'mill_rope_item':dict(name='短绳',symbol='绳',description='一段粗麻绳，尾端打着很紧的绳结。',back='mill_rope_item',back_description='绳结的末端没有固定在任何物件上。',archive_visible=False,chapter='chapter_1'),
+ 'mill_hook':dict(name='铁钩',symbol='钩',description='小铁钩的尾端有一个能穿过细绳的孔。',back='mill_hook',back_description='钩尖有旧磨痕，铁柄上残留麻丝。',archive_visible=False,chapter='chapter_1'),
+ 'mill_pull':dict(name='带钩短绳',symbol='绳',description='铁钩与绳结牢牢接在一起，拉动时不会滑脱。',back='mill_pull',back_description='绳尾上已经固定了铁钩。',archive_visible=False,chapter='chapter_1')})
+d['items']['wood_wedge']['chapter']='chapter_1'
+d['combinations']=[r for r in d['combinations'] if r['id']!='mill_pull_build']
+d['combinations'].append(dict(id='mill_pull_build',items=['mill_rope_item','mill_hook'],requires=['inspected:mill_rope_item:front','inspected:mill_hook:front'],consume=['mill_rope_item','mill_hook'],gain=['mill_pull'],reveal_item='mill_pull',text='铁钩穿过绳结并固定。短绳可以拉住有铁眼的物件。',journal='短绳与铁钩已接合。'))
+T['c1_mill>c1_mill_inside']='木门吱呀一声。风车里的木香和干草气息迎面而来。'
+T['c1_mill_inside>c1_mill']='我走出风车，又听见了麦浪的声音。'
+T['c1_mill>c1_bridge']='维修记录提到的木桥就在河沟边。我循着两个人留下的足迹走过去。'
+d['audio']['items'].update({'mill_rope_item':'wood','mill_hook':'key','mill_pull':'wood'})
+d['audio']['actions'].update({'inside_brake':'wood','inside_note':'paper','mill_enter':'wood','inside_exit':'wood'})
+
 p.write_text(json.dumps(d,ensure_ascii=False,indent=2)+'\n')
