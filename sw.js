@@ -1,10 +1,11 @@
 const RUNTIME="painted-worlds-engine-4.8-"+"ff9a6dd12862";
-const GAME="painted-worlds-game-"+"0.9.1";
+const GAME="painted-worlds-game-"+"0.9.2";
 const ENGINE=["painted-v020.wasm", "painted-v020.js", "painted-v020.audio.worklet.js", "painted-v020.audio.position.worklet.js"];
-const ASSETS=["painted-v091.png", "painted-v091.icon.png", "painted-v091.pck", "painted-v091.apple-touch-icon.png", "audio/prologue.ogg", "apple-touch-icon.png"];
+const ASSETS=["painted-v092.pck", "painted-v092.icon.png", "painted-v092.png", "painted-v092.apple-touch-icon.png", "audio/prologue.ogg", "apple-touch-icon.png"];
 const root=new URL("./",self.location.href);
 const absolute=name=>new URL(name,root).href;
 const inflight=new Map();
+const pendingStores=new Map();
 self.addEventListener("install",e=>e.waitUntil(self.skipWaiting()));
 self.addEventListener("activate",e=>e.waitUntil(self.clients.claim()));
 // Cache the small shell after the page obtains a controller; do not hold
@@ -15,18 +16,36 @@ self.addEventListener("message",e=>{
   const cache=await caches.open(GAME);
   const runtime=await caches.open(RUNTIME);
   const script=ENGINE.find(f=>f.endsWith(".js")&&!f.includes(".audio."));
+  const pack=ASSETS.find(f=>f.endsWith(".pck"));
+  const warm=async(name,bucket,allowOld)=>{
+    if(!name)return;
+    const key=absolute(name);
+    if(pendingStores.has(key))await pendingStores.get(key);
+    if(await bucket.match(key))return;
+    if(allowOld){const hit=await caches.match(key);if(hit){await bucket.put(key,hit);return;}}
+    // The asset already downloaded before the controller changed may have
+    // populated HTTP cache. Only backfill missing entries, never redownload a hit.
+    const r=await fetch(key,{cache:"force-cache"});
+    if(r.ok)await bucket.put(key,r);
+  };
   await Promise.allSettled([
     ...["index.html","manifest.webmanifest"].map(async f=>{let r=await fetch(absolute(f),{cache:"reload"});if(r.ok)await cache.put(absolute(f),r);}),
-    (async()=>{if(!script)return;const key=absolute(script);if(await runtime.match(key))return;const hit=await caches.match(key);if(hit){await runtime.put(key,hit);return;}const r=await fetch(key,{cache:"force-cache"});if(r.ok)await runtime.put(key,r);})()
+    warm(script,runtime,true),warm(pack,cache,false)
   ]);
  })());
 });
 async function immutable(request,bucket,event){
  const c=await caches.open(bucket);const key=new URL(request.url);key.search="";
+ if(pendingStores.has(key.href))await pendingStores.get(key.href);
  const hit=await c.match(key.href);if(hit)return hit;
- const old=await caches.match(key.href);if(old&&bucket===RUNTIME){event.waitUntil(c.put(key.href,old.clone()).catch(()=>{}));return old;}
- // Deduplicate simultaneous cold requests; asset cache committed before returning.
- if(!inflight.has(key.href))inflight.set(key.href,(async()=>{let r=await fetch(request);if(r.ok)event.waitUntil(c.put(key.href,r.clone()).catch(()=>{}));return r;})().finally(()=>inflight.delete(key.href)));
+ function store(response){
+  const saved=c.put(key.href,response.clone()).catch(()=>{}).finally(()=>pendingStores.delete(key.href));
+  pendingStores.set(key.href,saved);event.waitUntil(saved);
+ }
+ const old=await caches.match(key.href);if(old&&bucket===RUNTIME){store(old);return old;}
+ // Deduplicate simultaneous cold requests; track actual pending cache writes
+ // so the post-start backfill does not compete with the same streaming download.
+ if(!inflight.has(key.href))inflight.set(key.href,(async()=>{let r=await fetch(request);if(r.ok)store(r);return r;})().finally(()=>inflight.delete(key.href)));
  return (await inflight.get(key.href)).clone();
 }
 self.addEventListener("fetch",e=>{
