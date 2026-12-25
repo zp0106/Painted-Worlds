@@ -220,8 +220,7 @@ func _layout():
 	if is_instance_valid(title_screen):title_screen.setup(size,has_save,safe)
 	if is_instance_valid(exit_screen):_draw_exit_screen()
 func _mark_text(value:String,pos:Vector2,dim:Vector2,fs:=24):
-	var p=P.panel(marks,pos,dim,Color("#77624b"),Color("#d2ab73"),3)
-	var l=P.label(p,value,Vector2.ZERO,dim,fs,P.PALE);l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	var l=P.label(marks,value,pos,dim,fs,Color("#332c25"));l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;l.vertical_alignment=VERTICAL_ALIGNMENT_CENTER;l.mouse_filter=Control.MOUSE_FILTER_IGNORE
 func _mark_items():
 	var cabinet=P.panel(marks,Vector2(405,178),Vector2(166,244),Color("#3a302a"),Color("#b99565"),3)
 	P.panel(cabinet,Vector2(11,12),Vector2(144,219),Color("#26292b"),Color("#83644c"),2)
@@ -247,7 +246,7 @@ func _render():
 	mechanism_layer.configure(s,state)
 	if state.scene=="cabinet" and state.flags.has("deposit"):_mark_items()
 	if state.scene=="street" and state.flags.has("signs"):
-		for pair in [[365,249,"11"],[580,231,"17"],[814,249,"21"]]:
+		for pair in [[369,239,"11"],[581,222,"17"],[811,236,"21"]]:
 			_mark_text(pair[2],Vector2(pair[0],pair[1]),Vector2(50,28),22)
 	if state.scene in ["studio","c1_realstudio"]:
 		if not state.flags.has("painting_ready"):
@@ -262,7 +261,9 @@ func _render():
 		var rr:Array=prop.rect
 		var icon=P.texture(marks,tray.item_icon(prop.item),Vector2(rr[0],rr[1]),Vector2(rr[2],rr[3]))
 		icon.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	for object in s.get("hotspots",[]):
+	var scene_hotspots:Array=s.get("hotspots",[]).duplicate()
+	scene_hotspots.sort_custom(func(a,b):return not str(a.id).begins_with("take_") and str(b.id).begins_with("take_"))
+	for object in scene_hotspots:
 		if object.has("visible_when") and not state.flags.has(object.visible_when):continue
 		var id:String=object.id
 		var r:Array=object.rect
@@ -346,6 +347,8 @@ func _click(id:String,pos:Vector2):
 			await tween.finished;sprite.queue_free()
 		var new_items=state.inventory.filter(func(id):return not old_inv.has(id))
 		if not new_items.is_empty():
+			if id.begins_with("take_"):
+				_render()
 			if previous=="cabinet" and id=="box_left":
 				_mark_items()
 				var atlas=AtlasTexture.new();atlas.atlas=art.texture;atlas.region=Rect2(403,177,172,243)

@@ -17,7 +17,7 @@ func run():
  for scene_id in s.data.scenes:
   for a in s.data.scenes[scene_id].hotspots:
    if a.get("item","")=="glass" or a.get("item_variant",{}).get("item","")=="glass":blue_uses+=1
- check(blue_uses==0,"ordinary blue filter no longer repeatedly opens physical scenes")
+ check(blue_uses==2,"blue filter only for two genuine optical observations")
  check(e.size()==43 and g.failure.is_empty(),"all 43 authentic GM entries after rebuild "+g.failure)
  if e.has("c1_returnpath"):
   s.restore(e.c1_returnpath)

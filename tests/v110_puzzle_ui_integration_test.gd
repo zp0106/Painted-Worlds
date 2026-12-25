@@ -32,6 +32,7 @@ func run():
    if not action.has("puzzle_id"):continue
    var id:String=action.puzzle_id
    game.state.restore((fixtures[scene] if action.has("item") else gm.solved[scene]).duplicate(true));game.state.scene=scene
+   if id=="trail_deduction":game.state.act("path_shadow");game.state.act("path_warm")
    if action.has("item"):game.state.select(action.item)
    for flag in action.get("flags",[]):game.state.flags.erase(flag)
    game.state.flags.erase("puzzle_complete:"+id);game.state.puzzle_progress.erase(id)

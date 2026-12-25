@@ -166,9 +166,9 @@
     "mill_note": {
       "name": "风车维修页",
       "symbol": "风",
-      "description": "风车旧维修记录末页：雨停后沿木桥回家，晚饭别凉了。两种鞋底印并列画在旁边。",
+      "description": "风车旧维修记录末页：雨停后沿木桥回家，晚饭别凉了。鞋底拓样：一双后跟缺角，另一双前掌朝内。",
       "back": "mill_note",
-      "back_description": "风车旧维修记录末页：雨停后沿木桥回家，晚饭别凉了。两种鞋底印并列画在旁边。",
+      "back_description": "风车旧维修记录末页：雨停后沿木桥回家，晚饭别凉了。鞋底拓样：一双后跟缺角，另一双前掌朝内。",
       "archive_visible": true,
       "chapter": "chapter_1"
     },
@@ -473,11 +473,6 @@
           ],
           "remember": true,
           "puzzle_id": "deposit_deduction",
-          "gain": [
-            "key",
-            "glass",
-            "card"
-          ],
           "prompt": "哪条登记能同时解释信封和玛拉的话？",
           "repeat": "归属已核实，寄存柜已经打开。"
         },
@@ -495,7 +490,10 @@
           "blocked": "先确认登记簿上的核验规则。",
           "flags": [],
           "repeat": "这个柜子已经打开了。",
-          "remember": true
+          "remember": true,
+          "visible_unless": [
+            "deposit"
+          ]
         },
         {
           "id": "box_right",
@@ -534,14 +532,14 @@
           ],
           "text": "你沿着寄存卡的地址，走向没有门牌的小街。",
           "requires": [
-            "deposit"
+            "deposit",
+            "deposit_key_taken",
+            "deposit_glass_taken",
+            "deposit_card_taken"
           ],
           "blocked": "还没有找到寄存物。",
           "goto": "street",
-          "nav": true,
-          "flags": [
-            "signs"
-          ]
+          "nav": true
         },
         {
           "id": "back_inn",
@@ -555,12 +553,113 @@
           "text": "玛拉又默默摆上了第二份餐具。",
           "goto": "inn",
           "nav": true
+        },
+        {
+          "id": "take_key",
+          "label": "铜钥匙",
+          "rect": [
+            419,
+            207,
+            65,
+            65
+          ],
+          "text": "已拾取铜钥匙。",
+          "gain": [
+            "key"
+          ],
+          "flags": [
+            "deposit_key_taken"
+          ],
+          "once": "deposit_key_taken",
+          "visible_unless": [
+            "deposit_key_taken"
+          ],
+          "visible_when": "deposit"
+        },
+        {
+          "id": "take_glass",
+          "label": "蓝玻璃",
+          "rect": [
+            493,
+            207,
+            65,
+            65
+          ],
+          "text": "已拾取蓝玻璃。",
+          "gain": [
+            "glass"
+          ],
+          "flags": [
+            "deposit_glass_taken"
+          ],
+          "once": "deposit_glass_taken",
+          "visible_unless": [
+            "deposit_glass_taken"
+          ],
+          "visible_when": "deposit"
+        },
+        {
+          "id": "take_card",
+          "label": "寄存卡",
+          "rect": [
+            437,
+            316,
+            105,
+            75
+          ],
+          "text": "已拾取寄存卡。",
+          "gain": [
+            "card"
+          ],
+          "flags": [
+            "deposit_card_taken"
+          ],
+          "once": "deposit_card_taken",
+          "visible_unless": [
+            "deposit_card_taken"
+          ],
+          "visible_when": "deposit"
         }
       ],
       "guide_points": [],
       "location": "鸢尾旅店寄存柜特写",
       "purpose": "从信封缺角及登记方式共同推断寄存格。",
-      "visual_anchors": "登记簿、三种印记、寄存物；下部离开入口"
+      "visual_anchors": "登记簿、三种印记、寄存物；下部离开入口",
+      "props": [
+        {
+          "item": "key",
+          "rect": [
+            419,
+            207,
+            65,
+            65
+          ],
+          "unless": "deposit_key_taken",
+          "when": "deposit"
+        },
+        {
+          "item": "glass",
+          "rect": [
+            493,
+            207,
+            65,
+            65
+          ],
+          "unless": "deposit_glass_taken",
+          "when": "deposit"
+        },
+        {
+          "item": "card",
+          "rect": [
+            437,
+            316,
+            105,
+            75
+          ],
+          "unless": "deposit_card_taken",
+          "when": "deposit"
+        }
+      ]
     },
     "street": {
       "title": "04  旧街 · 不存在的十七号",
@@ -577,21 +676,36 @@
             140,
             261
           ],
-          "text": "路灯照在旧门牌上，左为十一号，中为十七号，右为二十一号。",
-          "flags": [
-            "signs"
-          ],
+          "text": "旧门牌上的字褪去了，普通灯光照不清。蓝玻璃能滤掉杂色。",
+          "flags": [],
           "blocked": "普通的灯光照不清褪去的番号。",
-          "remember": true
+          "remember": true,
+          "item_variant": {
+            "label": "路灯",
+            "item": "glass",
+            "flags": [
+              "signs"
+            ],
+            "text": "蓝玻璃滤去杂色，门牌显出十一号、十七号、二十一号。",
+            "remember": true,
+            "once": "signs",
+            "repeat": "门牌数字已经显现。"
+          },
+          "state_variants": [
+            {
+              "when": "signs",
+              "text": "门牌已经清晰：左十一，中十七，右二十一。"
+            }
+          ]
         },
         {
           "id": "door11",
           "label": "左侧房屋",
           "rect": [
-            307,
-            200,
-            173,
-            310
+            346,
+            282,
+            98,
+            173
           ],
           "text": "这扇门并非十七号。",
           "wrong": true
@@ -600,13 +714,15 @@
           "id": "door17",
           "label": "中间房屋",
           "rect": [
-            510,
-            183,
-            190,
-            330
+            552,
+            264,
+            108,
+            178
           ],
           "text": "铜钥匙吻合。门内传来一阵风，但窗户明明是关着的。",
-          "requires": [],
+          "requires": [
+            "signs"
+          ],
           "item": "key",
           "blocked": "先看清门牌，再选择铜钥匙。",
           "goto": "studio",
@@ -623,10 +739,10 @@
           "id": "door21",
           "label": "右侧房屋",
           "rect": [
-            743,
-            200,
-            192,
-            310
+            797,
+            282,
+            108,
+            173
           ],
           "text": "这里只是一间空屋，钥匙并不对应。",
           "wrong": true
@@ -740,8 +856,7 @@
           "once": "painting_ready",
           "repeat": "锁扣已经松开。",
           "retire": [
-            "card",
-            "glass"
+            "card"
           ],
           "remember": true
         },
@@ -1008,13 +1123,12 @@
           "flags": [
             "frame_open"
           ],
-          "gain": [
-            "moon_seal",
-            "photo_left"
-          ],
           "once": "frame_open",
           "repeat": "暗格已经打开。",
-          "remember": true
+          "remember": true,
+          "visible_unless": [
+            "frame_open"
+          ]
         },
         {
           "id": "to_desk",
@@ -1030,7 +1144,9 @@
           "nav": true,
           "nav_text": "调查案桌 ›",
           "requires": [
-            "frame_open"
+            "frame_open",
+            "seal_taken",
+            "photo_left_taken"
           ],
           "blocked": "还需要调查这里的线索。"
         },
@@ -1047,6 +1163,50 @@
           "goto": "threshold",
           "nav": true,
           "nav_text": "‹ 回望窗户"
+        },
+        {
+          "id": "take_seal",
+          "label": "月牙铜印",
+          "rect": [
+            430,
+            368,
+            100,
+            65
+          ],
+          "text": "已拾取月牙铜印。",
+          "gain": [
+            "moon_seal"
+          ],
+          "flags": [
+            "seal_taken"
+          ],
+          "once": "seal_taken",
+          "visible_unless": [
+            "seal_taken"
+          ],
+          "visible_when": "frame_open"
+        },
+        {
+          "id": "take_photo_left",
+          "label": "照片残片",
+          "rect": [
+            573,
+            368,
+            125,
+            65
+          ],
+          "text": "已拾取照片残片。",
+          "gain": [
+            "photo_left"
+          ],
+          "flags": [
+            "photo_left_taken"
+          ],
+          "once": "photo_left_taken",
+          "visible_unless": [
+            "photo_left_taken"
+          ],
+          "visible_when": "frame_open"
         }
       ],
       "guide_points": [],
@@ -1090,6 +1250,30 @@
           ],
           "fill": "#222b2c",
           "border": "#a38b60"
+        }
+      ],
+      "props": [
+        {
+          "item": "moon_seal",
+          "rect": [
+            430,
+            368,
+            100,
+            65
+          ],
+          "unless": "seal_taken",
+          "when": "frame_open"
+        },
+        {
+          "item": "photo_left",
+          "rect": [
+            573,
+            368,
+            125,
+            65
+          ],
+          "unless": "photo_left_taken",
+          "when": "frame_open"
         }
       ]
     },
@@ -1189,16 +1373,12 @@
             298,
             141
           ],
-          "text": "纸边、窗格和桌面终于对齐。我把两半残片拼成一张完整旧照片。",
+          "text": "两半残片拼成完整照片，留在相册上，可以亲手拾取。",
           "item": "photo_left",
           "flags": [
             "album_half",
             "photo_joined",
             "combined:photo_join"
-          ],
-          "gain": [
-            "photo_right",
-            "old_photo"
           ],
           "once": "album_half",
           "repeat": "相册里的照片已经拼好。",
@@ -1207,6 +1387,9 @@
           "retire": [
             "photo_left",
             "photo_right"
+          ],
+          "visible_unless": [
+            "photo_joined"
           ]
         },
         {
@@ -1260,6 +1443,28 @@
           "goto": "desk",
           "nav": true,
           "nav_text": "‹ 回画室"
+        },
+        {
+          "id": "take_old_photo",
+          "label": "旧照片",
+          "rect": [
+            332,
+            283,
+            120,
+            83
+          ],
+          "text": "已拾取旧照片。",
+          "gain": [
+            "old_photo"
+          ],
+          "flags": [
+            "album_photo_taken"
+          ],
+          "once": "album_photo_taken",
+          "visible_unless": [
+            "album_photo_taken"
+          ],
+          "visible_when": "photo_joined"
         }
       ],
       "guide_points": [],
@@ -1317,6 +1522,19 @@
           "hide_npcs": [
             "show_mara"
           ]
+        }
+      ],
+      "props": [
+        {
+          "item": "old_photo",
+          "rect": [
+            332,
+            283,
+            120,
+            83
+          ],
+          "unless": "album_photo_taken",
+          "when": "photo_joined"
         }
       ]
     },
@@ -1384,10 +1602,10 @@
           "id": "flower_star",
           "label": "红绳花束",
           "rect": [
-            500,
-            280,
-            145,
-            145
+            510,
+            236,
+            124,
+            177
           ],
           "text": "三枝，红绳。然而不是要找的那束。",
           "wrong": true,
@@ -1400,12 +1618,12 @@
           "id": "flower_iris",
           "label": "麻绳花束",
           "rect": [
-            650,
-            280,
-            145,
-            145
+            652,
+            236,
+            126,
+            177
           ],
-          "text": "三枝，麻绳。核对日期后，花束上的铜钥匙松落下来。",
+          "text": "核对日期后，花束上的铜钥匙松落在花筒旁。",
           "requires": [
             "flower_receipt",
             "inspected:old_photo:back"
@@ -1413,21 +1631,21 @@
           "flags": [
             "tag_match"
           ],
-          "gain": [
-            "repair_key"
-          ],
           "once": "tag_match",
           "repeat": "钥匙已经取走。",
-          "remember": true
+          "remember": true,
+          "visible_unless": [
+            "tag_match"
+          ]
         },
         {
           "id": "flower_moon",
           "label": "少枝花束",
           "rect": [
-            800,
-            280,
-            145,
-            145
+            808,
+            236,
+            139,
+            177
           ],
           "text": "两枝，麻绳。然而不是要找的那束。",
           "wrong": true,
@@ -1450,7 +1668,8 @@
           "nav": true,
           "nav_text": "查看坏路灯 ›",
           "requires": [
-            "tag_match"
+            "tag_match",
+            "repair_key_taken"
           ],
           "blocked": "还需要调查这里的线索。"
         },
@@ -1467,6 +1686,28 @@
           "goto": "album",
           "nav": true,
           "nav_text": "‹ 回旅店"
+        },
+        {
+          "id": "take_repair_key",
+          "label": "维修盒钥匙",
+          "rect": [
+            684,
+            376,
+            66,
+            40
+          ],
+          "text": "已拾取维修盒钥匙。",
+          "gain": [
+            "repair_key"
+          ],
+          "flags": [
+            "repair_key_taken"
+          ],
+          "once": "repair_key_taken",
+          "visible_unless": [
+            "repair_key_taken"
+          ],
+          "visible_when": "tag_match"
         }
       ],
       "npc_profiles": {
@@ -1492,7 +1733,20 @@
           "speech_speed": 4.8
         }
       },
-      "guide_points": []
+      "guide_points": [],
+      "props": [
+        {
+          "item": "repair_key",
+          "rect": [
+            684,
+            376,
+            66,
+            40
+          ],
+          "unless": "repair_key_taken",
+          "when": "tag_match"
+        }
+      ]
     },
     "lamp_repair": {
       "title": "12  路灯 · 最后一盏灯",
@@ -1517,14 +1771,14 @@
           "flags": [
             "repair_box_open"
           ],
-          "gain": [
-            "lamp_lens"
-          ],
           "retire": [
             "repair_key"
           ],
           "once": "repair_box_open",
-          "repeat": "维修盒已经打开。"
+          "repeat": "维修盒已经打开。",
+          "visible_unless": [
+            "repair_box_open"
+          ]
         },
         {
           "id": "lens_mount",
@@ -1641,6 +1895,28 @@
           "blocked": "还需要调查这里的线索。",
           "unlocked_flag": "prologue_12_complete",
           "visible_when": "prologue_12_complete"
+        },
+        {
+          "id": "take_lens",
+          "label": "灯罩透镜",
+          "rect": [
+            193,
+            299,
+            155,
+            61
+          ],
+          "text": "已拾取灯罩透镜。",
+          "gain": [
+            "lamp_lens"
+          ],
+          "flags": [
+            "lamp_lens_taken"
+          ],
+          "once": "lamp_lens_taken",
+          "visible_unless": [
+            "lamp_lens_taken"
+          ],
+          "visible_when": "repair_box_open"
         }
       ],
       "guide_points": [],
@@ -1687,7 +1963,20 @@
           "icon": "v092_lamp_beam"
         }
       ],
-      "continuation": "prologue_13"
+      "continuation": "prologue_13",
+      "props": [
+        {
+          "item": "lamp_lens",
+          "rect": [
+            193,
+            299,
+            155,
+            61
+          ],
+          "unless": "lamp_lens_taken",
+          "when": "repair_box_open"
+        }
+      ]
     },
     "lane": {
       "title": "13  窄巷 · 光中的刻痕",
@@ -1707,12 +1996,29 @@
             325,
             250
           ],
-          "text": "刚修好的路灯斜照石壁，缺角月牙的凹刻清晰可见。星形和鸢尾的刻口却没有相同磨损。",
+          "text": "修好的路灯把浮雕照亮，石粉下似乎有不同颜色的磨痕。",
           "flags": [
-            "relief_seen",
-            "relief_revealed"
+            "relief_seen"
           ],
-          "remember": true
+          "remember": true,
+          "item_variant": {
+            "label": "风化浮雕",
+            "item": "glass",
+            "flags": [
+              "relief_seen",
+              "relief_revealed"
+            ],
+            "text": "蓝玻璃滤去暖光，缺角月牙的磨痕清晰显出。",
+            "remember": true,
+            "once": "relief_revealed",
+            "repeat": "月牙磨痕已经显出。"
+          },
+          "state_variants": [
+            {
+              "when": "relief_revealed",
+              "text": "缺角月牙上的磨痕清晰可见。"
+            }
+          ]
         },
         {
           "id": "relief_star",
@@ -1737,16 +2043,18 @@
             115
           ],
           "text": "石扣松动，里面是一只带缺口的黄铜环。",
-          "requires": [],
+          "requires": [
+            "relief_revealed"
+          ],
           "flags": [
             "ring_found"
           ],
-          "gain": [
-            "brass_ring"
-          ],
           "once": "ring_found",
           "repeat": "暗格已经查看。",
-          "remember": true
+          "remember": true,
+          "visible_unless": [
+            "ring_found"
+          ]
         },
         {
           "id": "relief_iris",
@@ -1775,7 +2083,8 @@
           "nav": true,
           "nav_text": "画室后门 ›",
           "requires": [
-            "ring_found"
+            "ring_found",
+            "brass_ring_taken"
           ],
           "blocked": "还需要调查这里的线索。"
         },
@@ -1794,6 +2103,31 @@
           "nav_text": "‹ 回路灯",
           "requires": [],
           "blocked": "还需要调查这里的线索。"
+        },
+        {
+          "id": "take_brass_ring",
+          "label": "缺角铜环",
+          "rect": [
+            636,
+            241,
+            83,
+            75
+          ],
+          "text": "已拾取缺角铜环。",
+          "gain": [
+            "brass_ring"
+          ],
+          "flags": [
+            "brass_ring_taken"
+          ],
+          "once": "brass_ring_taken",
+          "visible_unless": [
+            "brass_ring_taken"
+          ],
+          "visible_when": "ring_found",
+          "retire": [
+            "glass"
+          ]
         }
       ],
       "guide_points": [],
@@ -1817,6 +2151,19 @@
             560
           ],
           "icon": "v092_ring_empty"
+        }
+      ],
+      "props": [
+        {
+          "item": "brass_ring",
+          "rect": [
+            636,
+            241,
+            83,
+            75
+          ],
+          "unless": "brass_ring_taken",
+          "when": "ring_found"
         }
       ]
     },
@@ -1853,17 +2200,17 @@
             389,
             88
           ],
-          "text": "抽屉里还躺着一片反光片。",
+          "text": "浅抽屉打开，反光片就在里面。",
           "requires": [],
           "flags": [
-            "plate_found"
+            "drawer_open"
           ],
-          "gain": [
-            "mirror_plate"
-          ],
-          "once": "plate_found",
+          "once": "drawer_open",
           "repeat": "抽屉已经空了。",
-          "remember": true
+          "remember": true,
+          "visible_unless": [
+            "drawer_open"
+          ]
         },
         {
           "id": "to_optics",
@@ -1899,12 +2246,34 @@
           "nav_text": "‹ 回窄巷",
           "requires": [],
           "blocked": "还需要调查这里的线索。"
+        },
+        {
+          "id": "take_mirror_plate",
+          "label": "反光片",
+          "rect": [
+            640,
+            355,
+            135,
+            54
+          ],
+          "text": "已拾取反光片。",
+          "gain": [
+            "mirror_plate"
+          ],
+          "flags": [
+            "plate_found"
+          ],
+          "once": "plate_found",
+          "visible_unless": [
+            "plate_found"
+          ],
+          "visible_when": "drawer_open"
         }
       ],
       "guide_points": [],
       "state_overlays": [
         {
-          "flag": "plate_found",
+          "flag": "drawer_open",
           "rect": [
             0,
             0,
@@ -1912,6 +2281,19 @@
             560
           ],
           "icon": "v092_drawer_empty"
+        }
+      ],
+      "props": [
+        {
+          "item": "mirror_plate",
+          "rect": [
+            640,
+            355,
+            135,
+            54
+          ],
+          "unless": "plate_found",
+          "when": "drawer_open"
         }
       ]
     },
@@ -2851,18 +3233,21 @@
           ],
           "text": "深浅两组足印与入口、桥边一致；不是围栏投下的影子。它们属于沿同一条路回家的人。",
           "requires": [
-            "c1_inside_note"
+            "c1_inside_note",
+            "c1_path_shadow"
           ],
           "flags": [
             "c1_path_proven"
           ],
           "remember": true,
-          "blocked": "风车里的维修页记有沿桥回家的路线。先去辨认那页记录。",
+          "blocked": "先找到风车维修页，再拿着它比对鞋印。",
           "puzzle_id": "trail_deduction",
           "repeat": "已经辨清两组足迹所去的方向。",
           "retire": [
             "mill_note"
-          ]
+          ],
+          "item": "mill_note",
+          "item_hint": "泥痕的形状很特殊。拿出风车维修页，比对两种鞋底的痕迹。"
         },
         {
           "id": "back_bridge",
@@ -3265,7 +3650,7 @@
             180,
             63
           ],
-          "text": "维修记录图示：钩尖穿入刹杆铁眼，绳结拉住钩柄。末页写着雨停后沿桥回家，我取下松落的这一页作记录。",
+          "text": "维修图：钩尖穿入刹杆铁眼，绳结拉住钩柄。末页写着雨停后沿木桥回家，附有两双鞋底拓样：缺角后跟、内斜前掌。我取下这一页。",
           "flags": [
             "c1_inside_note"
           ],
@@ -3726,14 +4111,11 @@
             105,
             60
           ],
-          "text": "账页旁压着一张干净的吸水纸。我取了一张留作整理旧纸用。",
+          "text": "账页散落在桌边，旁边压着一张干净的吸水纸。",
           "flags": [
             "c1_pantry_evidence"
           ],
-          "remember": true,
-          "gain": [
-            "blotter"
-          ]
+          "remember": true
         },
         {
           "id": "postmark",
@@ -3752,10 +4134,7 @@
             "c1_postmark_proven"
           ],
           "remember": true,
-          "feedback": "完整邮戳已记入线索",
-          "gain": [
-            "blotter"
-          ]
+          "feedback": "完整邮戳已记入线索"
         },
         {
           "id": "back_window",
@@ -3787,9 +4166,32 @@
           "nav": true,
           "nav_text": "去书桌核对记录 ›",
           "requires": [
-            "c1_postmark_proven"
+            "c1_postmark_proven",
+            "blotter_taken"
           ],
           "blocked": "还有关键的事情没有查清。"
+        },
+        {
+          "id": "take_blotter",
+          "label": "干吸水纸",
+          "rect": [
+            267,
+            358,
+            92,
+            58
+          ],
+          "text": "已拾取干吸水纸。",
+          "gain": [
+            "blotter"
+          ],
+          "flags": [
+            "blotter_taken"
+          ],
+          "once": "blotter_taken",
+          "visible_unless": [
+            "blotter_taken"
+          ],
+          "visible_when": "c1_pantry_evidence"
         }
       ],
       "guide_points": [],
@@ -3797,6 +4199,19 @@
         {
           "when": "c1_postmark_proven",
           "art": "c1_pantry_reconstructed.jpg"
+        }
+      ],
+      "props": [
+        {
+          "item": "blotter",
+          "rect": [
+            267,
+            358,
+            92,
+            58
+          ],
+          "unless": "blotter_taken",
+          "when": "c1_pantry_evidence"
         }
       ]
     },
@@ -4021,7 +4436,7 @@
             199,
             77
           ],
-          "text": "滑轨对齐，旧窗扣释放出来。我把修好的窗扣收好。",
+          "text": "滑轨对齐，旧窗扣释放在夹具旁。",
           "puzzle_id": "workbench",
           "requires": [
             "c1_work_record_seen"
@@ -4033,8 +4448,8 @@
           "remember": true,
           "feedback": "窗扣已经从夹具释放",
           "repeat": "夹具已经松开，窗扣已取出。",
-          "gain": [
-            "window_latch"
+          "visible_unless": [
+            "c1_latch_repaired"
           ]
         },
         {
@@ -4067,7 +4482,8 @@
           "nav": true,
           "nav_text": "回卧室安放窗扣 ›",
           "requires": [
-            "c1_latch_repaired"
+            "c1_latch_repaired",
+            "window_latch_taken"
           ],
           "blocked": "还有关键的事情没有查清。"
         },
@@ -4092,6 +4508,28 @@
           ],
           "once": "c1_driver_taken",
           "remember": true
+        },
+        {
+          "id": "take_window_latch",
+          "label": "修好的窗扣",
+          "rect": [
+            445,
+            309,
+            127,
+            63
+          ],
+          "text": "已拾取修好的窗扣。",
+          "gain": [
+            "window_latch"
+          ],
+          "flags": [
+            "window_latch_taken"
+          ],
+          "once": "window_latch_taken",
+          "visible_unless": [
+            "window_latch_taken"
+          ],
+          "visible_when": "c1_latch_repaired"
         }
       ],
       "guide_points": [],
@@ -4099,7 +4537,7 @@
         {
           "when": "c1_latch_repaired",
           "art": "c1_workshop_released.jpg",
-          "intro": "滑轨已经对齐，窗扣已从夹具取出，木工台安静了下来。"
+          "intro": "滑轨已对齐，旧窗扣可以从木工台拾取。"
         }
       ],
       "props": [
@@ -4112,6 +4550,17 @@
             33
           ],
           "unless": "c1_driver_taken"
+        },
+        {
+          "item": "window_latch",
+          "rect": [
+            445,
+            309,
+            127,
+            63
+          ],
+          "unless": "window_latch_taken",
+          "when": "c1_latch_repaired"
         }
       ]
     },
@@ -4467,11 +4916,17 @@
             "feedback": "公函残字已可辨",
             "once": "c1_words_found",
             "repeat": "旧字仍清晰可见。"
-          }
+          },
+          "state_variants": [
+            {
+              "when": "c1_lamp_lit",
+              "text": "煤油灯已经亮了。将吸干的公函放在光下，便能辨认残留墨痕。"
+            }
+          ]
         },
         {
           "id": "hidden_lamp",
-          "label": "桌上的熄灯",
+          "label": "桌上的煤油灯",
           "rect": [
             345,
             217,
@@ -4502,7 +4957,36 @@
             "feedback": "煤油灯已点亮",
             "once": "c1_lamp_lit",
             "repeat": "煤油灯已经亮着。"
-          }
+          },
+          "item_variants": [
+            {
+              "label": "受潮的纸痕",
+              "observe_flag": "c1_curtain_open",
+              "item": "dry_notice",
+              "flags": [
+                "c1_words_found"
+              ],
+              "requires": [
+                "c1_curtain_open",
+                "c1_lamp_lit"
+              ],
+              "text": "温暖的灯光斜照吸干的公函，几段残字显露：送别、已确认、勿待。姓名仍然模糊。",
+              "remember": true,
+              "feedback": "公函残字已可辨",
+              "once": "c1_words_found",
+              "repeat": "旧字仍清晰可见。"
+            }
+          ],
+          "state_variants": [
+            {
+              "when": "c1_lamp_lit",
+              "text": "灯芯稳稳燃烧，温暖的斜光足以辨认纸上的墨痕。"
+            },
+            {
+              "when": "c1_words_found",
+              "text": "公函的残字已清晰显露。"
+            }
+          ]
         },
         {
           "id": "back_rainhall",
@@ -4635,11 +5119,11 @@
           "puzzle_id": "truth",
           "feedback": "证据相互印证；讣告已展开",
           "repeat": "讣告已经展开，院方确认丈夫去世。",
-          "gain": [
-            "hospital_notice"
-          ],
           "retire": [
             "dry_notice"
+          ],
+          "visible_unless": [
+            "c1_truth_proven"
           ]
         },
         {
@@ -4669,12 +5153,35 @@
           ],
           "text": "",
           "requires": [
-            "c1_truth_proven"
+            "c1_truth_proven",
+            "hospital_notice_taken"
           ],
           "goto": "c1_farewell",
           "nav": true,
           "nav_text": "回到炉火旁 ›",
           "blocked": "还有关键的事情没有查清。"
+        },
+        {
+          "id": "take_hospital_notice",
+          "label": "旧病院讣告",
+          "rect": [
+            504,
+            290,
+            160,
+            70
+          ],
+          "text": "已拾取旧病院讣告。",
+          "gain": [
+            "hospital_notice"
+          ],
+          "flags": [
+            "hospital_notice_taken"
+          ],
+          "once": "hospital_notice_taken",
+          "visible_unless": [
+            "hospital_notice_taken"
+          ],
+          "visible_when": "c1_truth_proven"
         }
       ],
       "guide_points": [],
@@ -4683,6 +5190,19 @@
           "when": "c1_truth_proven",
           "art": "c1_truth_solved.jpg",
           "intro": "讣告已经展开。我终于知道她等的是谁，也知道他不可能再回来。"
+        }
+      ],
+      "props": [
+        {
+          "item": "hospital_notice",
+          "rect": [
+            504,
+            290,
+            160,
+            70
+          ],
+          "unless": "hospital_notice_taken",
+          "when": "c1_truth_proven"
         }
       ]
     },
@@ -5281,7 +5801,9 @@
         "card",
         "glass"
       ],
-      "requires": [],
+      "requires": [
+        "inspected:card:back"
+      ],
       "flags": [
         "pigment_seen"
       ],
@@ -5481,5 +6003,5 @@
     "c1_returnpath>c1_farewell": "我沿刚才走过的路返回，已留下的线索仍然存在。",
     "c1_exitframe>c1_returnpath": "我沿刚才走过的路返回，已留下的线索仍然存在。"
   },
-  "rules_version": "1.3"
+  "rules_version": "1.3.1"
 }

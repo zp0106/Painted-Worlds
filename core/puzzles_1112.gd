@@ -51,11 +51,14 @@ static func valid_progress(id:String,p:Dictionary)->bool:
 static func check(id:String,p:Dictionary)->bool:
  if not valid_progress(id,p):return false
  if id==POSTMARK:
-  # The unique complete sheet has rounded outer edges, one unique central seam
-  # intersection, an uninterrupted stamp ring and ruled lines, and ink upright.
-  for i:int in 4:
-   if int(p.pieces[i])!=i or int(p.turns[i])!=0:return false
-  return true
+  # The whole sheet may be turned; seams and ink must rotate together.
+  var permutations=[[0,1,2,3],[2,0,3,1],[3,2,1,0],[1,3,0,2]]
+  for rotation:int in 4:
+   var matches=true
+   for i:int in 4:
+    if int(p.pieces[i])!=permutations[rotation][i] or int(p.turns[i])!=rotation:matches=false
+   if matches:return true
+  return false
  var dates:Array=p.dates
  var times:Array=p.times
  for v:Variant in dates:

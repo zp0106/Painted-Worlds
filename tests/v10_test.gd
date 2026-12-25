@@ -26,6 +26,7 @@ func run():
  s.act("bridge_board");s.act("bridge_wedge");check("wedge acquired once",s.has_item("wood_wedge"));s.act("bridge_wedge");check("one wedge",s.inventory.count("wood_wedge")==1)
  s.select("wood_wedge");s.act("bridge_board");check("bridge fixed and temporary wedge retired",s.flags.has("c1_bridge_fixed") and not s.has_item("wood_wedge"))
  s.act("bridge_tracks");check("path reached",s.act("to_path").ok and s.scene=="c1_path")
+ s.act("path_shadow");s.act("path_warm");s.select("mill_note")
  check("track choice opens an evidence puzzle",s.act("real_track").get("kind")=="puzzle")
  var t=load("res://core/puzzle_registry.gd").model("trail_deduction")
  check("unsupported track choice rejected",not s.complete_puzzle("trail_deduction",t.initial("trail_deduction")).ok and not s.act("to_house").ok)

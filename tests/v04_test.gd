@@ -7,7 +7,7 @@ func _initialize():
 	var s=load("res://core/story_state.gd").new()
 	s.setup("res://content/mvp.json")
 	check("not owned cannot inspect",not s.inspect_item("card","back").ok)
-	s.select("letter");s.act("lamp");s.act("map_iris");s.act("mara");s.act("cabinet");s.act("ledger");s.complete_puzzle("deposit_deduction",load("res://core/puzzle_registry.gd").model("deposit_deduction").solution("deposit_deduction"));s.act("box_left")
+	s.select("letter");s.act("lamp");s.act("map_iris");s.act("mara");s.act("cabinet");s.act("ledger");s.complete_puzzle("deposit_deduction",load("res://core/puzzle_registry.gd").model("deposit_deduction").solution("deposit_deduction"));s.act("take_key");s.act("take_glass");s.act("take_card")
 	check("wrong paired item cannot combine",not s.combine_pair("card","letter").ok)
 	check("wrong tool rejected",not s.combine_pair("card","key").ok)
 	check("card back inspect",s.inspect_item("card","back").ok)

@@ -29,7 +29,7 @@ func run():
  check(s.act("truth").get("kind")=="puzzle" and not s.flags.has("c1_truth_proven"),"launch doesn't grant conclusion")
  check(not s.complete_puzzle("truth",m.initial("truth")).ok,"wrong evidence rejected")
  var wrong=m.solution("truth");wrong.assignments[0]=["seal","photo"];check(not s.complete_puzzle("truth",wrong).ok,"plausible but insufficient evidence rejected")
- check(s.complete_puzzle("truth",m.solution("truth")).ok and s.current().art=="c1_truth_solved.jpg" and s.has_item("hospital_notice"),"evidence proves truth and awards notice")
+ check(s.complete_puzzle("truth",m.solution("truth")).ok and s.current().art=="c1_truth_solved.jpg" and not s.has_item("hospital_notice") and s.act("take_hospital_notice").ok and s.has_item("hospital_notice"),"proof reveals notice for pickup")
  check(s.act("to_farewell").ok and s.scene=="c1_farewell","return to same living room")
  check(not s.act("to_returnpath").ok,"must speak to widow before leaving")
  s.act("farewell_mara");check(s.act("to_returnpath").ok,"widow requests reality visit")

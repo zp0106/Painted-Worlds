@@ -15,7 +15,7 @@ func _initialize():
    if m.check("photo_fragment",{"piece":i,"turn":j}):solutions+=1
  if solutions!=1:print("FAIL fragment has no unique fit");errors+=1
  if s.complete_puzzle("photo_fragment",m.initial("photo_fragment")).ok:print("FAIL wrong fragment granted");errors+=1
- if not s.complete_puzzle("photo_fragment",m.solution("photo_fragment")).ok or not s.has_item("old_photo") or s.has_item("photo_left"):print("FAIL correct fragment not awarded");errors+=1
+ if not s.complete_puzzle("photo_fragment",m.solution("photo_fragment")).ok or s.has_item("old_photo") or not s.act("take_old_photo").ok or not s.has_item("old_photo") or s.has_item("photo_left"):print("FAIL correct fragment not awarded");errors+=1
  if s.combine_pair("photo_left","photo_right").ok:print("FAIL finished photo can be assembled twice");errors+=1
  print("PASS actual torn edge and orientation" if errors==0 else "FAIL photo puzzle")
  quit(errors)

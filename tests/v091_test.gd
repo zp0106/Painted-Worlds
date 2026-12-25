@@ -15,7 +15,7 @@ func _initialize():
  check("no blind flower success",not s.act("flower_iris").ok)
  s.inspect_item("old_photo","back")
  check("wrong bouquet rejected",not s.act("flower_star").ok)
- check("evidence solves flower puzzle",s.act("flower_iris").ok and s.has_item("repair_key"))
+ check("evidence solves flower puzzle",s.act("flower_iris").ok and s.act("take_repair_key").ok and s.has_item("repair_key"))
  check("no explicit arrow clue",not s.data.scenes.lamp_repair.hotspots[2].text.contains("朝下"))
  check("old state still loads",s.restore(s.snapshot()))
  quit(1 if fail else 0)

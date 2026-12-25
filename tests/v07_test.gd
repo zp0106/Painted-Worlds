@@ -7,7 +7,7 @@ func _initialize():
 	var s=load("res://core/story_state.gd").new();s.setup("res://content/mvp.json")
 	check("generic combination API",s.has_method("combine_pair"))
 	if not s.has_method("combine_pair"):quit(1);return
-	s.select("letter");s.act("lamp");s.act("map_iris");s.act("mara");s.act("cabinet");s.act("ledger");s.complete_puzzle("deposit_deduction",load("res://core/puzzle_registry.gd").model("deposit_deduction").solution("deposit_deduction"));s.act("box_left")
+	s.select("letter");s.act("lamp");s.act("map_iris");s.act("mara");s.act("cabinet");s.act("ledger");s.complete_puzzle("deposit_deduction",load("res://core/puzzle_registry.gd").model("deposit_deduction").solution("deposit_deduction"));s.act("take_key");s.act("take_glass");s.act("take_card")
 	var old_inventory=s.inventory.duplicate()
 	var wrong=s.combine_pair("letter","key")
 	check("wrong pair neutral",not wrong.ok and wrong.text=="没有发生变化。" and s.inventory==old_inventory and not s.flags.has("pigment_seen"))

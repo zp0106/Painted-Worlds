@@ -141,13 +141,20 @@ func act(id: String) -> Dictionary:
 		_go(str(action.goto))
 		selected = ""
 		return _result(true, action.get("text","通路已经打开。"))
-	# One physical object supports both observation and item use.
-	if action.has("item_variant") and selected==action.item_variant.get("item",""):
-		var observed_flag:String=str(action.item_variant.get("observe_flag",""))
-		if observed_flag.is_empty() or flags.has(observed_flag):
-			action=action.item_variant.duplicate(true)
-		else:
-			selected=""
+	# A physical target can accept several appropriate items; ordinary observation
+	# follows the current state rather than replaying stale text.
+	var item_variants:Array=action.get("item_variants",[]).duplicate()
+	if action.has("item_variant"):item_variants.append(action.item_variant)
+	var used_variant=false
+	for variant in item_variants:
+		if selected!=variant.get("item","") or selected.is_empty():continue
+		var observed_flag:String=str(variant.get("observe_flag",""))
+		if not observed_flag.is_empty() and not flags.has(observed_flag):continue
+		action=variant.duplicate(true);used_variant=true;break
+	if not used_variant:
+		for variant in action.get("state_variants",[]):
+			if flags.has(variant.get("when","")):
+				return _result(true,variant.get("text",""))
 	if action.has("dialogue"):
 		var response=_dialogue(action)
 		if response.ok and action.get("remember",false):_remember("npc:"+str(response.text).sha256_text(),action.label,response.text)
@@ -158,6 +165,7 @@ func act(id: String) -> Dictionary:
 		if not flags.has(requirement):
 			return _result(false,action.get("blocked","还缺少关键线索。"),"missing_clue")
 	if action.has("item") and selected != action.item:
+		if action.has("item_hint"):return _result(false,action.item_hint,"missing_item")
 		return _result(false,"还没有选中道具。" if selected.is_empty() else "这件道具与目标不匹配。","missing_item" if selected.is_empty() else "wrong_item")
 	if action.get("wrong",false):
 		return _result(false,action.get("text","似乎不对。"),"wrong_target")
@@ -373,7 +381,7 @@ func restore(saved: Dictionary) -> bool:
 				puzzle_progress[puzzle_id]=_normalize_puzzle_numbers(saved.puzzle_progress[puzzle_id])
 	# V1.3 changes the physical items used in later scenes. Credit only a
 	# stage the old save actually completed, not arbitrary new puzzle answers.
-	if str(saved.get("rules_version",""))!="1.3" and data.get("rules_version","")=="1.3":
+	if str(saved.get("rules_version","")) not in ["1.3","1.3.1"] and data.get("rules_version","") in ["1.3","1.3.1"]:
 		if flags.has("deposit"):
 			_migration_flag("puzzle_complete:deposit_deduction")
 			_migration_flag("ledger_seen")
@@ -400,6 +408,16 @@ func restore(saved: Dictionary) -> bool:
 		if flags.has("c1_truth_proven"):
 			_retire("dry_notice")
 			_migration_item("hospital_notice")
+	if str(saved.get("rules_version",""))!="1.3.1" and data.get("rules_version","")=="1.3.1":
+		var pickups={"deposit_key_taken":"key","deposit_glass_taken":"glass","deposit_card_taken":"card","seal_taken":"moon_seal","photo_left_taken":"photo_left","album_photo_taken":"old_photo","repair_key_taken":"repair_key","lamp_lens_taken":"lamp_lens","brass_ring_taken":"brass_ring","blotter_taken":"blotter","window_latch_taken":"window_latch","hospital_notice_taken":"hospital_notice"}
+		for flag in pickups:
+			if inventory.has(pickups[flag]) or archived.has(pickups[flag]):_migration_flag(flag)
+		if flags.has("deposit"):
+			for flag in ["deposit_key_taken","deposit_glass_taken","deposit_card_taken"]:_migration_flag(flag)
+		if flags.has("plate_found"):_migration_flag("drawer_open")
+		if flags.has("photo_joined") and (inventory.has("old_photo") or archived.has("old_photo")):_migration_flag("album_photo_taken")
+		if (flags.has("deposit") or inventory.has("glass") or archived.has("glass")) and not flags.has("ring_found") and not flags.has("relief_revealed"):
+			archived.erase("glass");_migration_item("glass")
 	sequence = saved.sequence.duplicate()
 	selected = ""
 	notice = current().get("intro","")

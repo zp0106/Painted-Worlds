@@ -7,7 +7,7 @@ func _initialize():
 	var s=load("res://core/story_state.gd").new()
 	s.setup("res://content/mvp.json")
 	s.select("letter");s.act("lamp");s.act("map_iris");s.act("mara");s.act("cabinet");s.act("ledger");s.complete_puzzle("deposit_deduction",load("res://core/puzzle_registry.gd").model("deposit_deduction").solution("deposit_deduction"))
-	s.act("box_left")
+	s.act("take_key");s.act("take_glass");s.act("take_card")
 	check("letter remains evidence",s.has_item("letter"))
 	s.act("street");s.select("glass");s.act("lamp_post")
 	check("glass reusable",s.has_item("glass"))

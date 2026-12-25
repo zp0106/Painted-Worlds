@@ -35,6 +35,7 @@ func run():
    # Recreate the legitimate observed prerequisites from solved run, but remove
    # the solved flags/token and puzzle data. Check launch itself cannot award flags.
    s.restore((entrances[scene] if action.has("item") else gm.solved[scene]).duplicate(true));s.scene=scene
+   if id=="trail_deduction":s.act("path_shadow");s.act("path_warm")
    if action.has("item"):s.select(action.item)
    for flag in action.get("flags",[]):s.flags.erase(flag)
    s.flags.erase("puzzle_complete:"+id);s.puzzle_progress.erase(id)

@@ -15,7 +15,8 @@ func run():
  s.reset();s.scene="c1_bridge";s.inventory=["wood_wedge"];s.act("bridge_board");s.select("wood_wedge")
  check("wood wedge fits without inspection",s.act("bridge_board").ok and s.flags.has("c1_bridge_fixed") and not s.has_item("wood_wedge"))
  s.reset();s.inventory=["card","glass"]
- check("pigment filter works directly",s.combine_pair("card","glass").ok)
+ check("pigment requires meaningful card back",not s.combine_pair("card","glass").ok)
+ s.inspect_item("card","back");check("pigment filter works after clue",s.combine_pair("card","glass").ok)
  check("pigment cannot be repeated",not s.combine_pair("card","glass").ok)
  s.reset();s.scene="c1_fork";s.flags=["c1_entry_tracks"]
  check("no false branch actions",not s.current().hotspots.any(func(h):return h.id in ["fork_left","fork_right","fork_left_route","fork_right_route"]))

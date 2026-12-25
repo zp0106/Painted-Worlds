@@ -29,7 +29,7 @@ func _run():
   for code:int in 256:
    var angles:Array=[code&3,(code>>2)&3,(code>>4)&3,(code>>6)&3]
    if m.check("postmark",{"pieces":a,"turns":angles}):post_count+=1
- check("uniqueness all 6144 postmark layouts",post_count==1)
+ check("four equivalent complete orientations among 6144 layouts",post_count==4)
  check("initial ledger is incomplete",not m.check("ledger",m.initial("ledger")))
  check("date and time inferred",m.check("ledger",{"dates":[23,24,25],"times":[19,21,7]}))
  check("same dates but wrong dinner time reject",not m.check("ledger",{"dates":[23,24,25],"times":[17,19,7]}))
