@@ -47,7 +47,7 @@ def run(name,w,h,mobile):
   notice_only=bool(os.environ.get('PW_NOTICE_ONLY'))
   if notice_only:
    f['scene']='c1_kitchen';f['flags']+=['c1_porch_entered','c1_porch_coats','c1_table_seen','inspected:old_photo:front'];page.evaluate(WRITE,{'name':initial['name'],'store':initial['store'],'key':initial['key'],'data':f})
-  active=NEW;start('?v=10');assert 'painted-v10.pck' in page.content();title_continue()
+  active=NEW;start('?v=10');assert os.environ.get('PW_EXPECT_PACK','painted-v10.pck') in page.content();title_continue()
   if notice_only:
    expect_scene('c1_kitchen');choose(2);tap(486,345,2200);flag('c1_photo_matched');snap('notice-fit');assert not errors,errors;print(name,'PASS final notice layout and unchanged photo interaction',flush=True);browser.close();return
   expect_scene('crossing');assert state()['inventory']==['letter','glass','old_photo']

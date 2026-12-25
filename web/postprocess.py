@@ -21,6 +21,8 @@ head='''<meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 html,body{background:#182535!important;overscroll-behavior:none;--pw-l:env(safe-area-inset-left,0px);--pw-r:env(safe-area-inset-right,0px);--pw-t:env(safe-area-inset-top,0px);--pw-b:env(safe-area-inset-bottom,0px)}
 #canvas{display:block;touch-action:none}
+#pw-viewport-recovery{position:fixed;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:1001;max-width:min(84vw,520px);padding:8px 14px;box-sizing:border-box;border:1px solid #b99b6b;border-radius:8px;background:#20313df2;color:#efdab3;font:15px/1.45 system-ui,sans-serif;text-align:center;pointer-events:none;box-shadow:0 3px 16px #0007}
+#pw-viewport-recovery[hidden]{display:none}
 #status{visibility:visible!important;background:radial-gradient(ellipse at center,#2a465c,#101b29)!important}
 #status-splash{display:none!important}
 #status-progress{accent-color:#d5b677}
@@ -59,8 +61,51 @@ window.addEventListener('DOMContentLoaded',()=>{
  document.querySelector('#pw-guide-skip').addEventListener('click',()=>{try{localStorage.setItem('painted-worlds-install-guide-seen','1')}catch(e){}guide.hidden=true;});
 });
 window.pwFullscreen=function(){const el=document.documentElement;const fn=el.requestFullscreen||el.webkitRequestFullscreen;if(fn){try{Promise.resolve(fn.call(el)).catch(()=>{});}catch(e){}}};
-window.addEventListener('pageshow',function(){window.dispatchEvent(new Event('resize'));});
-if(window.visualViewport){window.visualViewport.addEventListener('resize',function(){window.dispatchEvent(new Event('resize'));});}
+// iOS standalone may report a landscape viewport shorter than the physical
+// screen (WebKit #313800). Only use the real viewport for the Godot canvas:
+// pretending the missing OS-owned strip is drawable would clip art and input.
+// Remeasure after lifecycle changes; if the platform still withholds space,
+// explain the proven portrait -> landscape recovery, without a reload.
+(()=>{
+ let checkTimer=0,hideTimer=0,retryTimers=[],warned=false;
+ const hint=()=>document.getElementById('pw-viewport-recovery');
+ function check(){
+  const el=hint();if(!el)return;
+  const vv=window.visualViewport;
+  const w=window.innerWidth,h=window.innerHeight;
+  const screenW=Math.max(screen.width,screen.height),screenH=Math.min(screen.width,screen.height);
+  const threshold=Math.max(32,screenH*.075);
+  const shortfall=pwIsIOS()&&pwStandalone()&&screenH>0&&w>h&&
+   Math.abs(w-screenW)<=Math.max(16,screenW*.04)&&
+   (!vv||Math.abs(vv.scale-1)<.03)&&
+   screenH-h>=threshold&&(!vv||screenH-vv.height>=threshold);
+  if(!shortfall){warned=false;clearTimeout(hideTimer);el.hidden=true;return;}
+  if(warned)return;
+  warned=true;el.hidden=false;
+  hideTimer=setTimeout(()=>{el.hidden=true;},10000);
+ }
+ function scheduleCheck(){clearTimeout(checkTimer);checkTimer=setTimeout(check,350);}
+ // Godot's standard resize policy follows window.innerWidth/innerHeight.
+ // Refresh its notification after WebKit settles; don't override canvas
+ // dimensions or touch coordinates, and never restart the running game.
+ function refresh(){
+  retryTimers.forEach(clearTimeout);
+  retryTimers=[0,150,450,900].map(ms=>setTimeout(()=>{
+   if(document.visibilityState==='hidden')return;
+   window.dispatchEvent(new Event('resize'));scheduleCheck();
+  },ms));
+ }
+ window.addEventListener('resize',scheduleCheck);
+ window.addEventListener('DOMContentLoaded',refresh);
+ window.addEventListener('pageshow',refresh);
+ window.addEventListener('orientationchange',refresh);
+ if(screen.orientation&&screen.orientation.addEventListener)
+  screen.orientation.addEventListener('change',refresh);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refresh();});
+ if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{
+  window.dispatchEvent(new Event('resize'));scheduleCheck();
+ });
+})();
 // A versioned worker URL forces a real upgrade even if the prior worker
 // was registered recently on the same origin. Never clear saved games or
 // shared engine caches, and don't block the playing title on registration.
@@ -83,7 +128,7 @@ window.pwCacheReady=(async()=>{if(!('serviceWorker' in navigator))return;
 })();
 </script>'''
 html=html.replace('</head>',head.replace('PW_SW_VERSION',json.dumps(version))+'\n</head>')
-html=html.replace('<body>','<body><div id="pw-install-guide" hidden><section role="dialog" aria-labelledby="pw-guide-title"><h1 id="pw-guide-title">让画面填满屏幕</h1><p>想体验更沉浸的横屏？在 iPhone 上可将游戏作为独立网页 App 打开。</p><ol><li>在 Safari 打开当前网址。</li><li>点分享，选择添加到主屏幕。</li><li>如有「作为网页 App 打开」选项，请打开；随后从桌面图标进入。</li></ol><p>这不是安装要求，也可以直接试玩。</p><button id="pw-guide-skip" type="button">直接试玩</button></section></div>')
+html=html.replace('<body>','<body><div id="pw-viewport-recovery" role="status" aria-live="polite" hidden>系统横屏尺寸尚未恢复。请转为竖屏，再转回横屏；无需退出或清除存档。</div><div id="pw-install-guide" hidden><section role="dialog" aria-labelledby="pw-guide-title"><h1 id="pw-guide-title">让画面填满屏幕</h1><p>想体验更沉浸的横屏？在 iPhone 上可将游戏作为独立网页 App 打开。</p><ol><li>在 Safari 打开当前网址。</li><li>点分享，选择添加到主屏幕。</li><li>如有「作为网页 App 打开」选项，请打开；随后从桌面图标进入。</li></ol><p>这不是安装要求，也可以直接试玩。</p><button id="pw-guide-skip" type="button">直接试玩</button></section></div>')
 html=html.replace('<div id="status">','<div id="status"><div id="pw-loading">绘境解谜<small>正在准备游戏程序…</small></div><button id="pw-startup-retry" type="button" hidden>重新加载（保留存档）</button>')
 boot="""<script>
 window.pwStartup=(()=>{
