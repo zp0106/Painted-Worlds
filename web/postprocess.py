@@ -1,5 +1,5 @@
 """Finalize the Godot web export without re-downloading an unchanged engine.
-Versioned packs, stable official engine, optional deferred music, early SW bootstrap."""
+Versioned packs, stable official engine, bundled music, resilient startup."""
 from pathlib import Path
 import sys,json,shutil,re,hashlib
 root=Path(sys.argv[1]);stem=sys.argv[2];version=sys.argv[3]
@@ -21,11 +21,15 @@ head='''<meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 html,body{background:#182535!important;overscroll-behavior:none;--pw-l:env(safe-area-inset-left,0px);--pw-r:env(safe-area-inset-right,0px);--pw-t:env(safe-area-inset-top,0px);--pw-b:env(safe-area-inset-bottom,0px)}
 #canvas{display:block;touch-action:none}
-#status{background:radial-gradient(ellipse at center,#2a465c,#101b29)!important}
+#status{visibility:visible!important;background:radial-gradient(ellipse at center,#2a465c,#101b29)!important}
 #status-splash{display:none!important}
 #status-progress{accent-color:#d5b677}
-#pw-loading{position:absolute;top:38%;left:0;right:0;text-align:center;color:#edd6a8;font-family:serif;font-size:clamp(20px,4vw,40px);letter-spacing:.14em}
+#pw-loading{position:absolute;top:24%;left:0;right:0;text-align:center;color:#edd6a8;font-family:serif;font-size:clamp(20px,4vw,40px);letter-spacing:.14em}
 #pw-loading small{display:block;font-size:14px;letter-spacing:.05em;color:#c7bca9;margin-top:12px}
+#pw-startup-retry{position:absolute;bottom:19%;padding:9px 22px;border-radius:7px;border:1px solid #b99b6b;background:#2f4450;color:#f0d8a5;font:600 16px serif;touch-action:manipulation}
+#pw-startup-retry[hidden]{display:none}
+#pw-loading small{max-width:90%;margin-left:auto;margin-right:auto;letter-spacing:.02em}
+#status-notice{max-width:80%;max-height:25vh;overflow:auto;font-size:13px;}
 #pw-install-guide{position:fixed;top:0;left:0;right:0;bottom:0;inset:0;z-index:1000;display:grid;place-items:center;background:#101b29df;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));font-family:serif;color:#e9d6b0}
 #pw-install-guide[hidden]{display:none}
 #pw-install-guide section{max-width:520px;max-height:90vh;max-height:90dvh;overflow:auto;background:#20313d;border:1px solid #b99b6b;border-radius:12px;padding:clamp(12px,3vw,24px);box-shadow:0 12px 38px #0005}
@@ -60,15 +64,55 @@ if(window.visualViewport){window.visualViewport.addEventListener('resize',functi
 window.pwCacheReady=(async()=>{if(!('serviceWorker' in navigator))return;
  try{const reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});await navigator.serviceWorker.ready;
  if(!navigator.serviceWorker.controller)await new Promise(resolve=>{navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true});setTimeout(resolve,650);});
- if(navigator.serviceWorker.controller)navigator.serviceWorker.controller.postMessage('CACHE_SHELL');}
+ // Shell warming is deferred until the engine is ready, avoiding startup competition.
+ }
  catch(e){}
 })();
 </script>'''
 html=html.replace('</head>',head+'\n</head>')
 html=html.replace('<body>','<body><div id="pw-install-guide" hidden><section role="dialog" aria-labelledby="pw-guide-title"><h1 id="pw-guide-title">让画面填满屏幕</h1><p>想体验更沉浸的横屏？在 iPhone 上可将游戏作为独立网页 App 打开。</p><ol><li>在 Safari 打开当前网址。</li><li>点分享，选择添加到主屏幕。</li><li>如有「作为网页 App 打开」选项，请打开；随后从桌面图标进入。</li></ol><p>这不是安装要求，也可以直接试玩。</p><button id="pw-guide-skip" type="button">直接试玩</button></section></div>')
-html=html.replace('<div id="status">','<div id="status"><div id="pw-loading">绘境解谜<small>正在打开画中的世界…</small></div>')
+html=html.replace('<div id="status">','<div id="status"><div id="pw-loading">绘境解谜<small>正在准备游戏程序…</small></div><button id="pw-startup-retry" type="button" hidden>重新加载（保留存档）</button>')
+boot="""<script>
+window.pwStartup=(()=>{
+ const label=document.querySelector('#pw-loading small');
+ const retry=document.getElementById('pw-startup-retry');
+ let lastBytes=-1,lastTotal=-1,lastChange=performance.now(),phase='正在准备游戏程序…';
+ let done=false;
+ const render=()=>{if(!done)label.textContent=phase;};
+ const showRetry=()=>{retry.hidden=false;};
+ const timer=setInterval(()=>{
+   if(done)return;
+   if(performance.now()-lastChange>=12000){
+     showRetry();
+     label.textContent=phase+'（网络或初始化较慢，可以继续等待）';
+   }
+ },1000);
+ retry.addEventListener('click',()=>location.reload());
+ return {
+  phase(text){phase=text;lastChange=performance.now();retry.hidden=true;render();},
+  progress(current,total){
+    if(current===lastBytes&&total===lastTotal)return;
+    lastBytes=current;lastTotal=total;
+    this.phase(total>0&&current>=total?'资源下载完成，正在初始化引擎…':
+       total>0&&current>0?'正在下载资源 '+Math.min(99,Math.floor(current*100/total))+'%…':'正在下载资源…');
+  },
+  fail(){clearInterval(timer);phase='启动失败，请重新加载。';render();showRetry();},
+  done(){done=true;clearInterval(timer);Promise.resolve(window.pwCacheReady).then(()=>{
+    if('serviceWorker' in navigator&&navigator.serviceWorker.controller)
+      navigator.serviceWorker.controller.postMessage('CACHE_SHELL');
+  }).catch(()=>{});}
+ };
+})();
+</script>
+"""
+html=html.replace('<script src="'+engine+'.js"></script>',boot+'<script src="'+engine+'.js" onerror="window.pwStartup.fail()"></script>')
+html=html.replace('const engine = new Engine(GODOT_CONFIG);','const engine = typeof Engine === "undefined" ? null : new Engine(GODOT_CONFIG);')
+html=html.replace("let statusMode = '';","let statusMode = '';\n\tif (!engine) {window.pwStartup.fail();return;}")
+html=html.replace('console.error(err);','console.error(err);\n\t\twindow.pwStartup.fail();')
+html=html.replace("setStatusMode('hidden');","window.pwStartup.done();\n\t\t\tsetStatusMode('hidden');")
+html=html.replace("'onProgress': function (current, total) {","'onProgress': function (current, total) {\n\t\t\t\twindow.pwStartup.progress(current,total);")
 html=html.replace('(function () {','(async function () {',1)
-html=html.replace("setStatusMode('progress');\n\t\tengine.startGame({","setStatusMode('progress');\n\t\tawait Promise.race([window.pwCacheReady,new Promise(resolve=>setTimeout(resolve,850))]);\n\t\tengine.startGame({")
+html=html.replace("setStatusMode('progress');\n\t\tengine.startGame({","setStatusMode('progress');\n\t\twindow.pwStartup.phase('正在下载资源…');\n\t\tif(!('serviceWorker' in navigator)||!navigator.serviceWorker.controller)await Promise.race([window.pwCacheReady,new Promise(resolve=>setTimeout(resolve,850))]);\n\t\tengine.startGame({")
 (root/'index.html').write_text(html)
 if src.name!='index.html':src.unlink()
 (root/'audio').mkdir(exist_ok=True)
