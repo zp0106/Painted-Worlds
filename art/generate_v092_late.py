@@ -446,8 +446,11 @@ def overlay(name,fn):
 def box_open():
  path('M190 331L367 308L371 275L189 298Z','#746d58','#b5a882',2)
  path('M201 342L356 321V388L201 409Z','#283c3b','#96896c',1.6)
- ellipse(276,357,36,22,'#6e8080','#a9baac',2.5);ellipse(276,357,29,17,'#8ca4a2','#c0d1c3',1.2)
- line('M254 352L292 343','#d4d5b7',2,.6)
+ # Empty recessed cradle: opening the box has already transferred the lens to inventory.
+ ellipse(276,357,36,22,'#394239','#80765d',2)
+ ellipse(276,357,29,17,'#1f302e','#596653',1.1)
+ path('M241 356Q275 330 311 357','#283c36','#6b6953',.8,.66)
+ path('M247 366Q276 380 304 366','none','#918269',1,.52)
 def lens_installed():
  # fits actual hexagon lantern at center (588,140)
  ellipse(588,140,20,28,'#7f938d','#c4c7a7',1.5);line('M579 119L580 161','#dad5b7',2,.55)

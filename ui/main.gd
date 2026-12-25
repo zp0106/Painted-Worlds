@@ -140,6 +140,15 @@ func _layout():
 					var crop=AtlasTexture.new();crop.atlas=side_tex
 					crop.region=Rect2(side_tex.get_width()-crop_w if x<0 else 0,0,crop_w,side_tex.get_height())
 					r.texture=crop
+			# Peripheral extensions overlap the central art by two viewport units,
+			# avoiding a dark seam caused by fractional pixel rounding. Central art
+			# remains above the extensions, with its original dimensions unchanged.
+			if x!=0:
+				r.size.x+=2.0
+				if x>0:r.position.x-=2.0
+			if y!=0:
+				r.size.y+=2.0
+				if y>0:r.position.y-=2.0
 	clear(hud)
 	var hits=Layout.hotspot_rects(state.current().get("hotspots",[]),scene_origin,scene_scale)
 	var bag_rect=Layout.corner(size,safe,Inventory.SIZE,hits,false)

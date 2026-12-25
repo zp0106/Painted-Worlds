@@ -61,15 +61,28 @@ window.addEventListener('DOMContentLoaded',()=>{
 window.pwFullscreen=function(){const el=document.documentElement;const fn=el.requestFullscreen||el.webkitRequestFullscreen;if(fn){try{Promise.resolve(fn.call(el)).catch(()=>{});}catch(e){}}};
 window.addEventListener('pageshow',function(){window.dispatchEvent(new Event('resize'));});
 if(window.visualViewport){window.visualViewport.addEventListener('resize',function(){window.dispatchEvent(new Event('resize'));});}
+// A versioned worker URL forces a real upgrade even if the prior worker
+// was registered recently on the same origin. Never clear saved games or
+// shared engine caches, and don't block the playing title on registration.
+const pwWorkerURL=new URL('./sw.js?v='+PW_SW_VERSION,document.baseURI).href;
+window.pwCurrentWorker=()=>('serviceWorker' in navigator)&&navigator.serviceWorker.controller?.scriptURL===pwWorkerURL;
+window.pwWarmRequested=false;
+window.pwWarmCache=()=>{
+ if(window.pwWarmRequested&&window.pwCurrentWorker())navigator.serviceWorker.controller.postMessage('CACHE_SHELL');
+};
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('controllerchange',window.pwWarmCache);
 window.pwCacheReady=(async()=>{if(!('serviceWorker' in navigator))return;
- try{const reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});await navigator.serviceWorker.ready;
- if(!navigator.serviceWorker.controller)await new Promise(resolve=>{navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true});setTimeout(resolve,650);});
- // Shell warming is deferred until the engine is ready, avoiding startup competition.
- }
- catch(e){}
+ try{
+  await navigator.serviceWorker.register(pwWorkerURL,{updateViaCache:'none'});
+  await navigator.serviceWorker.ready;
+  if(!window.pwCurrentWorker())await new Promise(resolve=>{
+   navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true});setTimeout(resolve,650);
+  });
+  window.pwWarmCache();
+ }catch(e){}
 })();
 </script>'''
-html=html.replace('</head>',head+'\n</head>')
+html=html.replace('</head>',head.replace('PW_SW_VERSION',json.dumps(version))+'\n</head>')
 html=html.replace('<body>','<body><div id="pw-install-guide" hidden><section role="dialog" aria-labelledby="pw-guide-title"><h1 id="pw-guide-title">让画面填满屏幕</h1><p>想体验更沉浸的横屏？在 iPhone 上可将游戏作为独立网页 App 打开。</p><ol><li>在 Safari 打开当前网址。</li><li>点分享，选择添加到主屏幕。</li><li>如有「作为网页 App 打开」选项，请打开；随后从桌面图标进入。</li></ol><p>这不是安装要求，也可以直接试玩。</p><button id="pw-guide-skip" type="button">直接试玩</button></section></div>')
 html=html.replace('<div id="status">','<div id="status"><div id="pw-loading">绘境解谜<small>正在准备游戏程序…</small></div><button id="pw-startup-retry" type="button" hidden>重新加载（保留存档）</button>')
 boot="""<script>
@@ -97,10 +110,8 @@ window.pwStartup=(()=>{
        total>0&&current>0?'正在下载资源 '+Math.min(99,Math.floor(current*100/total))+'%…':'正在下载资源…');
   },
   fail(){clearInterval(timer);phase='启动失败，请重新加载。';render();showRetry();},
-  done(){done=true;clearInterval(timer);Promise.resolve(window.pwCacheReady).then(()=>{
-    if('serviceWorker' in navigator&&navigator.serviceWorker.controller)
-      navigator.serviceWorker.controller.postMessage('CACHE_SHELL');
-  }).catch(()=>{});}
+  done(){done=true;clearInterval(timer);window.pwWarmRequested=true;window.pwWarmCache();
+    Promise.resolve(window.pwCacheReady).then(window.pwWarmCache).catch(()=>{});}
  };
 })();
 </script>
@@ -112,7 +123,7 @@ html=html.replace('console.error(err);','console.error(err);\n\t\twindow.pwStart
 html=html.replace("setStatusMode('hidden');","window.pwStartup.done();\n\t\t\tsetStatusMode('hidden');")
 html=html.replace("'onProgress': function (current, total) {","'onProgress': function (current, total) {\n\t\t\t\twindow.pwStartup.progress(current,total);")
 html=html.replace('(function () {','(async function () {',1)
-html=html.replace("setStatusMode('progress');\n\t\tengine.startGame({","setStatusMode('progress');\n\t\twindow.pwStartup.phase('正在下载资源…');\n\t\tif(!('serviceWorker' in navigator)||!navigator.serviceWorker.controller)await Promise.race([window.pwCacheReady,new Promise(resolve=>setTimeout(resolve,850))]);\n\t\tengine.startGame({")
+html=html.replace("setStatusMode('progress');\n\t\tengine.startGame({","setStatusMode('progress');\n\t\twindow.pwStartup.phase('正在下载资源…');\n\t\tif(!window.pwCurrentWorker())await Promise.race([window.pwCacheReady,new Promise(resolve=>setTimeout(resolve,850))]);\n\t\tengine.startGame({")
 (root/'index.html').write_text(html)
 if src.name!='index.html':src.unlink()
 (root/'audio').mkdir(exist_ok=True)
@@ -132,6 +143,7 @@ const ASSETS=GAME_FILES;
 const root=new URL("./",self.location.href);
 const absolute=name=>new URL(name,root).href;
 const inflight=new Map();
+const pendingStores=new Map();
 self.addEventListener("install",e=>e.waitUntil(self.skipWaiting()));
 self.addEventListener("activate",e=>e.waitUntil(self.clients.claim()));
 // Cache the small shell after the page obtains a controller; do not hold
@@ -142,18 +154,36 @@ self.addEventListener("message",e=>{
   const cache=await caches.open(GAME);
   const runtime=await caches.open(RUNTIME);
   const script=ENGINE.find(f=>f.endsWith(".js")&&!f.includes(".audio."));
+  const pack=ASSETS.find(f=>f.endsWith(".pck"));
+  const warm=async(name,bucket,allowOld)=>{
+    if(!name)return;
+    const key=absolute(name);
+    if(pendingStores.has(key))await pendingStores.get(key);
+    if(await bucket.match(key))return;
+    if(allowOld){const hit=await caches.match(key);if(hit){await bucket.put(key,hit);return;}}
+    // The asset already downloaded before the controller changed may have
+    // populated HTTP cache. Only backfill missing entries, never redownload a hit.
+    const r=await fetch(key,{cache:"force-cache"});
+    if(r.ok)await bucket.put(key,r);
+  };
   await Promise.allSettled([
     ...["index.html","manifest.webmanifest"].map(async f=>{let r=await fetch(absolute(f),{cache:"reload"});if(r.ok)await cache.put(absolute(f),r);}),
-    (async()=>{if(!script)return;const key=absolute(script);if(await runtime.match(key))return;const hit=await caches.match(key);if(hit){await runtime.put(key,hit);return;}const r=await fetch(key,{cache:"force-cache"});if(r.ok)await runtime.put(key,r);})()
+    warm(script,runtime,true),warm(pack,cache,false)
   ]);
  })());
 });
 async function immutable(request,bucket,event){
  const c=await caches.open(bucket);const key=new URL(request.url);key.search="";
+ if(pendingStores.has(key.href))await pendingStores.get(key.href);
  const hit=await c.match(key.href);if(hit)return hit;
- const old=await caches.match(key.href);if(old&&bucket===RUNTIME){event.waitUntil(c.put(key.href,old.clone()).catch(()=>{}));return old;}
- // Deduplicate simultaneous cold requests; asset cache committed before returning.
- if(!inflight.has(key.href))inflight.set(key.href,(async()=>{let r=await fetch(request);if(r.ok)event.waitUntil(c.put(key.href,r.clone()).catch(()=>{}));return r;})().finally(()=>inflight.delete(key.href)));
+ function store(response){
+  const saved=c.put(key.href,response.clone()).catch(()=>{}).finally(()=>pendingStores.delete(key.href));
+  pendingStores.set(key.href,saved);event.waitUntil(saved);
+ }
+ const old=await caches.match(key.href);if(old&&bucket===RUNTIME){store(old);return old;}
+ // Deduplicate simultaneous cold requests; track actual pending cache writes
+ // so the post-start backfill does not compete with the same streaming download.
+ if(!inflight.has(key.href))inflight.set(key.href,(async()=>{let r=await fetch(request);if(r.ok)store(r);return r;})().finally(()=>inflight.delete(key.href)));
  return (await inflight.get(key.href)).clone();
 }
 self.addEventListener("fetch",e=>{
