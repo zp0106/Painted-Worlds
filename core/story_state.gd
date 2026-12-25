@@ -140,7 +140,7 @@ func act(id: String) -> Dictionary:
 		return _result(true, action.get("text","通路已经打开。"))
 	# One physical object supports both observation and item use.
 	if action.has("item_variant") and selected==action.item_variant.get("item",""):
-		if flags.has(action.item_variant.get("observe_flag","relief_seen")):
+		if action.item_variant.get("direct_use",false) or flags.has(action.item_variant.get("observe_flag","relief_seen")):
 			action=action.item_variant.duplicate(true)
 		else:
 			selected=""
@@ -288,7 +288,7 @@ func restore(saved: Dictionary) -> bool:
 		for group in saved.get("mechanisms",{}):
 			if saved.mechanisms[group] is Dictionary:
 				mechanisms[group]={}
-				for slot in saved.mechanisms[group]:mechanisms[group][slot]=clampi(int(saved.mechanisms[group][slot]),0,3)
+				for slot in saved.mechanisms[group]:mechanisms[group][slot]=clampi(int(saved.mechanisms[group][slot]),0,11 if group=="c1_clock_time" else 3)
 	# Refresh already discovered evidence without granting new clues.
 	journal=journal.filter(func(entry):return entry.id not in ["action:fork_left","action:fork_right","action:fork_left_route","action:fork_right_route"])
 	var revised_places={"fork_tracks":"c1_fork","path_shadow":"c1_path","path_moon":"c1_path","path_warm":"c1_path"}

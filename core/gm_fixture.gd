@@ -39,7 +39,15 @@ func build(data:Dictionary)->Dictionary:
   ["c1_path",["path_moon","path_shadow","path_warm","real_track"]],
   ["c1_house",["house_shoes","house_window","house_knock"]],
   ["c1_porch",["porch_coats","porch_mara","to_kitchen"]],
-  ["c1_kitchen",["kitchen_table","kitchen_cups","kitchen_chair","inspect:old_photo:front","use:old_photo:kitchen_table","stage_done"]]
+  ["c1_kitchen",["kitchen_table","kitchen_cups","kitchen_chair","inspect:old_photo:front","use:old_photo:kitchen_table","stage_done"]],
+  ["c1_living",["living_mara","to_window"]],
+  ["c1_window",["window_wipe","window_latch","to_pantry"]],
+  ["c1_pantry",["pantry_envelope","pantry_clip","pair:post_unfold","to_desk"]],
+  ["c1_desk",["desk_ledger","desk_calendar","use:opened_envelope:date_24","to_yard"]],
+  ["c1_yard",["yard_cloth","to_workshop"]],
+  ["c1_workshop",["workshop_record","use:opened_envelope:workshop_record","workshop_cabinet","workshop_pin","to_bedroom"]],
+  ["c1_bedroom",["bedroom_window","use:window_pin:bedroom_window","to_clock"]],
+  ["c1_clock",["clock_note","clock_turn","clock_turn","clock_turn","clock_turn","clock_turn","clock_turn","clock_turn","clock_turn","clock_turn","clock_test","stage2_done"]]
  ]
  for row in route:
   var scene:String=row[0]

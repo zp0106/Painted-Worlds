@@ -1,0 +1,40 @@
+extends SceneTree
+var failures:=0
+func check(ok:bool,n:String):
+ print("PASS " if ok else "FAIL ",n)
+ if not ok:failures+=1
+func _initialize():call_deferred("run")
+func run():
+ var s=load("res://core/story_state.gd").new();s.setup("res://content/mvp.json")
+ check(s.data.scenes.size()==35,"eight new principal scenes, all old scenes retained")
+ if not s.data.scenes.has("c1_living"):quit(1);return
+ s.scene="c1_kitchen";s.inventory=["letter","glass","old_photo"];s.flags=["c1_photo_matched","c1_part1_complete","prologue_complete","c1_porch_coats"]
+ check(s.restore(s.snapshot()) and s.act("stage_done").ok and s.scene=="c1_living","old completed first batch enters new content")
+ check(not s.act("to_window").ok,"cannot leave before learning husband's wait")
+ s.act("living_mara");check(s.flags.has("c1_husband_waiting") and s.act("to_window").ok and s.scene=="c1_window","meaningful conversation reveals next investigation")
+ check(not s.act("to_pantry").ok,"window evidence required")
+ s.act("window_wipe");s.act("window_latch");check(s.act("to_pantry").ok and s.scene=="c1_pantry","wiping and observing worn latch opens next step")
+ s.act("pantry_envelope");s.act("pantry_clip");check(s.has_item("old_envelope") and s.has_item("paper_clip"),"physical pickup")
+ check(not s.combine_pair("old_envelope","glass").ok and s.has_item("old_envelope"),"wrong combination harmless")
+ check(s.combine_pair("old_envelope","paper_clip").ok and s.has_item("opened_envelope") and not s.has_item("paper_clip"),"direct physical combination without mandatory inspection")
+ check(s.act("to_desk").ok and s.scene=="c1_desk","postmark leads to desk")
+ s.act("desk_ledger");s.act("desk_calendar");s.select("opened_envelope")
+ check(not s.act("date_23").ok and s.has_item("opened_envelope"),"wrong date retains envelope")
+ if s.selected.is_empty():s.select("opened_envelope")
+ check(s.act("date_24").ok and s.flags.has("c1_dates_linked") and s.has_item("opened_envelope"),"actual date correspondence")
+ check(s.act("to_yard").ok and s.scene=="c1_yard","yard unlocked")
+ s.act("yard_cloth");check(s.flags.has("c1_laundry_moved") and s.act("to_workshop").ok,"cloth is state change, not inventory clutter")
+ s.select("opened_envelope");check(s.act("workshop_record").ok and s.flags.has("c1_work_interrupted") and not s.has_item("opened_envelope") and s.can_inspect("opened_envelope"),"record corroborates postmark, archives readable evidence")
+ s.act("workshop_cabinet");s.act("workshop_pin");check(s.has_item("window_pin"),"real window pin acquired")
+ check(s.act("to_bedroom").ok and s.scene=="c1_bedroom","bedroom reachable")
+ s.select("window_pin");check(s.act("bedroom_window").ok and s.flags.has("c1_window_fixed") and not s.has_item("window_pin"),"pin fits without inspecting")
+ check(s.act("to_clock").ok and s.scene=="c1_clock","clock scene reached")
+ s.act("clock_note")
+ for i in range(8):s.act("clock_turn")
+ check(not s.act("clock_test").ok and not s.flags.has("c1_dusk_reconstructed"),"wrong hour does not solve")
+ check(s.restore(s.snapshot()) and s.mechanisms.c1_clock_time.hour==8,"clock state survives reload")
+ s.act("clock_turn");check(s.act("clock_test").ok and s.flags.has("c1_dusk_reconstructed"),"nine o'clock from evidence reconstructs rain night")
+ check(s.act("stage2_done").ok and s.flags.has("c1_part2_complete") and s.scene=="c1_clock","stage stops at 16, no fake next chapter")
+ check(s.inventory==["letter","glass","old_photo"],"old core items retained; temporary tools retired")
+ check(s.restore(s.snapshot()) and s.flags.has("c1_part2_complete") and s.act("back_bedroom").ok and s.scene=="c1_bedroom","save and backtracking remain intact")
+ print("V110 failures ",failures);quit(failures)

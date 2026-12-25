@@ -6,7 +6,7 @@ func check(n:String,ok:bool):
 func _initialize():call_deferred("run")
 func run():
  var s=load("res://core/story_state.gd").new();s.setup("res://content/mvp.json")
- check("26 principal scenes plus one windmill interior",s.data.scenes.size()==27)
+ check("34 principal scenes plus one windmill interior",s.data.scenes.size()==35)
  if not s.data.scenes.has("c1_entry"):quit(1);return
  s.scene="crossing";s.inventory=["letter","glass","old_photo"];s.flags=["cross_voice_seen","cross_mark_seen"]
  check("natural prologue to chapter one",s.act("cross").ok and s.scene=="c1_entry" and s.flags.has("prologue_complete"))
@@ -36,8 +36,8 @@ func run():
  s.select("old_photo");s.act("kitchen_table");check("photo cannot bypass observation",not s.flags.has("c1_photo_matched"))
  s.act("kitchen_table");s.act("kitchen_cups");s.act("kitchen_chair");s.inspect_item("old_photo","front");s.select("old_photo");check("photo matches, stays reusable",s.act("kitchen_table").ok and s.has_item("old_photo") and s.flags.has("c1_photo_matched"))
  check("stage can complete",s.act("stage_done").ok and s.flags.has("c1_part1_complete"))
- check("stage completion status persists",s.restore(s.snapshot()) and s.scene=="c1_kitchen" and s.flags.has("c1_photo_matched"))
- s.act("back_porch");check("can backtrack after stage",s.scene=="c1_porch" and s.flags.has("c1_photo_matched"))
+ check("stage completion status persists",s.restore(s.snapshot()) and s.scene=="c1_living" and s.flags.has("c1_photo_matched"))
+ s.act("back_kitchen");s.act("back_porch");check("can backtrack after stage",s.scene=="c1_porch" and s.flags.has("c1_photo_matched"))
  check("chapter music map",s.data.audio.music.get("chapter_1","")=="chapter_1.ogg")
  var a=load("res://core/audio_library.gd").new();root.add_child(a);a.setup(s.data.audio);a.music_on=true;a.activate("prologue");a.activate("chapter_1");await process_frame
  check("crossfade targets chapter one",a.requested_chapter=="chapter_1" and a.music.stream.resource_path.ends_with("chapter_1.ogg"))
