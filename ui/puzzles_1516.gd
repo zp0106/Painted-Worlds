@@ -62,7 +62,8 @@ func _control_row(title:String,key:String,y:float)->void:
 	values[key]=l
 	P.button(canvas,"＋",Vector2(861,y+30),Vector2(74,49),25).pressed.connect(func():_mutate(key,1))
 func _build_memory()->void:
-	var l:=P.label(canvas,"让房间重演那一夜。事件会留在记忆中；可撤回，再试另一种顺序。",Vector2(650,84),Vector2(300,63),17)
+	var l:=P.label(canvas,"让房间重演那一夜。
+事件会留下痕迹，可撤回再试。",Vector2(650,84),Vector2(296,63),16)
 	l.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	for i in 4:
 		var key:String=["darken","wait","stop","delivery"][i]
@@ -72,7 +73,8 @@ func _build_memory()->void:
 	clock_readout.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	P.button(canvas,"＋",Vector2(885,352),Vector2(65,43),22).pressed.connect(func():_mutate("hour",1))
 	P.button(canvas,"撤回上一步",Vector2(650,402),Vector2(300,44),18).pressed.connect(func():_mutate("undo"))
-	history=P.label(canvas,"",Vector2(45,418),Vector2(560,37),15,P.PALE)
+	P.panel(canvas,Vector2(40,418),Vector2(568,38),Color("#192831dd"),Color("#74654b"),4)
+	history=P.label(canvas,"",Vector2(48,418),Vector2(551,37),15,P.PALE)
 	history.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 func _refresh()->void:
 	if puzzle_id=="shadow":
@@ -121,9 +123,9 @@ class PaintedStage extends Control:
 			var x:=rng.randf_range(4,586);var y:=rng.randf_range(4,341)
 			var col:=Color("#56605b") if i%2==0 else Color("#71705e")
 			col.a=.13
-			draw_line(Vector2(x,y),Vector2(x+rng.randf_range(2,16),y-rng.randf_range(-4,4)),col,2.0)
+			draw_line(Vector2(x,y),Vector2(minf(588.0,x+rng.randf_range(2,16)),clampf(y-rng.randf_range(-4,4),2.,343.)),col,2.0)
 		r(0,324,590,61,"#4e4438")
-		for i in 8:stroke(Vector2(290,325),Vector2(i*100-100,385),"#302e29",1.8)
+		for i in 8:stroke(Vector2(290,325),Vector2(clampf(float(i*100-100),1.,589.),383),"#302e29",1.8)
 		if puzzle_id=="shadow":_shadow()
 		else:_memory()
 		draw_rect(Rect2(1,1,588,383),Color("#9b815c"),false,2)

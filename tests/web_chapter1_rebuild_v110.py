@@ -50,16 +50,24 @@ def run(name,w,h,mobile):
   page.evaluate(WRITE,{'name':initial['name'],'store':initial['store'],'key':initial['key'],'data':f})
   active=NEW;start('?v=110');assert 'painted-v110.pck' in page.content();title_continue();expect_scene('c1_kitchen')
   page.wait_for_function('window.__music.some(x=>x.d>230&&x.d<245&&x.ctx.state==="running")',timeout=20000)
-  def panel(x,y,w,h,cap=True,wait=420):
+  def panel(x,y,w,h,cap=True,wait=700):
    k=min(W/w,H/h)
    if cap:k=min(k,1.)
    # 1112 panel deliberately reserves a 14-unit safe border.
    if w==930:k=min(1.,(W-14)/w,(H-14)/h)
    tap((W-w*k)/2+x*k,(H-h*k)/2+y*k,wait,False)
   def check_progress(id,key,value):
-   data=state().get('puzzle_progress',{}).get(id,{})
-   assert data.get(key)==value,(id,key,data,value)
-  def completed(id):flag('puzzle_complete:'+id)
+   data={}
+   for attempt in range(16):
+    data=state().get('puzzle_progress',{}).get(id,{})
+    if data.get(key)==value:return
+    page.wait_for_timeout(250)
+   snap('unexpected-'+id+'-'+key);assert data.get(key)==value,(id,key,data,value)
+  def completed(id):
+   for _ in range(18):
+    if 'puzzle_complete:'+id in state().get('flags',[]):return
+    page.wait_for_timeout(250)
+   snap('unexpected-'+id+'-completion');flag('puzzle_complete:'+id)
   def explore_living_window():
    go(850,505,'c1_living');tap(430,300,800);flag('c1_husband_waiting')
    go(850,505,'c1_window');tap(495,194,1000);flag('c1_window_view');snap('cleared-window')
@@ -67,8 +75,8 @@ def run(name,w,h,mobile):
    go(850,505,'c1_pantry');tap(468,350);snap('puzzle-postmark-initial')
    coords=[(157,190),(307,190),(157,340),(307,340)]
    def piece(i):panel(*coords[i],930,500)
-   for a,b in [(0,1),(1,3),(2,3)]:piece(a);piece(b)
-   check_progress('postmark','pieces',[0,1,2,3])
+   for a,b,expected in [(0,1,[0,2,3,1]),(1,3,[0,1,3,2]),(2,3,[0,1,2,3])]:
+    piece(a);piece(b);check_progress('postmark','pieces',expected)
    for i,times,direction in [(0,1,'l')]:
     piece(i)
     for _ in range(times):panel(788 if direction=='r' else 569,333,930,500)

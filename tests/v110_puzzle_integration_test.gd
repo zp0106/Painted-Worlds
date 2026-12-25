@@ -1,5 +1,6 @@
 extends SceneTree
 const State=preload("res://core/story_state.gd")
+const Registry=preload("res://core/puzzle_registry.gd")
 var failures:=0
 func _initialize():call_deferred("run")
 func check(ok:bool,label:String):
